@@ -130,8 +130,8 @@ enum class UpdateFailure { CHECK, NO_APK, DOWNLOAD, DIGEST, INSTALL }
 
 object AppUpdateManager {
     const val CHANNEL_ID = "updates"
-    private const val RELEASES_URL = "https://api.github.com/repos/Wanz-avyra/Avyra-Releases/releases?per_page=50"
-    private const val NIGHTLY_RELEASE_URL = "https://api.github.com/repos/Wanz-avyra/Avyra-Releases/releases/tags/$NIGHTLY_TAG"
+    private const val RELEASES_URL = "https://muiwqehlsscvfjljpixh.supabase.co/functions/v1/app-updates"
+    private const val NIGHTLY_RELEASE_URL = "https://muiwqehlsscvfjljpixh.supabase.co/functions/v1/app-updates?tag=$NIGHTLY_TAG"
     private const val NOTIFICATION_ID = 1400
     private const val INSTALL_RESULT_NOTIFICATION_ID = 1401
     private const val INSTALL_PROMPT_NOTIFICATION_ID = 1402
@@ -298,7 +298,7 @@ object AppUpdateManager {
                         Request
                             .Builder()
                             .url(RELEASES_URL)
-                            .header("Accept", "application/vnd.github+json")
+                            .header("Accept", "application/json")
                             .header("X-GitHub-Api-Version", "2022-11-28")
                             .header("User-Agent", "Avyra/${BuildConfig.VERSION_NAME}")
                             .build()
@@ -366,7 +366,7 @@ object AppUpdateManager {
             Request
                 .Builder()
                 .url(NIGHTLY_RELEASE_URL)
-                .header("Accept", "application/vnd.github+json")
+                .header("Accept", "application/json")
                 .header("X-GitHub-Api-Version", "2022-11-28")
                 .header("User-Agent", "Avyra/${BuildConfig.VERSION_NAME}")
                 .build()
@@ -1054,7 +1054,7 @@ object AppUpdateManager {
 }
 
 private const val CHECK_INTERVAL_MILLIS = 60 * 60 * 1_000L
-private const val CACHE_SOURCE = "github-releases-avyra-v1"
+private const val CACHE_SOURCE = "avyra-releases-v2"
 private val PREFERRED_APK_NAMES =
     listOf(
         "Avyra-Glass.apk",

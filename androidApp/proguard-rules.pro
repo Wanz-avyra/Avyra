@@ -24,3 +24,7 @@
 -keepclassmembers class rikka.shizuku.Shizuku {
     private static rikka.shizuku.ShizukuRemoteProcess newProcess(java.lang.String[], java.lang.String[], java.lang.String);
 }
+
+# Guard Studio Video Lirik composables and BitmapPainter against R8 null-check / register misoptimization.
+-keep class androidx.compose.ui.graphics.painter.BitmapPainter { *; }
+-keep class com.metrolist.shared.ui.components.lyrics.LyricVideoStudioDialogKt { *; }

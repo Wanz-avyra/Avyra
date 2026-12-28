@@ -4,8 +4,8 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-/** Public release metadata (kept in the public releases-only repo so the source repo can stay private). */
-const val LATEST_RELEASE_URL = "https://raw.githubusercontent.com/Wanz-avyra/Avyra-Releases/main/version.json"
+/** Public release metadata served from Avyra's self-hosted update endpoint. */
+const val LATEST_RELEASE_URL = "https://muiwqehlsscvfjljpixh.supabase.co/functions/v1/app-updates?format=latest"
 
 @Serializable
 data class LatestRelease(

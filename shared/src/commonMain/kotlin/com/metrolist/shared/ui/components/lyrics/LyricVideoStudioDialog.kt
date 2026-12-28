@@ -81,6 +81,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -120,6 +121,39 @@ private val StudioGold = Color(0xFFE8C678)
 private val StudioGoldSoft = Color(0xFFE8C678).copy(alpha = 0.18f)
 private val StudioGoldDark = Color(0xFF161108)
 private val StudioIce = Color(0xFF8FB8FF)
+
+/**
+ * Isolated null-safe bitmap image wrapper to avoid ImageKt.Image-5h-nEew / BitmapPainter-QZhYCtY$default
+ * NPE crashes observed under R8 optimization on large Dialog lambdas.
+ */
+@Composable
+private fun StudioArtworkImage(
+    artwork: ImageBitmap?,
+    modifier: Modifier = Modifier,
+    contentScale: ContentScale = ContentScale.Crop,
+    fallback: (@Composable () -> Unit)? = null,
+) {
+    val painter =
+        remember(artwork) {
+            if (artwork == null) {
+                null
+            } else {
+                runCatching {
+                    if (artwork.width > 0 && artwork.height > 0) BitmapPainter(artwork) else null
+                }.getOrNull()
+            }
+        }
+    if (painter != null) {
+        Image(
+            painter = painter,
+            contentDescription = null,
+            contentScale = contentScale,
+            modifier = modifier,
+        )
+    } else if (fallback != null) {
+        fallback()
+    }
+}
 
 @Immutable
 private data class DurationPreset(
@@ -407,16 +441,13 @@ fun LyricVideoStudioDialog(
                                 .border(0.8.dp, StudioCardBorder, RoundedCornerShape(10.dp)),
                         contentAlignment = Alignment.Center,
                     ) {
-                        if (artwork != null) {
-                            Image(
-                                bitmap = artwork,
-                                contentDescription = null,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                        } else {
-                            Icon(MetrolistIcons.Filled.MusicNote, null, tint = Color.White.copy(alpha = 0.72f), modifier = Modifier.size(18.dp))
-                        }
+                        StudioArtworkImage(
+                            artwork = artwork,
+                            modifier = Modifier.fillMaxSize(),
+                            fallback = {
+                                Icon(MetrolistIcons.Filled.MusicNote, null, tint = Color.White.copy(alpha = 0.72f), modifier = Modifier.size(18.dp))
+                            },
+                        )
                     }
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1437,9 +1468,7 @@ private fun StudioLivePreviewStage(
     when (style) {
         LyricVideoStyle.CASSETTE_CD -> {
             Box(modifier = Modifier.fillMaxSize().background(Color(0xFF120C0A))) {
-                if (artwork != null) {
-                    Image(artwork, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().alpha(0.32f))
-                }
+                StudioArtworkImage(artwork, modifier = Modifier.fillMaxSize().alpha(0.32f))
                 // Warm tungsten ambient backlight glow
                 Canvas(modifier = Modifier.fillMaxSize()) {
                 if (size.width <= 1f || size.height <= 1f) return@Canvas
@@ -1489,9 +1518,7 @@ private fun StudioLivePreviewStage(
                         }
                         drawArc(Color.White.copy(alpha = 0.30f), -35f, 36f, true)
                     }
-                    if (artwork != null) {
-                        Image(artwork, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().padding(10.dp).clip(CircleShape).alpha(0.75f))
-                    }
+                    StudioArtworkImage(artwork, modifier = Modifier.fillMaxSize().padding(10.dp).clip(CircleShape).alpha(0.75f))
                     Box(Modifier.size(24.dp).clip(CircleShape).background(Color(0xFF141112)).border(2.dp, Color.White, CircleShape), contentAlignment = Alignment.Center) {
                         Box(Modifier.size(9.dp).clip(CircleShape).background(Color(0xFF0A0809)))
                     }
@@ -1750,9 +1777,7 @@ private fun StudioLivePreviewStage(
 
         LyricVideoStyle.CYBER_ORBIT -> {
             Box(modifier = Modifier.fillMaxSize().background(Color(0xFF030712))) {
-                if (artwork != null) {
-                    Image(artwork, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().alpha(0.24f))
-                }
+                StudioArtworkImage(artwork, modifier = Modifier.fillMaxSize().alpha(0.24f))
                 Canvas(modifier = Modifier.fillMaxSize()) {
                 if (size.width <= 1f || size.height <= 1f) return@Canvas
                     // Perspective cyber floor grid at bottom horizon
@@ -1851,7 +1876,7 @@ private fun StudioLivePreviewStage(
                                     .clip(RoundedCornerShape(14.dp))
                                     .border(1.8.dp, Color(0xFF00E5FF), RoundedCornerShape(14.dp)),
                         ) {
-                            Image(artwork, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                            StudioArtworkImage(artwork, modifier = Modifier.fillMaxSize())
                         }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(2.5.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1965,9 +1990,7 @@ private fun StudioLivePreviewStage(
                         verticalArrangement = Arrangement.Center,
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            if (artwork != null) {
-                                Image(artwork, null, contentScale = ContentScale.Crop, modifier = Modifier.size(32.dp).clip(RoundedCornerShape(9.dp)).border(1.dp, Color.White.copy(alpha = 0.4f), RoundedCornerShape(9.dp)))
-                            }
+                            StudioArtworkImage(artwork, modifier = Modifier.size(32.dp).clip(RoundedCornerShape(9.dp)).border(1.dp, Color.White.copy(alpha = 0.4f), RoundedCornerShape(9.dp)))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(displayTitle, color = Color.White, fontSize = 11.2.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text("Lagu oleh $displayArtist", color = Color.White.copy(alpha = 0.78f), fontSize = 8.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -2050,9 +2073,7 @@ private fun StudioLivePreviewStage(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
-                    if (artwork != null) {
-                        Image(artwork, null, contentScale = ContentScale.Crop, modifier = Modifier.size(16.dp).clip(CircleShape))
-                    }
+                    StudioArtworkImage(artwork, modifier = Modifier.size(16.dp).clip(CircleShape))
                     Text(displayTitle, color = Color.White, fontSize = 8.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Box(Modifier.size(6.dp).clip(CircleShape).background(Color(0xFF34D399)))
                 }
@@ -2121,9 +2142,7 @@ private fun StudioLivePreviewStage(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                if (artwork != null) {
-                                    Image(artwork, null, contentScale = ContentScale.Crop, modifier = Modifier.size(20.dp).clip(RoundedCornerShape(5.dp)))
-                                }
+                                StudioArtworkImage(artwork, modifier = Modifier.size(20.dp).clip(RoundedCornerShape(5.dp)))
                                 Text("STAGE • LIVE LYRICS", color = Color(0xFF34D399), fontSize = 7.4.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.8.sp)
                             }
                             Text(formatStudioTime(currentMs), color = Color.White.copy(alpha = 0.65f), fontSize = 7.6.sp, fontFamily = FontFamily.Monospace)
@@ -2384,9 +2403,7 @@ private fun StudioLivePreviewStage(
 
         LyricVideoStyle.RAIN_AND_GLASS -> {
             Box(modifier = Modifier.fillMaxSize().background(Color(0xFF060E1B))) {
-                if (artwork != null) {
-                    Image(artwork, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().alpha(0.36f))
-                }
+                StudioArtworkImage(artwork, modifier = Modifier.fillMaxSize().alpha(0.36f))
                 // Cinematic Tokyo night bokeh halos + 2 depth layers of rain + clinging glass droplets & trails
                 Canvas(modifier = Modifier.fillMaxSize()) {
                 if (size.width <= 1f || size.height <= 1f) return@Canvas
@@ -2497,9 +2514,8 @@ private fun StudioLivePreviewStage(
                 if (artwork != null) {
                     val kbEase = smoothWave(activePulse)
                     val kbScale = 1.03f + 0.06f * kbEase
-                    Image(
-                        bitmap = artwork,
-                        contentDescription = null,
+                    StudioArtworkImage(
+                        artwork = artwork,
                         contentScale = ContentScale.Crop,
                         modifier =
                             Modifier
@@ -2632,9 +2648,7 @@ private fun StudioLivePreviewStage(
         LyricVideoStyle.SMOOTH_3D_FLOAT, LyricVideoStyle.NORMAL -> {
             val isFloat = style == LyricVideoStyle.SMOOTH_3D_FLOAT
             Box(modifier = Modifier.fillMaxSize().background(Color(0xFF07090F))) {
-                if (artwork != null) {
-                    Image(artwork, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().alpha(0.42f))
-                }
+                StudioArtworkImage(artwork, modifier = Modifier.fillMaxSize().alpha(0.42f))
                 Canvas(modifier = Modifier.fillMaxSize()) {
                 if (size.width <= 1f || size.height <= 1f) return@Canvas
                     drawCircle(
@@ -2744,7 +2758,7 @@ private fun StudioLivePreviewStage(
                                                 RoundedCornerShape(if (isFloat) 20.dp else 16.dp),
                                             ),
                                 ) {
-                                    Image(artwork, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                                    StudioArtworkImage(artwork, modifier = Modifier.fillMaxSize())
                                     if (isFloat) {
                                         // Diagonal specular sheen gliding across the 3D cover
                                         Box(
