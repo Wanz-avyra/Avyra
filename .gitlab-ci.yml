@@ -1,0 +1,99 @@
+# Avyra Obsidian Liquid Glass — GitLab CI/CD Signed Release Build
+# Configure these 4 CI/CD variables under Settings -> CI/CD -> Variables (Masked):
+#   AVYRA_KEYSTORE_BASE64   - Base64-encoded release keystore (.jks / .keystore)
+#   AVYRA_KEYSTORE_PASSWORD - Keystore password
+#   AVYRA_KEY_ALIAS         - Key alias
+#   AVYRA_KEY_PASSWORD      - Key password
+
+stages:
+  - build
+
+variables:
+  ANDROID_HOME: /opt/android-sdk
+  ANDROID_SDK_ROOT: /opt/android-sdk
+  GRADLE_USER_HOME: $CI_PROJECT_DIR/.gradle
+  LC_ALL: C.UTF-8
+  LANG: C.UTF-8
+
+build_android_release:
+  stage: build
+  image: ubuntu:24.04
+  timeout: 90m
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "redesign/obsidian-liquid-glass"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+  cache:
+    key: gradle-avyra-v1
+    paths:
+      - .gradle/caches
+      - .gradle/wrapper
+  before_script:
+    - set -euo pipefail
+    - apt-get update -qq
+    - DEBIAN_FRONTEND=noninteractive apt-get install -y -qq curl unzip ca-certificates git tar python3 xz-utils libstdc++6 zlib1g > /dev/null
+    # Install Temurin JDK 25
+    - |
+      mkdir -p /opt/jdk25
+      curl -fsSL "https://api.adoptium.net/v3/binary/latest/25/ga/linux/x64/jdk/hotspot/normal/eclipse" -o /tmp/jdk25.tar.gz
+      tar -xzf /tmp/jdk25.tar.gz -C /opt/jdk25 --strip-components=1
+      rm -f /tmp/jdk25.tar.gz
+      export JAVA_HOME=/opt/jdk25
+      export PATH="$JAVA_HOME/bin:$PATH"
+      java -version
+    # Install Android SDK commandline-tools + required packages
+    - |
+      mkdir -p "$ANDROID_HOME/cmdline-tools"
+      curl -fsSL "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" -o /tmp/cmdline-tools.zip
+      unzip -q /tmp/cmdline-tools.zip -d "$ANDROID_HOME/cmdline-tools"
+      mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+      rm -f /tmp/cmdline-tools.zip
+      export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+      yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses > /dev/null
+      sdkmanager --sdk_root="$ANDROID_HOME" \
+        "platform-tools" \
+        "build-tools;36.0.0" \
+        "platforms;android-35" \
+        "platforms;android-37.2" \
+        "ndk;30.0.16248370" \
+        "cmake;4.1.2" > /dev/null
+  script:
+    - set -euo pipefail
+    - export JAVA_HOME=/opt/jdk25
+    - export PATH="$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+    - chmod +x ./gradlew
+    - |
+      if [ -z "${AVYRA_KEYSTORE_BASE64:-}" ]; then
+        echo "ERROR: AVYRA_KEYSTORE_BASE64 is missing in GitLab Settings -> CI/CD -> Variables."
+        echo "Required: AVYRA_KEYSTORE_BASE64, AVYRA_KEYSTORE_PASSWORD, AVYRA_KEY_ALIAS, AVYRA_KEY_PASSWORD"
+        exit 1
+      fi
+      printf '%s' "$AVYRA_KEYSTORE_BASE64" | tr -d '\n\r ' | base64 -d > /tmp/avyra.jks
+    - |
+      MEM_MB=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
+      echo "Runner RAM: ${MEM_MB} MB | CPUs: $(nproc)"
+      if [ "$MEM_MB" -ge 12000 ]; then
+        XMX="8g"
+      elif [ "$MEM_MB" -ge 7000 ]; then
+        XMX="5g"
+      else
+        XMX="4g"
+      fi
+      echo "Using Gradle -Xmx${XMX}"
+      KEYSTORE_PATH=/tmp/avyra.jks \
+      KEYSTORE_PASSWORD="$AVYRA_KEYSTORE_PASSWORD" \
+      KEY_ALIAS="$AVYRA_KEY_ALIAS" \
+      KEY_PASSWORD="$AVYRA_KEY_PASSWORD" \
+      ./gradlew :androidApp:assembleStandardRelease --no-daemon --max-workers="$(nproc)" \
+        "-Dorg.gradle.jvmargs=-Xmx${XMX} -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8"
+    - |
+      mkdir -p dist
+      cp androidApp/build/outputs/apk/standard/release/*.apk dist/Avyra-Glass.apk
+      sha256sum dist/Avyra-Glass.apk
+      ls -lh dist/Avyra-Glass.apk
+      rm -f /tmp/avyra.jks
+  artifacts:
+    name: "Avyra-Glass-$CI_COMMIT_SHORT_SHA"
+    paths:
+      - dist/Avyra-Glass.apk
+    expire_in: 30 days

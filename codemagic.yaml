@@ -1,0 +1,136 @@
+# Avyra Obsidian Liquid Glass — Codemagic CI/CD Signed Release Build (Free Mac mini M2, No Credit Card)
+#
+# Setup in Codemagic (once):
+#   1. Sign in at https://codemagic.io using your GitLab account (wiliam9921)
+#   2. Add private repository: avyra-group/Avyra (branch: redesign/obsidian-liquid-glass)
+#   3. App Settings -> Environment variables -> create group "avyra_signing" with 4 Secret vars:
+#        AVYRA_KEYSTORE_BASE64   (single-line Base64 of patch.keystore)
+#        AVYRA_KEYSTORE_PASSWORD (keystore password)
+#        AVYRA_KEY_ALIAS         (avyra)
+#        AVYRA_KEY_PASSWORD      (key password)
+#   4. Click "Start new build" -> select branch "redesign/obsidian-liquid-glass" -> download Avyra-Glass.apk!
+
+workflows:
+  avyra-glass-release:
+    name: Avyra Glass Signed Release APK
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+    environment:
+      groups:
+        - avyra_signing
+      vars:
+        LC_ALL: en_US.UTF-8
+        LANG: en_US.UTF-8
+    cache:
+      cache_paths:
+        - $HOME/.gradle/caches
+        - $HOME/.gradle/wrapper
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: redesign/obsidian-liquid-glass
+          include: true
+      cancel_previous_builds: true
+    scripts:
+      - name: Install Temurin JDK 25 (macOS Apple Silicon)
+        script: |
+          set -euo pipefail
+          JDK_DIR="$HOME/opt/jdk25"
+          if [ -x "$JDK_DIR/Contents/Home/bin/java" ]; then
+            JAVA_HOME="$JDK_DIR/Contents/Home"
+          elif [ -x "$JDK_DIR/bin/java" ]; then
+            JAVA_HOME="$JDK_DIR"
+          else
+            mkdir -p "$JDK_DIR"
+            curl -fsSL "https://api.adoptium.net/v3/binary/latest/25/ga/mac/aarch64/jdk/hotspot/normal/eclipse" -o /tmp/jdk25.tar.gz
+            tar -xzf /tmp/jdk25.tar.gz -C "$JDK_DIR" --strip-components=1
+            rm -f /tmp/jdk25.tar.gz
+            if [ -x "$JDK_DIR/Contents/Home/bin/java" ]; then
+              JAVA_HOME="$JDK_DIR/Contents/Home"
+            else
+              JAVA_HOME="$(dirname "$(dirname "$(find "$JDK_DIR" -name java -type f | head -n 1)")")"
+            fi
+          fi
+          echo "JAVA_HOME=$JAVA_HOME" >> "$CM_ENV"
+          "$JAVA_HOME/bin/java" -version
+
+      - name: Configure Android SDK, NDK & CMake
+        script: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/Library/Android/sdk}}"
+          mkdir -p "$SDK_ROOT"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$CM_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$CM_ENV"
+          echo "sdk.dir=$SDK_ROOT" > "$CM_BUILD_DIR/local.properties"
+
+          SDKMANAGER=""
+          if command -v sdkmanager >/dev/null 2>&1; then
+            SDKMANAGER="$(command -v sdkmanager)"
+          elif [ -x "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
+            SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          else
+            echo "Installing Android command-line tools..."
+            mkdir -p "$SDK_ROOT/cmdline-tools"
+            curl -fsSL "https://dl.google.com/android/repository/commandlinetools-mac-11076708_latest.zip" -o /tmp/cmdline-tools.zip
+            unzip -q /tmp/cmdline-tools.zip -d "$SDK_ROOT/cmdline-tools"
+            rm -rf "$SDK_ROOT/cmdline-tools/latest"
+            mv "$SDK_ROOT/cmdline-tools/cmdline-tools" "$SDK_ROOT/cmdline-tools/latest"
+            rm -f /tmp/cmdline-tools.zip
+            SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          fi
+
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses > /dev/null || true
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" \
+            "platform-tools" \
+            "build-tools;36.0.0" \
+            "platforms;android-35" \
+            "platforms;android-37.2" \
+            "ndk;30.0.16248370" \
+            "cmake;4.1.2" > /dev/null
+          echo "Android SDK ready at $SDK_ROOT"
+
+      - name: Decode Release Keystore & Build Signed APK
+        script: |
+          set -euo pipefail
+          export PATH="$JAVA_HOME/bin:$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$ANDROID_SDK_ROOT/platform-tools:$PATH"
+          chmod +x ./gradlew
+
+          if [ -z "${AVYRA_KEYSTORE_BASE64:-}" ]; then
+            echo "ERROR: AVYRA_KEYSTORE_BASE64 is missing!"
+            echo "Add group 'avyra_signing' with AVYRA_KEYSTORE_BASE64, AVYRA_KEYSTORE_PASSWORD, AVYRA_KEY_ALIAS, AVYRA_KEY_PASSWORD in Codemagic App Settings."
+            exit 1
+          fi
+
+          KS_PATH="/tmp/avyra.jks"
+          python3 -c 'import base64, os; data = "".join(os.environ["AVYRA_KEYSTORE_BASE64"].split()); open("/tmp/avyra.jks", "wb").write(base64.b64decode(data))'
+          ls -lh "$KS_PATH"
+
+          MEM_BYTES=$(sysctl -n hw.memsize)
+          MEM_MB=$((MEM_BYTES / 1024 / 1024))
+          CPUS=$(sysctl -n hw.ncpu)
+          echo "Runner RAM: ${MEM_MB} MB | CPUs: ${CPUS}"
+          if [ "$MEM_MB" -ge 12000 ]; then
+            XMX="8g"
+          elif [ "$MEM_MB" -ge 7000 ]; then
+            XMX="5g"
+          else
+            XMX="4g"
+          fi
+          echo "Using Gradle -Xmx${XMX} with --max-workers=${CPUS}"
+
+          KEYSTORE_PATH="$KS_PATH" \
+          KEYSTORE_PASSWORD="$AVYRA_KEYSTORE_PASSWORD" \
+          KEY_ALIAS="$AVYRA_KEY_ALIAS" \
+          KEY_PASSWORD="$AVYRA_KEY_PASSWORD" \
+          ./gradlew :androidApp:assembleStandardRelease --no-daemon --max-workers="${CPUS}" \
+            "-Dorg.gradle.jvmargs=-Xmx${XMX} -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8"
+
+          mkdir -p dist
+          cp androidApp/build/outputs/apk/standard/release/*.apk dist/Avyra-Glass.apk
+          shasum -a 256 dist/Avyra-Glass.apk
+          ls -lh dist/Avyra-Glass.apk
+          rm -f "$KS_PATH"
+    artifacts:
+      - dist/Avyra-Glass.apk
+      - androidApp/build/outputs/apk/standard/release/*.apk
