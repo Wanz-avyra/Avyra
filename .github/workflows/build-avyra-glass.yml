@@ -29,6 +29,28 @@ jobs:
           submodules: recursive
           persist-credentials: false
 
+      - name: Ensure pinned submodules are populated
+        shell: bash
+        run: |
+          set -euo pipefail
+          ensure_submodule() {
+            local path="$1" url="$2" sha="$3"
+            if [ ! -d "$path" ] || [ -z "$(ls -A "$path" 2>/dev/null || true)" ]; then
+              echo "Populating $path @ $sha"
+              rm -rf "$path"
+              mkdir -p "$(dirname "$path")"
+              git init "$path"
+              git -C "$path" remote add origin "$url"
+              git -C "$path" fetch --depth 1 origin "$sha"
+              git -C "$path" checkout --detach FETCH_HEAD
+              rm -rf "$path/.git"
+            else
+              echo "Submodule already present: $path"
+            fi
+          }
+          ensure_submodule "metroproto" "https://github.com/MetrolistGroup/metroproto.git" "c65557e90e90c23e62101e69bbdc98af9f6c7ce5"
+          ensure_submodule "opusDecoder/src/main/jni/libopus" "https://github.com/xiph/opus.git" "a8b2545eec71e0f53ecead2d583e7b6baa42684d"
+
       - name: Free disk space
         shell: bash
         run: |
