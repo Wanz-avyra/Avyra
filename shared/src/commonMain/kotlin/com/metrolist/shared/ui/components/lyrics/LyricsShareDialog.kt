@@ -615,7 +615,7 @@ fun LyricsShareDialog(
             isAudioPlaying = isStudioAudioPlaying,
             onToggleAudioPlay = onStudioToggleAudioPlay,
             onSeekAudio = onStudioSeekAudio,
-            onRender = { chosenStyle, startMs, endMs, chosenAspect ->
+            onRender = { chosenStyle, startMs, endMs, chosenAspect, chosenFps, chosenIntro, chosenHighRes ->
                 busy = true
                 studioError = null
                 scope.launch {
@@ -634,6 +634,9 @@ fun LyricsShareDialog(
                                     endMs = endMs,
                                     style = chosenStyle,
                                     aspect = chosenAspect,
+                                    fps = chosenFps,
+                                    showIntro = chosenIntro,
+                                    highRes = chosenHighRes,
                                 ),
                             )
                         ) {
