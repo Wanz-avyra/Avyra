@@ -507,11 +507,15 @@ fun LyricVideoStudioDialog(
                 }
 
                 // ── 2. Pinned Hero Live Preview Stage (ALWAYS visible while switching presets!) ──
-                Row(
+                Column(
                     modifier =
                         Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
@@ -576,6 +580,11 @@ fun LyricVideoStudioDialog(
                             }
                         }
                     }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                ) {
                     Row(
                         modifier =
                             Modifier
@@ -642,6 +651,7 @@ fun LyricVideoStudioDialog(
                                 fontWeight = FontWeight.ExtraBold,
                             )
                         }
+                    }
                     }
                 }
 
@@ -1747,7 +1757,7 @@ private fun StudioLivePreviewStage(
                     modifier = Modifier.fillMaxSize().padding(horizontal = 11.dp, vertical = 11.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    // Authentic Google Search Pill with 4-color circular G emblem + mic/lens dots
+                    // Pill pencarian netral: ikon kaca pembesar polos, tanpa warna merek
                     Row(
                         modifier =
                             Modifier
@@ -1759,12 +1769,10 @@ private fun StudioLivePreviewStage(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         Canvas(modifier = Modifier.size(13.dp)) {
-                            val sw = 2.6.dp.toPx()
-                            drawArc(Color(0xFFEA4335), 200f, 110f, false, style = Stroke(sw))
-                            drawArc(Color(0xFFFBBC05), 120f, 80f, false, style = Stroke(sw))
-                            drawArc(Color(0xFF34A853), 35f, 85f, false, style = Stroke(sw))
-                            drawArc(Color(0xFF4285F4), -25f, 60f, false, style = Stroke(sw))
-                            drawLine(Color(0xFF4285F4), center, Offset(size.width, center.y), strokeWidth = sw)
+                            val sw = 2.0.dp.toPx()
+                            val ringColor = Color(0xFF5F6368)
+                            drawCircle(ringColor, radius = size.minDimension * 0.34f, center = Offset(size.width * 0.44f, size.height * 0.44f), style = Stroke(sw))
+                            drawLine(ringColor, Offset(size.width * 0.68f, size.height * 0.68f), Offset(size.width * 0.94f, size.height * 0.94f), strokeWidth = sw)
                         }
                         Text(
                             text = "$displayTitle lyrics",
@@ -1775,10 +1783,10 @@ private fun StudioLivePreviewStage(
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f),
                         )
-                        Box(Modifier.size(5.dp).clip(CircleShape).background(Color(0xFF34A853)))
-                        Box(Modifier.size(7.dp).clip(CircleShape).background(Color(0xFF4285F4)))
+                        Box(Modifier.size(5.dp).clip(CircleShape).background(Color(0xFF9AA0A6)))
+                        Box(Modifier.size(7.dp).clip(CircleShape).background(Color(0xFF9AA0A6)))
                     }
-                    // Authentic Material You tab strip with active underline
+                    // Tab netral dengan garis aktif
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(horizontal = 4.dp)) {
                         Text("Semua", color = Color.White.copy(alpha = 0.65f), fontSize = 7.8.sp)
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
