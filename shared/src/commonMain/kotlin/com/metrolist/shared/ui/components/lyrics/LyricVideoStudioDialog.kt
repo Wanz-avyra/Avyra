@@ -187,7 +187,7 @@ fun LyricVideoStudioDialog(
     isAudioPlaying: Boolean = false,
     onToggleAudioPlay: (() -> Unit)? = null,
     onSeekAudio: ((Long) -> Unit)? = null,
-    onRender: (LyricVideoStyle, Long, Long, LyricVideoAspect) -> Unit,
+    onRender: (LyricVideoStyle, Long, Long, LyricVideoAspect, Int, Boolean, Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val hasLiveAudio = positionProvider != null && onToggleAudioPlay != null && onSeekAudio != null
@@ -222,6 +222,9 @@ fun LyricVideoStudioDialog(
 
     var selectedStyle by remember { mutableStateOf(initialStyle) }
     var selectedAspect by remember { mutableStateOf(initialAspect) }
+    var selectedFps by remember { mutableStateOf(30) }
+    var showIntro by remember { mutableStateOf(true) }
+    var highRes by remember { mutableStateOf(true) }
     var localPreviewPlaying by remember { mutableStateOf(true) }
     val isPreviewPlaying = if (hasLiveAudio) isAudioPlaying else localPreviewPlaying
 
@@ -571,6 +574,73 @@ fun LyricVideoStudioDialog(
                                     fontWeight = FontWeight.ExtraBold,
                                 )
                             }
+                        }
+                    }
+                    Row(
+                        modifier =
+                            Modifier
+                                .clip(RoundedCornerShape(50))
+                                .background(Color.Black.copy(alpha = 0.48f))
+                                .border(0.8.dp, StudioCardBorder, RoundedCornerShape(50))
+                                .padding(3.dp),
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        listOf(24, 30, 60).forEach { fpsOption ->
+                            val selected = fpsOption == selectedFps
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .clip(RoundedCornerShape(50))
+                                        .background(if (selected) StudioGold else Color.Transparent)
+                                        .clickable(enabled = !busy) {
+                                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            selectedFps = fpsOption
+                                        }
+                                        .padding(horizontal = 10.dp, vertical = 3.5.dp),
+                            ) {
+                                Text(
+                                    text = "${fpsOption} fps",
+                                    color = if (selected) StudioGoldDark else Color.White.copy(alpha = 0.72f),
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                )
+                            }
+                        }
+                        Box(
+                            modifier =
+                                Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .background(if (showIntro) StudioGold else Color.Transparent)
+                                    .clickable(enabled = !busy) {
+                                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        showIntro = !showIntro
+                                    }
+                                    .padding(horizontal = 10.dp, vertical = 3.5.dp),
+                        ) {
+                            Text(
+                                text = "Intro",
+                                color = if (showIntro) StudioGoldDark else Color.White.copy(alpha = 0.72f),
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                            )
+                        }
+                        Box(
+                            modifier =
+                                Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .background(if (highRes) StudioGold else Color.Transparent)
+                                    .clickable(enabled = !busy) {
+                                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        highRes = !highRes
+                                    }
+                                    .padding(horizontal = 10.dp, vertical = 3.5.dp),
+                        ) {
+                            Text(
+                                text = if (highRes) "1080p" else "720p",
+                                color = if (highRes) StudioGoldDark else Color.White.copy(alpha = 0.72f),
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                            )
                         }
                     }
                 }
@@ -994,7 +1064,7 @@ fun LyricVideoStudioDialog(
                                         Text(formatStudioTime(safeDurationMs), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                                     }
                                     Text(
-                                        text = "Output: MP4 H.264 (${selectedAspect.width}×${selectedAspect.height}) · audio AAC asli · seamless loop",
+                                        text = "Output: MP4 H.264 (${(selectedAspect.width * (if (highRes) 1.5f else 1f)).toInt()}×${(selectedAspect.height * (if (highRes) 1.5f else 1f)).toInt()}) · ${selectedFps} fps · audio AAC asli · seamless loop",
                                         color = Color.White.copy(alpha = 0.48f),
                                         fontSize = 10.sp,
                                         maxLines = 1,
@@ -1145,7 +1215,7 @@ fun LyricVideoStudioDialog(
                                     if (hasLiveAudio && isAudioPlaying) {
                                         onToggleAudioPlay?.invoke()
                                     }
-                                    onRender(selectedStyle, safeStartMs, safeEndMs, selectedAspect)
+                                    onRender(selectedStyle, safeStartMs, safeEndMs, selectedAspect, selectedFps, showIntro, highRes)
                                 },
                         contentAlignment = Alignment.Center,
                     ) {
@@ -1173,7 +1243,7 @@ fun LyricVideoStudioDialog(
                                     lineHeight = 16.sp,
                                 )
                                 Text(
-                                    text = "${selectedAspect.id} · ${selectedStyle.title}",
+                                    text = "${selectedAspect.id} · ${selectedFps} fps · ${selectedStyle.title}",
                                     color = StudioGoldDark.copy(alpha = 0.78f),
                                     fontSize = 9.5.sp,
                                     fontWeight = FontWeight.Bold,
@@ -1192,30 +1262,20 @@ private fun studioStyleAccent(style: LyricVideoStyle): Color =
     when (style) {
         LyricVideoStyle.CASSETTE_CD -> Color(0xFFFF7A2E)
         LyricVideoStyle.NORMAL -> StudioIce
-        LyricVideoStyle.CODE_STYLE -> Color(0xFF4ADE80)
-        LyricVideoStyle.CYBER_ORBIT -> Color(0xFF00E5FF)
         LyricVideoStyle.GOOGLE_LYRICS -> Color(0xFF7C4DFF)
-        LyricVideoStyle.MULTI_APP_KINETIC -> Color(0xFFFB7185)
         LyricVideoStyle.GOOGLE_TRANSLATE_3D -> Color(0xFF60A5FA)
-        LyricVideoStyle.BRAT_LYRIC -> Color(0xFF8ACE00)
         LyricVideoStyle.RAIN_AND_GLASS -> Color(0xFF7DD3FC)
         LyricVideoStyle.SMOOTH_3D_FLOAT -> StudioGold
-        LyricVideoStyle.MOTION_POSTER -> Color(0xFFF472B6)
     }
 
 private fun studioStyleBgPair(style: LyricVideoStyle): Pair<Color, Color> =
     when (style) {
         LyricVideoStyle.CASSETTE_CD -> Color(0xFF2B140C) to Color(0xFF0E0908)
         LyricVideoStyle.NORMAL -> Color(0xFF1A2844) to Color(0xFF090D16)
-        LyricVideoStyle.CODE_STYLE -> Color(0xFF0B241A) to Color(0xFF070C12)
-        LyricVideoStyle.CYBER_ORBIT -> Color(0xFF082436) to Color(0xFF120B24)
         LyricVideoStyle.GOOGLE_LYRICS -> Color(0xFF251A48) to Color(0xFF0E101E)
-        LyricVideoStyle.MULTI_APP_KINETIC -> Color(0xFF2A1426) to Color(0xFF0B1424)
         LyricVideoStyle.GOOGLE_TRANSLATE_3D -> Color(0xFF0B2A63) to Color(0xFF060B18)
-        LyricVideoStyle.BRAT_LYRIC -> Color(0xFF8ACE00) to Color(0xFF5D9200)
         LyricVideoStyle.RAIN_AND_GLASS -> Color(0xFF102A3E) to Color(0xFF08121E)
         LyricVideoStyle.SMOOTH_3D_FLOAT -> Color(0xFF2E2414) to Color(0xFF090B12)
-        LyricVideoStyle.MOTION_POSTER -> Color(0xFF3E1038) to Color(0xFF1A0814)
     }
 
 @Composable
@@ -1226,7 +1286,7 @@ private fun StudioStyleChipCard(
 ) {
     val accent = studioStyleAccent(style)
     val (bgTop, bgBot) = studioStyleBgPair(style)
-    val isLight = style == LyricVideoStyle.BRAT_LYRIC
+    val isLight = false
     Box(
         modifier =
             Modifier
@@ -1645,256 +1705,7 @@ private fun StudioLivePreviewStage(
             return
         }
 
-        LyricVideoStyle.CODE_STYLE -> {
-            val activeText = activeEntry?.text ?: fallbackStatusText
-            val lineStart = activeEntry?.time ?: currentMs
-            val typedCount =
-                if (activeEntry != null) {
-                    val span = (activeLineEndMs - lineStart).coerceAtLeast(1_200L)
-                    val p = ((currentMs - lineStart).toFloat() / (span * 0.72f)).coerceIn(0f, 1f)
-                    (activeText.length * p).roundToInt().coerceIn(0, activeText.length)
-                } else {
-                    activeText.length
-                }
-            val cursor = if (((activePulse / (2f * PI.toFloat()) * 8f).toInt() % 2) == 0 || !isPlaying) "▋" else " "
-            Box(modifier = Modifier.fillMaxSize().background(Color(0xFF090D14))) {
-                Canvas(modifier = Modifier.fillMaxSize()) {
-                if (size.width <= 1f || size.height <= 1f) return@Canvas
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            0f to Color(0xFF34D399).copy(alpha = 0.18f),
-                            0.55f to Color(0xFF38BDF8).copy(alpha = 0.10f),
-                            1f to Color.Transparent,
-                            center = Offset(size.width * 0.5f, size.height * 0.45f),
-                            radius = size.width * 0.9f,
-                        ),
-                        radius = size.width * 0.9f,
-                        center = Offset(size.width * 0.5f, size.height * 0.45f),
-                    )
-                    // Subtle cyber dot matrix grid
-                    val step = 18.dp.toPx()
-                    var gx = step * 0.6f
-                    while (gx < size.width) {
-                        var gy = step * 0.6f
-                        while (gy < size.height) {
-                            drawCircle(Color(0xFF94A3B8).copy(alpha = 0.12f), 0.9.dp.toPx(), Offset(gx, gy))
-                            gy += step
-                        }
-                        gx += step
-                    }
-                }
-                Box(
-                    modifier =
-                        Modifier
-                            .align(Alignment.Center)
-                            .fillMaxWidth()
-                            .padding(horizontal = 10.dp),
-                ) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .matchParentSize()
-                                .graphicsLayer { translationX = 4f; translationY = 6f }
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(Color.Black.copy(alpha = 0.55f)),
-                    )
-                    Column(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(Color(0xFF161B22))
-                                .border(1.dp, Color(0xFF30363D), RoundedCornerShape(14.dp)),
-                    ) {
-                        // Multi-tab bar
-                        Row(
-                            modifier = Modifier.fillMaxWidth().background(Color(0xFF0D1117)).padding(horizontal = 8.dp, vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            Box(Modifier.size(7.dp).clip(CircleShape).background(Color(0xFFFF5F56)))
-                            Box(Modifier.size(7.dp).clip(CircleShape).background(Color(0xFFFFBD2E)))
-                            Box(Modifier.size(7.dp).clip(CircleShape).background(Color(0xFF27C93F)))
-                            Spacer(Modifier.width(4.dp))
-                            Column(
-                                modifier = Modifier.clip(RoundedCornerShape(5.dp)).background(Color(0xFF161B22)),
-                            ) {
-                                Box(Modifier.fillMaxWidth().height(1.5.dp).background(Color(0xFF38BDF8)))
-                                Text("lyrics.kt", color = Color(0xFFE6EDF3), fontSize = 7.8.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
-                            }
-                            Text("beat.ts", color = Color(0xFF7D8590), fontSize = 7.6.sp, fontFamily = FontFamily.Monospace)
-                        }
-                        // Code area with numbered gutter & highlighted active vocal execution block
-                        Column(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 9.dp),
-                            verticalArrangement = Arrangement.spacedBy(3.dp),
-                        ) {
-                            Text("01  import { vocal } from 'avyra'", color = Color(0xFFD2A8FF), fontSize = 7.8.sp, fontFamily = FontFamily.Monospace, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text("02  // $displayTitle · $displayArtist", color = Color(0xFF8B949E), fontSize = 7.6.sp, fontFamily = FontFamily.Monospace, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text("03  const bpm = 128; // Hi-Res", color = Color(0xFF79C0FF), fontSize = 7.8.sp, fontFamily = FontFamily.Monospace, maxLines = 1)
-                            if (prevText.isNotBlank()) {
-                                Text("04  // prev: $prevText", color = Color(0xFF6E7681), fontSize = 7.4.sp, fontFamily = FontFamily.Monospace, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
-                            Row(
-                                modifier =
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(6.dp))
-                                        .background(Color(0xFF1F6FEB).copy(alpha = 0.24f))
-                                        .border(0.8.dp, Color(0xFF38BDF8).copy(alpha = 0.55f), RoundedCornerShape(6.dp)),
-                            ) {
-                                Box(Modifier.width(2.5.dp).height(54.dp).background(Color(0xFF38BDF8)))
-                                Text(
-                                    text = "05  vocal.sing(\n      \"${activeText.take(typedCount)}$cursor\"\n    );",
-                                    color = Color(0xFF7EE787),
-                                    fontSize = if (isPortrait) 11.4.sp else 12.2.sp,
-                                    lineHeight = 14.5.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    fontFamily = FontFamily.Monospace,
-                                    maxLines = 5,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 5.dp),
-                                )
-                            }
-                            if (nextText.isNotBlank()) {
-                                Text("06  // next → \"$nextText\"", color = Color(0xFFF2CC60).copy(alpha = 0.72f), fontSize = 7.6.sp, fontFamily = FontFamily.Monospace, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
-                        }
-                        // VS Code Status Bar
-                        Row(
-                            modifier = Modifier.fillMaxWidth().background(Color(0xFF1F6FEB)).padding(horizontal = 8.dp, vertical = 3.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            Text("⎇ main*  ● LIVE SYNC", color = Color.White, fontSize = 6.8.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
-                            Text("UTF-8  Kotlin  60fps", color = Color.White.copy(alpha = 0.92f), fontSize = 6.8.sp, fontFamily = FontFamily.Monospace)
-                        }
-                    }
-                }
-                StudioStageBottomStrip(displayTitle, displayArtist, progressFrac, isLight = false, modifier = Modifier.align(Alignment.BottomCenter))
-            }
-            return
-        }
 
-        LyricVideoStyle.CYBER_ORBIT -> {
-            Box(modifier = Modifier.fillMaxSize().background(Color(0xFF030712))) {
-                StudioArtworkImage(artwork, modifier = Modifier.fillMaxSize().alpha(0.24f))
-                Canvas(modifier = Modifier.fillMaxSize()) {
-                if (size.width <= 1f || size.height <= 1f) return@Canvas
-                    // Perspective cyber floor grid at bottom horizon
-                    val horizonY = size.height * 0.68f
-                    for (i in -5..5) {
-                        drawLine(
-                            Color(0xFF00E5FF).copy(alpha = 0.22f),
-                            Offset(size.width * 0.5f + i * 14f, horizonY),
-                            Offset(size.width * 0.5f + i * 68f, size.height),
-                            strokeWidth = 0.8.dp.toPx(),
-                        )
-                    }
-                    for (r in 0..4) {
-                        val fy = horizonY + r * r * 6.5f
-                        drawLine(Color(0xFF00E5FF).copy(alpha = 0.14f + r * 0.05f), Offset(0f, fy), Offset(size.width, fy), strokeWidth = 0.8.dp.toPx())
-                    }
-                    // Neon nebula glow
-                    val cx = size.width / 2f
-                    val cy = size.height * 0.34f
-                    val r = minOf(size.width, size.height) * 0.25f
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            0f to Color(0xFF00E5FF).copy(alpha = 0.28f),
-                            0.5f to Color(0xFFD946EF).copy(alpha = 0.14f),
-                            1f to Color.Transparent,
-                            center = Offset(cx, cy),
-                            radius = size.width * 0.8f,
-                        ),
-                        radius = size.width * 0.8f,
-                        center = Offset(cx, cy),
-                    )
-                    // 36 radial degree tick marks
-                    for (t in 0 until 36) {
-                        val a = (t * 10f) * PI.toFloat() / 180f
-                        val rIn = r * 1.18f
-                        val rOut = if (t % 3 == 0) r * 1.34f else r * 1.25f
-                        drawLine(
-                            color = if (t % 3 == 0) Color(0xFF00E5FF) else Color(0xFF00E5FF).copy(alpha = 0.36f),
-                            start = Offset(cx + cos(a) * rIn, cy + sin(a) * rIn),
-                            end = Offset(cx + cos(a) * rOut, cy + sin(a) * rOut),
-                            strokeWidth = if (t % 3 == 0) 1.8.dp.toPx() else 0.8.dp.toPx(),
-                        )
-                    }
-                    // Radar sweep cone arc
-                    drawArc(
-                        Color(0xFF00E5FF).copy(alpha = 0.22f),
-                        activeAngle - 48f,
-                        48f,
-                        true,
-                        Offset(cx - r * 1.3f, cy - r * 1.3f),
-                        Size(r * 2.6f, r * 2.6f),
-                    )
-                    // Counter-rotating segmented orbital rings + 2 glowing satellites
-                    drawCircle(Color.White.copy(alpha = 0.24f), r * 0.92f, Offset(cx, cy), style = Stroke(0.8.dp.toPx()))
-                    drawArc(Color(0xFF00E5FF), activeAngle, 125f, false, Offset(cx - r * 1.08f, cy - r * 1.08f), Size(r * 2.16f, r * 2.16f), style = Stroke(2.8.dp.toPx()))
-                    drawArc(Color(0xFF00E5FF), activeAngle + 195f, 70f, false, Offset(cx - r * 1.08f, cy - r * 1.08f), Size(r * 2.16f, r * 2.16f), style = Stroke(2.2.dp.toPx()))
-                    drawArc(Color(0xFFD946EF), -activeAngle, 110f, false, Offset(cx - r * 1.42f, cy - r * 1.42f), Size(r * 2.84f, r * 2.84f), style = Stroke(2.dp.toPx()))
-                    val rad1 = activeAngle * PI.toFloat() / 180f
-                    val s1 = Offset(cx + cos(rad1) * r * 1.08f, cy + sin(rad1) * r * 1.08f)
-                    drawCircle(Color(0xFF00E5FF).copy(alpha = 0.35f), 8.dp.toPx(), s1)
-                    drawCircle(Color.White, 3.2.dp.toPx(), s1)
-                    val rad2 = -activeAngle * PI.toFloat() / 180f
-                    val s2 = Offset(cx + cos(rad2) * r * 1.42f, cy + sin(rad2) * r * 1.42f)
-                    drawCircle(Color(0xFFD946EF).copy(alpha = 0.35f), 7.dp.toPx(), s2)
-                    drawCircle(Color(0xFFF472B6), 3.dp.toPx(), s2)
-                    // Sharp corner HUD reticle brackets
-                    val m = 9.dp.toPx()
-                    val bl = 15.dp.toPx()
-                    val hc = Color(0xFF00E5FF)
-                    drawLine(hc, Offset(m, m), Offset(m + bl, m), 2.dp.toPx())
-                    drawLine(hc, Offset(m, m), Offset(m, m + bl), 2.dp.toPx())
-                    drawLine(hc, Offset(size.width - m, m), Offset(size.width - m - bl, m), 2.dp.toPx())
-                    drawLine(hc, Offset(size.width - m, m), Offset(size.width - m, m + bl), 2.dp.toPx())
-                    drawLine(hc, Offset(m, size.height - m), Offset(m + bl, size.height - m), 2.dp.toPx())
-                    drawLine(hc, Offset(m, size.height - m), Offset(m, size.height - m - bl), 2.dp.toPx())
-                    drawLine(hc, Offset(size.width - m, size.height - m), Offset(size.width - m - bl, size.height - m), 2.dp.toPx())
-                    drawLine(hc, Offset(size.width - m, size.height - m), Offset(size.width - m, size.height - m - bl), 2.dp.toPx())
-                }
-                Row(
-                    modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(horizontal = 14.dp, vertical = 14.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Text("● SYNC 99.8%", color = Color(0xFF00E5FF), fontSize = 7.2.sp, fontWeight = FontWeight.ExtraBold, fontFamily = FontFamily.Monospace)
-                    Text("48kHz • BPM 128", color = Color(0xFFE879F9), fontSize = 7.2.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
-                }
-                Column(
-                    modifier = Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal = 14.dp, vertical = 18.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    if (artwork != null) {
-                        Box(
-                            modifier =
-                                Modifier
-                                    .size(if (isPortrait) 64.dp else 52.dp)
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .border(1.8.dp, Color(0xFF00E5FF), RoundedCornerShape(14.dp)),
-                        ) {
-                            StudioArtworkImage(artwork, modifier = Modifier.fillMaxSize())
-                        }
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(2.5.dp), verticalAlignment = Alignment.CenterVertically) {
-                        repeat(13) { b ->
-                            val h = (4f + 9f * smoothWave(activePulse * 2f - abs(b - 6) * 0.55f)).dp
-                            Box(Modifier.width(2.2.dp).height(h).clip(RoundedCornerShape(2.dp)).background(if (b % 2 == 0) Color(0xFF00E5FF) else Color(0xFFD946EF)))
-                        }
-                    }
-                    if (activeEntry != null) {
-                        WhiteFlowingLyricLine(activeEntry, activeLineEndMs, currentMs, headlineSize, TextAlign.Center)
-                    } else {
-                        Text(fallbackStatusText, color = Color(0xFF00E5FF), fontSize = 13.5.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                    }
-                }
-                StudioStageBottomStrip(displayTitle, displayArtist, progressFrac, isLight = false, modifier = Modifier.align(Alignment.BottomCenter))
-            }
-            return
-        }
 
         LyricVideoStyle.GOOGLE_LYRICS -> {
             Box(
@@ -2021,163 +1832,6 @@ private fun StudioLivePreviewStage(
             return
         }
 
-        LyricVideoStyle.MULTI_APP_KINETIC -> {
-            val floatA = sin(activePulse) * 3.0f
-            val floatB = cos(activePulse) * 2.2f
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.linearGradient(
-                                0f to Color(0xFF0F172A),
-                                0.5f to Color(0xFF1E1B4B),
-                                1f to Color(0xFF042F2E),
-                            ),
-                        ),
-            ) {
-                Canvas(modifier = Modifier.fillMaxSize()) {
-                if (size.width <= 1f || size.height <= 1f) return@Canvas
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            0f to Color(0xFF38BDF8).copy(alpha = 0.30f),
-                            1f to Color.Transparent,
-                            center = Offset(size.width * 0.14f, size.height * 0.22f),
-                            radius = size.width * 0.56f,
-                        ),
-                        radius = size.width * 0.56f,
-                        center = Offset(size.width * 0.14f, size.height * 0.22f),
-                    )
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            0f to Color(0xFF34D399).copy(alpha = 0.28f),
-                            1f to Color.Transparent,
-                            center = Offset(size.width * 0.86f, size.height * 0.78f),
-                            radius = size.width * 0.54f,
-                        ),
-                        radius = size.width * 0.54f,
-                        center = Offset(size.width * 0.86f, size.height * 0.78f),
-                    )
-                }
-                // Window 1: Top Floating Dynamic Island Pill
-                Row(
-                    modifier =
-                        Modifier
-                            .align(Alignment.TopCenter)
-                            .padding(top = 13.dp)
-                            .graphicsLayer { translationX = floatB * 1.1f }
-                            .clip(RoundedCornerShape(50))
-                            .background(Color.Black.copy(alpha = 0.88f))
-                            .border(1.dp, Color.White.copy(alpha = 0.24f), RoundedCornerShape(50))
-                            .padding(horizontal = 9.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp),
-                ) {
-                    StudioArtworkImage(artwork, modifier = Modifier.size(16.dp).clip(CircleShape))
-                    Text(displayTitle, color = Color.White, fontSize = 8.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Box(Modifier.size(6.dp).clip(CircleShape).background(Color(0xFF34D399)))
-                }
-                // Window 2: Back-Left 3D Angled Desktop Player Card
-                Column(
-                    modifier =
-                        Modifier
-                            .align(Alignment.Center)
-                            .fillMaxWidth(0.84f)
-                            .height(if (isPortrait) 150.dp else 112.dp)
-                            .graphicsLayer {
-                                translationX = -14f + floatB
-                                translationY = -42f - floatA
-                                rotationZ = -5.2f
-                                rotationY = -6f
-                                cameraDistance = (10f * density).coerceAtLeast(8f)
-                            }
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(Color(0xFF172554).copy(alpha = 0.90f))
-                            .border(1.dp, Color(0xFF60A5FA).copy(alpha = 0.68f), RoundedCornerShape(14.dp))
-                            .padding(9.dp),
-                    verticalArrangement = Arrangement.spacedBy(5.dp),
-                ) {
-                    Text("● ● ●   Avyra Desktop", color = Color(0xFFBFDBFE), fontSize = 7.6.sp, fontWeight = FontWeight.Bold)
-                    Box(Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color.White.copy(alpha = 0.22f))) {
-                        Box(Modifier.fillMaxWidth(0.62f).height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFF60A5FA)))
-                    }
-                    if (prevText.isNotBlank()) {
-                        Text("Prev · $prevText", color = Color(0xFFDBEAFE).copy(alpha = 0.72f), fontSize = 7.4.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-                // Window 3: Hero 3D Perspective Glass Lyrics Window with iridescent border
-                Box(
-                    modifier =
-                        Modifier
-                            .align(Alignment.Center)
-                            .fillMaxWidth(0.90f)
-                            .graphicsLayer {
-                                translationY = floatA
-                                rotationY = sin(activePulse) * 2.8f
-                                rotationX = 4f
-                                cameraDistance = (10f * density).coerceAtLeast(8f)
-                            },
-                ) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .matchParentSize()
-                                .graphicsLayer { translationX = 5f; translationY = 8f }
-                                .clip(RoundedCornerShape(18.dp))
-                                .background(Color.Black.copy(alpha = 0.55f)),
-                    )
-                    Column(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(18.dp))
-                                .background(Color(0xFF0B111B).copy(alpha = 0.96f))
-                                .border(
-                                    1.8.dp,
-                                    Brush.linearGradient(listOf(Color(0xFF34D399), Color(0xFF38BDF8), Color(0xFFA78BFA))),
-                                    RoundedCornerShape(18.dp),
-                                )
-                                .padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(7.dp),
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                StudioArtworkImage(artwork, modifier = Modifier.size(20.dp).clip(RoundedCornerShape(5.dp)))
-                                Text("STAGE • LIVE LYRICS", color = Color(0xFF34D399), fontSize = 7.4.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.8.sp)
-                            }
-                            Text(formatStudioTime(currentMs), color = Color.White.copy(alpha = 0.65f), fontSize = 7.6.sp, fontFamily = FontFamily.Monospace)
-                        }
-                        if (activeEntry != null) {
-                            WhiteFlowingLyricLine(activeEntry, activeLineEndMs, currentMs, if (isPortrait) 15.5.sp else 16.5.sp, TextAlign.Start)
-                        } else {
-                            Text(fallbackStatusText, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
-                        }
-                    }
-                }
-                // Window 4: Lower tilted Notification Pill
-                if (nextText.isNotBlank()) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .align(Alignment.BottomCenter)
-                                .padding(bottom = 42.dp)
-                                .fillMaxWidth(0.84f)
-                                .graphicsLayer {
-                                    translationX = 12f - floatB
-                                    rotationZ = 2.8f
-                                }
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(Color(0xFF3B0764).copy(alpha = 0.92f))
-                                .border(1.1.dp, Color(0xFFE879F9).copy(alpha = 0.72f), RoundedCornerShape(12.dp))
-                                .padding(horizontal = 10.dp, vertical = 6.dp),
-                    ) {
-                        Text("✦ Selanjutnya · $nextText", color = Color.White.copy(alpha = 0.9f), fontSize = 8.4.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-                StudioStageBottomStrip(displayTitle, displayArtist, progressFrac, isLight = false, modifier = Modifier.align(Alignment.BottomCenter))
-            }
-            return
-        }
 
         LyricVideoStyle.GOOGLE_TRANSLATE_3D -> {
             val secondary = activeEntry?.translatedText?.takeIf { it.isNotBlank() } ?: nextText.ifBlank { displayArtist }
@@ -2290,116 +1944,6 @@ private fun StudioLivePreviewStage(
             return
         }
 
-        LyricVideoStyle.BRAT_LYRIC -> {
-            val raw = (activeEntry?.text ?: fallbackStatusText).lowercase()
-            val beatRaw = smoothWave(activePulse * 2f)
-            val beat = beatRaw * beatRaw
-            Box(modifier = Modifier.fillMaxSize().background(Color(0xFF8ACE00))) {
-                // Authentic halftone club dot-grid texture + pulsing strobe radial glow
-                Canvas(modifier = Modifier.fillMaxSize()) {
-                if (size.width <= 1f || size.height <= 1f) return@Canvas
-                    val step = 12.dp.toPx()
-                    var gx = step * 0.6f
-                    while (gx < size.width) {
-                        var gy = step * 0.6f
-                        while (gy < size.height) {
-                            drawCircle(Color.Black.copy(alpha = 0.08f), 0.9.dp.toPx(), Offset(gx, gy))
-                            gy += step
-                        }
-                        gx += step
-                    }
-                    drawRect(
-                        brush = Brush.radialGradient(
-                            0f to Color.White.copy(alpha = 0.14f + beat * 0.16f),
-                            0.55f to Color.Transparent,
-                            1f to Color.Black.copy(alpha = 0.28f),
-                            center = center,
-                            radius = size.maxDimension * 0.65f,
-                        ),
-                    )
-                }
-                // Diagonal black deluxe tape sticker (top-right)
-                Box(
-                    modifier =
-                        Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(top = 18.dp, end = 6.dp)
-                            .graphicsLayer { rotationZ = 10f }
-                            .background(Color.Black)
-                            .padding(horizontal = 8.dp, vertical = 2.dp),
-                ) {
-                    Text("avyra deluxe", color = Color(0xFF8ACE00), fontSize = 7.5.sp, fontWeight = FontWeight.ExtraBold)
-                }
-                // Counter-tilted club mix sticker (top-left)
-                Box(
-                    modifier =
-                        Modifier
-                            .align(Alignment.TopStart)
-                            .padding(top = 24.dp, start = 8.dp)
-                            .graphicsLayer { rotationZ = -7f }
-                            .clip(RoundedCornerShape(3.dp))
-                            .background(Color.Black)
-                            .padding(horizontal = 7.dp, vertical = 2.dp),
-                ) {
-                    Text("club mix '26", color = Color.White, fontSize = 6.8.sp, fontWeight = FontWeight.ExtraBold)
-                }
-                // Oversized faint ghost duplicate behind foreground lyric
-                Text(
-                    text = raw,
-                    color = Color.Black.copy(alpha = 0.12f),
-                    fontSize = if (isPortrait) 36.sp else 38.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    textAlign = TextAlign.Center,
-                    maxLines = 3,
-                    modifier = Modifier.align(Alignment.Center).padding(horizontal = 4.dp).graphicsLayer { translationY = -12f },
-                )
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 16.dp, vertical = 24.dp)
-                            .graphicsLayer {
-                                val s = 1f + beat * 0.022f
-                                scaleX = s
-                                scaleY = s
-                            },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (activeEntry != null) {
-                        WhiteFlowingLyricLine(
-                            entry = activeEntry.copy(text = raw),
-                            lineEndMs = activeLineEndMs,
-                            currentMs = currentMs,
-                            fontSize = if (isPortrait) 25.5.sp else 27.5.sp,
-                            textAlign = TextAlign.Center,
-                            maxLines = 5,
-                            darkTextMode = true,
-                        )
-                    } else {
-                        Text(raw, color = Color(0xFF0A0B0E), fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
-                    }
-                }
-                Column(
-                    modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(5.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text("$displayTitle · $displayArtist".lowercase(), color = Color.Black.copy(alpha = 0.78f), fontSize = 8.4.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                        Box(Modifier.border(1.dp, Color.Black, RoundedCornerShape(3.dp)).padding(horizontal = 4.dp, vertical = 1.dp)) {
-                            Text("HI-RES", color = Color.Black, fontSize = 6.8.sp, fontWeight = FontWeight.ExtraBold)
-                        }
-                    }
-                    Box(Modifier.fillMaxWidth().height(3.5.dp).clip(RoundedCornerShape(2.dp)).background(Color.Black.copy(alpha = 0.22f))) {
-                        Box(Modifier.fillMaxWidth(if (progressFrac.isFinite()) progressFrac.coerceIn(0f, 1f) else 0f).height(3.5.dp).clip(RoundedCornerShape(2.dp)).background(Color.Black))
-                    }
-                }
-            }
-            return
-        }
 
         LyricVideoStyle.RAIN_AND_GLASS -> {
             Box(modifier = Modifier.fillMaxSize().background(Color(0xFF060E1B))) {
@@ -2494,156 +2038,6 @@ private fun StudioLivePreviewStage(
             return
         }
 
-        LyricVideoStyle.MOTION_POSTER -> {
-            val tapeFrac = activePulse / (2f * PI.toFloat())
-            var topTileW by remember(displayTitle, displayArtist) { mutableIntStateOf(0) }
-            var botTileW by remember { mutableIntStateOf(0) }
-            val idxStr = ((activeIndex + 1).coerceAtLeast(1)).toString().padStart(2, '0')
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.linearGradient(
-                                0f to Color(0xFF3B0764),
-                                0.5f to Color(0xFF1A0914),
-                                1f to Color(0xFF450A0A),
-                            ),
-                        ),
-            ) {
-                if (artwork != null) {
-                    val kbEase = smoothWave(activePulse)
-                    val kbScale = 1.03f + 0.06f * kbEase
-                    StudioArtworkImage(
-                        artwork = artwork,
-                        contentScale = ContentScale.Crop,
-                        modifier =
-                            Modifier
-                                .fillMaxSize()
-                                .graphicsLayer {
-                                    scaleX = kbScale
-                                    scaleY = kbScale
-                                    translationX = (kbEase - 0.5f) * 10f
-                                    translationY = (kbEase - 0.5f) * -6f
-                                }
-                                .alpha(0.70f),
-                    )
-                }
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .background(
-                                Brush.verticalGradient(
-                                    0f to Color(0xFF120618).copy(alpha = 0.48f),
-                                    0.5f to Color(0xFF0A0810).copy(alpha = 0.38f),
-                                    1f to Color(0xFF08060C).copy(alpha = 0.78f),
-                                ),
-                            ),
-                )
-                Canvas(modifier = Modifier.fillMaxSize()) {
-                if (size.width <= 1f || size.height <= 1f) return@Canvas
-                    val glowPulse = smoothWave(activePulse)
-                    drawCircle(Color(0xFFEC4899).copy(alpha = 0.20f + glowPulse * 0.10f), size.minDimension * 0.48f, Offset(size.width * 0.16f, size.height * 0.25f))
-                    drawCircle(StudioGold.copy(alpha = 0.16f + (1f - glowPulse) * 0.10f), size.minDimension * 0.44f, Offset(size.width * 0.85f, size.height * 0.72f))
-                }
-                // Giant editorial ghost number
-                Text(
-                    text = idxStr,
-                    color = StudioGold.copy(alpha = 0.14f),
-                    fontSize = if (isPortrait) 128.sp else 96.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    modifier = Modifier.align(Alignment.Center).graphicsLayer { translationY = -10f },
-                )
-                // Top diagonal gold marquee tape (ribbon locked edge-to-edge; seamless text-only loop)
-                Box(
-                    modifier =
-                        Modifier
-                            .align(Alignment.TopCenter)
-                            .padding(top = 20.dp)
-                            .fillMaxWidth()
-                            .graphicsLayer { scaleX = 1.28f; rotationZ = -4.5f }
-                            .background(StudioGold)
-                            .clipToBounds()
-                            .padding(vertical = 4.dp),
-                    contentAlignment = Alignment.CenterStart,
-                ) {
-                    val topChunk = "AVYRA • ${displayArtist.uppercase()} • LIVE • ${displayTitle.uppercase()}   ✦   "
-                    Row(
-                        modifier = Modifier
-                            .wrapContentWidth(unbounded = true, align = Alignment.Start)
-                            .graphicsLayer {
-                                if (topTileW > 0) translationX = -(tapeFrac * topTileW)
-                            },
-                    ) {
-                        repeat(4) { idx ->
-                            Text(
-                                text = topChunk,
-                                color = StudioGoldDark,
-                                fontSize = 8.2.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                letterSpacing = 1.1.sp,
-                                maxLines = 1,
-                                softWrap = false,
-                                modifier = if (idx == 0) Modifier.onSizeChanged { topTileW = it.width } else Modifier,
-                            )
-                        }
-                    }
-                }
-                // Bottom diagonal crisp white tape (ribbon locked edge-to-edge; seamless counter text loop)
-                Box(
-                    modifier =
-                        Modifier
-                            .align(Alignment.BottomCenter)
-                            .padding(bottom = 40.dp)
-                            .fillMaxWidth()
-                            .graphicsLayer { scaleX = 1.28f; rotationZ = 3.2f }
-                            .background(Color.White)
-                            .clipToBounds()
-                            .padding(vertical = 3.dp),
-                    contentAlignment = Alignment.CenterStart,
-                ) {
-                    val botChunk = "ISSUE 24  •  STEREO SOUND  •  FULL SONG  •  AVYRA   •   "
-                    Row(
-                        modifier = Modifier
-                            .wrapContentWidth(unbounded = true, align = Alignment.Start)
-                            .graphicsLayer {
-                                if (botTileW > 0) translationX = -botTileW + (tapeFrac * botTileW)
-                            },
-                    ) {
-                        repeat(4) { idx ->
-                            Text(
-                                text = botChunk,
-                                color = Color(0xFF111318),
-                                fontSize = 7.4.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                letterSpacing = 1.1.sp,
-                                maxLines = 1,
-                                softWrap = false,
-                                modifier = if (idx == 0) Modifier.onSizeChanged { botTileW = it.width } else Modifier,
-                            )
-                        }
-                    }
-                }
-                Column(
-                    modifier = Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal = 16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Text("✦", color = StudioGold, fontSize = 18.sp)
-                    if (activeEntry != null) {
-                        WhiteFlowingLyricLine(activeEntry, activeLineEndMs, currentMs, if (isPortrait) 19.sp else 20.sp, TextAlign.Center)
-                    } else {
-                        Text(fallbackStatusText, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
-                    }
-                    if (nextText.isNotBlank()) {
-                        Text(nextText, color = StudioGold.copy(alpha = 0.85f), fontSize = 10.5.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-                StudioStageBottomStrip(displayTitle, displayArtist, progressFrac, isLight = false, modifier = Modifier.align(Alignment.BottomCenter))
-            }
-            return
-        }
 
         LyricVideoStyle.SMOOTH_3D_FLOAT, LyricVideoStyle.NORMAL -> {
             val isFloat = style == LyricVideoStyle.SMOOTH_3D_FLOAT

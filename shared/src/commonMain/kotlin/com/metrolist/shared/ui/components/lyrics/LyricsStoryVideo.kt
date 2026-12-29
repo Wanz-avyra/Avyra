@@ -54,15 +54,10 @@ enum class LyricVideoStyle(
 ) {
     CASSETTE_CD("cassette_cd", "Kaset CD", "Casing kaset retro • reel & CD pelangi berputar", "CD"),
     NORMAL("normal", "Normal", "Glass klasik • sampul persegi besar & lirik fokus", null),
-    CODE_STYLE("code_style", "Lyrics Code Style", "Editor VS Code lyrics.js • efek ketik hidup", "</>"),
-    CYBER_ORBIT("cyber_orbit", "Cyber Orbit HUD", "Radar hologram cyan • reticle & satelit orbit", "HUD"),
-    GOOGLE_LYRICS("google_lyrics", "Google Lyrics Style", "Search bar Google + kartu ungu lirik bergulir", "G"),
-    MULTI_APP_KINETIC("multi_app_kinetic", "Multi-App Kinetic", "3 jendela aplikasi berlapis melayang dinamis", "APP"),
-    GOOGLE_TRANSLATE_3D("google_translate_3d", "Google Translate 3D", "Kartu dua bahasa miring 3D • asli + terjemahan", "3D"),
-    BRAT_LYRIC("brat_lyric", "Brat Lyric", "Latar hijau acid ikonik • teks hitam tebal lowercase", "BRAT"),
+    GOOGLE_LYRICS("google_lyrics", "Lirik Kartu Ungu", "Kotak pencarian + kartu ungu lirik bergulir", "LK"),
+    GOOGLE_TRANSLATE_3D("google_translate_3d", "Terjemahan 3D", "Kartu dua bahasa miring 3D • asli + terjemahan", "3D"),
     RAIN_AND_GLASS("rain_and_glass", "Rain & Glass", "Hujan deras di kaca • panel kaca buram berembun", "R&G"),
     SMOOTH_3D_FLOAT("smooth_3d_float", "Smooth 3D Float", "Kartu album 3D melayang • bayangan & parallax lembut", "3D"),
-    MOTION_POSTER("motion_poster", "Poster Bergerak", "Tipografi festival • pita marquee & angka track", "PST"),
 }
 
 data class LyricsStoryVideoRequest(
@@ -75,6 +70,9 @@ data class LyricsStoryVideoRequest(
     val endMs: Long,
     val style: LyricVideoStyle = LyricVideoStyle.NORMAL,
     val aspect: LyricVideoAspect = LyricVideoAspect.PORTRAIT_9_16,
+    val fps: Int = 30,
+    val showIntro: Boolean = true,
+    val highRes: Boolean = true,
 )
 
 /**

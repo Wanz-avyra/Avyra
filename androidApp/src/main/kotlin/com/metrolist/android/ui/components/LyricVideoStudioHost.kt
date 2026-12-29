@@ -134,7 +134,7 @@ fun LyricVideoStudioHost(
         onSeekAudio = { targetMs ->
             runCatching { playerConnection.seekTo((targetMs - uiState.lyricsOffsetMs).coerceAtLeast(0L)) }
         },
-        onRender = { chosenStyle, startMs, endMs, chosenAspect ->
+        onRender = { chosenStyle, startMs, endMs, chosenAspect, chosenFps, chosenIntro, chosenHighRes ->
             busy = true
             errorText = null
             scope.launch {
@@ -154,6 +154,9 @@ fun LyricVideoStudioHost(
                                     endMs = endMs,
                                     style = chosenStyle,
                                     aspect = chosenAspect,
+                                    fps = chosenFps,
+                                    showIntro = chosenIntro,
+                                    highRes = chosenHighRes,
                                 ),
                         ) {
                             playerConnection.getCurrentPlaybackResource()

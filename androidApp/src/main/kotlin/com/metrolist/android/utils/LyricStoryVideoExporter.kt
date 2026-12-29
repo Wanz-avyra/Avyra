@@ -60,6 +60,7 @@ private const val STORY_VIDEO_HEIGHT = 1280
 private const val STORY_VIDEO_FPS = 24
 private const val STORY_VIDEO_BITRATE = 6_000_000
 private const val STORY_VIDEO_BITRATE_LONG = 3_500_000
+private const val STORY_INTRO_MS = 2_800L
 
 private const val ACTIVE_TEXT_PX = 50f
 private const val INACTIVE_TEXT_PX = 36f
@@ -211,6 +212,7 @@ private fun createStoryEncoder(
     width: Int,
     height: Int,
     bitrate: Int,
+    fps: Int,
 ): CreatedStoryEncoder {
     val candidates =
         listOf(
@@ -225,7 +227,7 @@ private fun createStoryEncoder(
                 MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, width, height).apply {
                     setInteger(MediaFormat.KEY_COLOR_FORMAT, colorFormat)
                     setInteger(MediaFormat.KEY_BIT_RATE, bitrate)
-                    setInteger(MediaFormat.KEY_FRAME_RATE, STORY_VIDEO_FPS)
+                    setInteger(MediaFormat.KEY_FRAME_RATE, fps)
                     setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 2)
                 }
             codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
@@ -415,13 +417,18 @@ private suspend fun encodeStoryVideo(
     audio: AudioTrackSource?,
 ) {
     val renderer = StoryFrameRenderer(request)
-    val outWidth = request.aspect.width
-    val outHeight = request.aspect.height
+    val outScale = if (request.highRes) 1.5f else 1f
+    val outWidth = (request.aspect.width * outScale).roundToInt()
+    val outHeight = (request.aspect.height * outScale).roundToInt()
+    val stageW = (STORY_VIDEO_WIDTH * outScale).roundToInt()
+    val stageH = (STORY_VIDEO_HEIGHT * outScale).roundToInt()
     val isLandscape = outWidth > outHeight
     val clipDurationMs = (request.endMs - request.startMs).coerceAtLeast(1_000L)
-    val bitrate = if (clipDurationMs > 60_000L) STORY_VIDEO_BITRATE_LONG else STORY_VIDEO_BITRATE
+    val baseBitrate = if (clipDurationMs > 60_000L) STORY_VIDEO_BITRATE_LONG else STORY_VIDEO_BITRATE
+    val bitrate = (baseBitrate * if (request.highRes) 1.8f else 1f).toInt()
+    val fps = request.fps.coerceIn(24, 60)
 
-    val stageBitmap = Bitmap.createBitmap(STORY_VIDEO_WIDTH, STORY_VIDEO_HEIGHT, Bitmap.Config.ARGB_8888)
+    val stageBitmap = Bitmap.createBitmap(stageW, stageH, Bitmap.Config.ARGB_8888)
     val stageCanvas = Canvas(stageBitmap)
     val outBitmap =
         if (isLandscape) Bitmap.createBitmap(outWidth, outHeight, Bitmap.Config.ARGB_8888) else stageBitmap
@@ -441,16 +448,16 @@ private suspend fun encodeStoryVideo(
         }
     val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     val bgScrim = Paint().apply { color = Color.argb(170, 6, 8, 12) }
-    val stageScale = outHeight.toFloat() / STORY_VIDEO_HEIGHT.toFloat()
-    val stageDstWidth = STORY_VIDEO_WIDTH * stageScale
+    val stageScale = outHeight.toFloat() / stageH.toFloat()
+    val stageDstWidth = stageW * stageScale
     val stageDstLeft = (outWidth - stageDstWidth) / 2f
     val stageDstRect = RectF(stageDstLeft, 0f, stageDstLeft + stageDstWidth, outHeight.toFloat())
-    val stageSrcRect = Rect(0, 0, STORY_VIDEO_WIDTH, STORY_VIDEO_HEIGHT)
+    val stageSrcRect = Rect(0, 0, stageW, stageH)
     val bgDstRect = RectF(0f, 0f, outWidth.toFloat(), outHeight.toFloat())
 
-    val totalFrames = ceil(clipDurationMs * STORY_VIDEO_FPS / 1000.0).toInt().coerceAtLeast(1)
+    val totalFrames = ceil(clipDurationMs * fps / 1000.0).toInt().coerceAtLeast(1)
 
-    val encoder = createStoryEncoder(outWidth, outHeight, bitrate)
+    val encoder = createStoryEncoder(outWidth, outHeight, bitrate, fps)
     val videoSamples = mutableListOf<EncodedSample>()
     var outputFormat: MediaFormat? = null
     try {
@@ -469,8 +476,11 @@ private suspend fun encodeStoryVideo(
                         continue
                     }
                     if (fedFrames < totalFrames) {
-                        val timeMs = request.startMs + fedFrames * 1_000L / STORY_VIDEO_FPS
+                        val timeMs = request.startMs + fedFrames * 1_000L / fps
+                        stageCanvas.save()
+                        stageCanvas.scale(outScale, outScale)
                         renderer.drawFrame(stageCanvas, timeMs)
+                        stageCanvas.restore()
                         if (isLandscape) {
                             outCanvas.drawColor(Color.rgb(7, 8, 12))
                             if (bgBitmap != null && !bgBitmap.isRecycled) {
@@ -486,7 +496,7 @@ private suspend fun encodeStoryVideo(
                             inputIndex,
                             0,
                             bytesWritten,
-                            fedFrames * 1_000_000L / STORY_VIDEO_FPS,
+                            fedFrames * 1_000_000L / fps,
                             0,
                         )
                         fedFrames++
@@ -495,7 +505,7 @@ private suspend fun encodeStoryVideo(
                             inputIndex,
                             0,
                             0,
-                            totalFrames * 1_000_000L / STORY_VIDEO_FPS,
+                            totalFrames * 1_000_000L / fps,
                             MediaCodec.BUFFER_FLAG_END_OF_STREAM,
                         )
                         inputEos = true
@@ -641,6 +651,7 @@ private class StoryFrameRenderer(
     private val startMs = request.startMs
     private val endMs = request.endMs
     private val style = request.style
+    private val showIntro = request.showIntro
     private val lines: List<PreparedStoryLine>
     private val slotPrefix: List<Float>
     private val background: Bitmap?
@@ -758,16 +769,41 @@ private class StoryFrameRenderer(
         canvas: Canvas,
         timeMs: Long,
     ) {
-        when (style) {
-            LyricVideoStyle.BRAT_LYRIC -> {
-                drawBratStyle(canvas, timeMs)
-                return
-            }
+        drawStyleFrame(canvas, timeMs)
+        if (showIntro) drawIntroOverlay(canvas, timeMs)
+    }
 
-            LyricVideoStyle.CODE_STYLE -> {
-                drawCodeStyle(canvas, timeMs)
-                return
-            }
+    /** Judul dan artis di awal klip. Ditumpuk di atas frame, tanpa menambah durasi, supaya audio tetap sinkron. */
+    private fun drawIntroOverlay(
+        canvas: Canvas,
+        timeMs: Long,
+    ) {
+        val elapsed = timeMs - startMs
+        if (elapsed < 0L || elapsed >= STORY_INTRO_MS) return
+        val fadeIn = (elapsed / 400f).coerceIn(0f, 1f)
+        val fadeOut = ((STORY_INTRO_MS - elapsed) / 600f).coerceIn(0f, 1f)
+        val alpha = minOf(fadeIn, fadeOut)
+        canvas.drawColor(Color.argb((alpha * 200).toInt(), 6, 8, 12))
+        val gold = Color.rgb(212, 175, 55)
+        val titlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb((alpha * 255).toInt(), 255, 255, 255)
+            textSize = 58f
+            typeface = Typeface.DEFAULT_BOLD
+        }
+        val artistPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb((alpha * 255).toInt(), Color.red(gold), Color.green(gold), Color.blue(gold))
+            textSize = 34f
+        }
+        drawEllipsized(canvas, title, titlePaint, 60f, STORY_VIDEO_HEIGHT / 2f - 10f, STORY_VIDEO_WIDTH - 120)
+        drawEllipsized(canvas, artist, artistPaint, 60f, STORY_VIDEO_HEIGHT / 2f + 60f, STORY_VIDEO_WIDTH - 120)
+    }
+
+    private fun drawStyleFrame(
+        canvas: Canvas,
+        timeMs: Long,
+    ) {
+        when (style) {
+
 
             LyricVideoStyle.GOOGLE_LYRICS -> {
                 drawGoogleLyricsStyle(canvas, timeMs)
@@ -788,14 +824,6 @@ private class StoryFrameRenderer(
                 return
             }
 
-            LyricVideoStyle.CYBER_ORBIT -> {
-                drawBackdrop(canvas)
-                drawCyberOrbitOverlay(canvas, timeMs)
-                drawHeader(canvas)
-                drawLyrics(canvas, timeMs, boxTop = 574f, boxBottom = 1115f, anchorTop = 752f)
-                drawProgress(canvas, timeMs)
-                return
-            }
 
             LyricVideoStyle.RAIN_AND_GLASS -> {
                 drawBackdrop(canvas)
@@ -806,13 +834,6 @@ private class StoryFrameRenderer(
                 return
             }
 
-            LyricVideoStyle.MULTI_APP_KINETIC -> {
-                drawBackdrop(canvas)
-                drawHeader(canvas)
-                drawMultiAppKinetic(canvas, timeMs)
-                drawProgress(canvas, timeMs)
-                return
-            }
 
             LyricVideoStyle.SMOOTH_3D_FLOAT -> {
                 drawBackdrop(canvas)
@@ -823,19 +844,30 @@ private class StoryFrameRenderer(
                 return
             }
 
-            LyricVideoStyle.MOTION_POSTER -> {
-                drawMotionPoster(canvas, timeMs)
-                return
-            }
 
             LyricVideoStyle.NORMAL -> {
                 drawBackdrop(canvas)
                 drawNormalStage(canvas, timeMs)
                 drawHeader(canvas)
+                drawLyricGlassPanel(canvas, top = 562f, bottom = 1110f)
                 drawLyrics(canvas, timeMs, boxTop = 562f, boxBottom = 1110f, anchorTop = 744f)
                 drawProgress(canvas, timeMs)
             }
         }
+    }
+
+    /** Panel kaca tipis di belakang area lirik, untuk memisahkan lirik dari latar. */
+    private fun drawLyricGlassPanel(
+        canvas: Canvas,
+        top: Float,
+        bottom: Float,
+    ) {
+        val rect = RectF(TEXT_MARGIN_PX - 24f, top - 16f, STORY_VIDEO_WIDTH - TEXT_MARGIN_PX + 24f, bottom + 16f)
+        canvas.drawRoundRect(rect, 36f, 36f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(26, 255, 255, 255) })
+        canvas.drawRoundRect(
+            rect, 36f, 36f,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1.5f; color = Color.argb(56, 255, 255, 255) },
+        )
     }
 
     private fun drawNormalStage(
@@ -874,6 +906,9 @@ private class StoryFrameRenderer(
         // Soft drop shadow + crisp Apple-Music style artwork card
         artwork?.let { art ->
             val size = 216f
+            val pulse = 1f + breath * 0.012f
+            canvas.save()
+            canvas.scale(pulse, pulse, cx, cy)
             val rect = RectF(cx - size / 2f, cy - size / 2f - 10f, cx + size / 2f, cy + size / 2f - 10f)
             canvas.drawRoundRect(
                 RectF(rect.left + 6f, rect.top + 18f, rect.right - 6f, rect.bottom + 14f),
@@ -898,6 +933,7 @@ private class StoryFrameRenderer(
             )
             canvas.restore()
             canvas.drawRoundRect(rect, 28f, 28f, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 3f; color = Color.argb(145, 255, 255, 255) })
+            canvas.restore()
         }
         // Lossless 24-bit pill + mirrored live equalizer bars
         val badge = RectF(cx - 118f, 178f, cx + 118f, 212f)
@@ -1143,6 +1179,14 @@ private class StoryFrameRenderer(
         }
         canvas.drawRect(rect, sheen)
         canvas.restore()
+        // Tepi cahaya emas yang berdenyut pelan, ikut miring bersama kartu
+        val rimAlpha = (110 + 40 * kotlin.math.sin(phase)).toInt()
+        canvas.drawRoundRect(
+            rect, 32f, 32f,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2.5f; color = Color.argb(rimAlpha, 212, 175, 55) },
+        )
+        canvas.save()
+        canvas.restore()
         canvas.drawRoundRect(rect, 32f, 32f, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 4f; color = Color.rgb(232, 198, 120) })
         canvas.restore()
     }
@@ -1357,6 +1401,11 @@ private class StoryFrameRenderer(
                 strokeWidth = 2.6f
                 shader = LinearGradient(panel.left, panel.top, panel.right, panel.bottom, Color.argb(190, 255, 255, 255), Color.argb(70, 125, 211, 252), Shader.TileMode.CLAMP)
             },
+        )
+        // Pantulan cahaya tipis di tepi atas kaca
+        canvas.drawRoundRect(
+            RectF(panel.left + 24f, panel.top + 2f, panel.right - 24f, panel.top + 10f), 4f, 4f,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(70, 255, 255, 255) },
         )
         canvas.drawText("RAIN & GLASS • NIGHT", panel.left + 32f, panel.top + 46f, TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(186, 230, 253); textSize = 20f; typeface = Typeface.DEFAULT_BOLD })
         canvas.drawLine(panel.left + 32f, panel.top + 66f, panel.right - 32f, panel.top + 66f, Paint().apply { color = Color.argb(55, 255, 255, 255); strokeWidth = 1.6f })
