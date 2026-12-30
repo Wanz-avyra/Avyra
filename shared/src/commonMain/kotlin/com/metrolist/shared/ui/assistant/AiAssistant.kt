@@ -168,7 +168,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.constants.SongSortType
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.entities.Song
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.flow.first
@@ -2545,12 +2547,12 @@ private suspend fun runAssistantAction(
     }
     val song: SongItem? =
         if (offline) {
-            // Offline: only songs already saved to this device's library can be used.
+            // Offline: only songs already downloaded to this device can be used.
             database
                 ?.dao()
-                ?.searchSongs(searchQuery, 1)
+                ?.downloadedSongs(SongSortType.NAME, false)
                 ?.first()
-                ?.firstOrNull()
+                ?.firstOrNull { it.matchesOfflineQuery(searchQuery) }
                 ?.toSongItem()
         } else {
             val page =
@@ -2608,11 +2610,20 @@ private suspend fun runAssistantAction(
 }
 
 
+/** Offline search over downloaded songs: title (custom or original) or any artist name. */
+private fun Song.matchesOfflineQuery(query: String): Boolean {
+    val q = query.trim()
+    if (q.isEmpty()) return false
+    return song.title.contains(q, ignoreCase = true) ||
+        (song.customTitle?.contains(q, ignoreCase = true) == true) ||
+        orderedArtists.any { it.name.contains(q, ignoreCase = true) }
+}
+
 // Offline texts: kept inline because they are only shown when there is no connection.
 private const val AiOfflineChatReply =
-    "Kamu sedang offline, jadi aku belum bisa ngobrol bebas. Yang bisa sekarang: \"putar [judul]\" dan \"lirik [judul]\" untuk lagu yang tersimpan di HP."
+    "Kamu sedang offline, jadi aku belum bisa ngobrol bebas. Yang bisa sekarang: \"putar [judul]\" dan \"lirik [judul]\" untuk lagu yang sudah diunduh ke HP."
 private const val AiOfflineNotFoundText =
-    "Lagu \"%s\" tidak ada di perpustakaan HP. Saat offline, hanya lagu yang sudah tersimpan yang bisa diputar."
+    "Lagu \"%s\" belum diunduh ke HP. Saat offline, hanya lagu unduhan yang bisa diputar."
 
 /** A song recommendation extracted from Avy's reply before live YouTube Music resolution. */
 private data class AiSongCandidate(
