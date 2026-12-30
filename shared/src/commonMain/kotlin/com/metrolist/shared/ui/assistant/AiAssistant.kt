@@ -168,6 +168,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.entities.toSongItem
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
+import kotlinx.coroutines.flow.first
 
 /** What Avy is doing right now; drives his expression, mouth, gaze and gestures. */
 enum class AiAssistantPersonaState {
@@ -207,6 +211,7 @@ fun AiAssistantHost(
     songContext: String? = null,
     bubbleVisible: Boolean = true,
     extraBottomOffset: Dp = 16.dp,
+    database: MusicDatabase? = null,
     modifier: Modifier = Modifier,
 ) {
     if (!Settings.shared.aiAssistantEnabled) return
@@ -273,7 +278,16 @@ fun AiAssistantHost(
         typingIndex = -1
         // Direct actions first: "putar X" plays X, "lirik X" fetches X's lyrics —
         // Avy actually does them instead of just talking about them.
+        val offline = !PlaybackNetworkStateStore.current.connected
         val parsedAction = parseAssistantAction(clean)
+        if (offline && parsedAction == null) {
+            // Free-form chat needs the server; offline we only handle play and lyrics commands.
+            messages += AiChatMessage.assistant(AiOfflineChatReply)
+            persistHistory()
+            isLoading = false
+            personaState = AiAssistantPersonaState.Happy
+            return
+        }
         if (parsedAction != null) {
             val (actionType, query) = parsedAction
             scope.launch {
@@ -290,6 +304,8 @@ fun AiAssistantHost(
                             lyricsNotFoundText = lyricsNotFoundText,
                             lyricsHeaderText = lyricsHeaderText,
                             lyricsMoreText = lyricsMoreText,
+                            offline = offline,
+                            database = database,
                         )
                     isLoading = false
                     messages += AiChatMessage.assistant(reply)
@@ -2510,6 +2526,8 @@ private suspend fun runAssistantAction(
     lyricsNotFoundText: String,
     lyricsHeaderText: String,
     lyricsMoreText: String,
+    offline: Boolean = false,
+    database: MusicDatabase? = null,
 ): String {
     // "lirik lagu ini" (or an empty lyrics query) refers to what is playing right
     // now; any other query is searched on YouTube as-is.
@@ -2525,13 +2543,24 @@ private suspend fun runAssistantAction(
     if (searchQuery.isBlank()) {
         return notFoundText.format(searchQuery)
     }
-    val page =
-        runCatching {
-            GlobalYouTubeRepository.instance.searchFiltered(searchQuery, SearchFilter.SONG)
-        }.getOrNull()
-    val song = page?.items?.filterIsInstance<SongItem>()?.firstOrNull()
+    val song: SongItem? =
+        if (offline) {
+            // Offline: only songs already saved to this device's library can be used.
+            database
+                ?.dao()
+                ?.searchSongs(searchQuery, 1)
+                ?.first()
+                ?.firstOrNull()
+                ?.toSongItem()
+        } else {
+            val page =
+                runCatching {
+                    GlobalYouTubeRepository.instance.searchFiltered(searchQuery, SearchFilter.SONG)
+                }.getOrNull()
+            page?.items?.filterIsInstance<SongItem>()?.firstOrNull()
+        }
     if (song == null) {
-        return notFoundText.format(searchQuery)
+        return if (offline) AiOfflineNotFoundText.format(searchQuery) else notFoundText.format(searchQuery)
     }
     val title = song.title
     val artist = song.artists?.joinToString(", ") { it.name }.orEmpty()
@@ -2578,6 +2607,12 @@ private suspend fun runAssistantAction(
     }
 }
 
+
+// Offline texts: kept inline because they are only shown when there is no connection.
+private const val AiOfflineChatReply =
+    "Kamu sedang offline, jadi aku belum bisa ngobrol bebas. Yang bisa sekarang: \"putar [judul]\" dan \"lirik [judul]\" untuk lagu yang tersimpan di HP."
+private const val AiOfflineNotFoundText =
+    "Lagu \"%s\" tidak ada di perpustakaan HP. Saat offline, hanya lagu yang sudah tersimpan yang bisa diputar."
 
 /** A song recommendation extracted from Avy's reply before live YouTube Music resolution. */
 private data class AiSongCandidate(

@@ -2109,6 +2109,7 @@ fun MetrolistApp(
                                 }
                             },
                         bubbleVisible = !isPlayerExpandedOrExpanding && !usesDirectionalNavigation,
+                        database = database,
                         modifier = Modifier.zIndex(90f),
                     )
 
