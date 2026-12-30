@@ -168,12 +168,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
-import com.metrolist.shared.constants.SongSortType
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.Song
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
-import kotlinx.coroutines.flow.first
 
 /** What Avy is doing right now; drives his expression, mouth, gaze and gestures. */
 enum class AiAssistantPersonaState {
@@ -2547,19 +2545,16 @@ private suspend fun runAssistantAction(
     }
     val song: SongItem? =
         if (offline) {
-            // Offline: only songs already downloaded to this device can be used.
-            database
-                ?.dao()
-                ?.downloadedSongs(SongSortType.NAME, false)
-                ?.first()
-                ?.firstOrNull { it.matchesOfflineQuery(searchQuery) }
-                ?.toSongItem()
+            // Offline: only songs whose audio is stored on this device can be used.
+            findDownloadedSong(database, searchQuery)
         } else {
             val page =
                 runCatching {
                     GlobalYouTubeRepository.instance.searchFiltered(searchQuery, SearchFilter.SONG)
                 }.getOrNull()
+            // Online: prefer YouTube results; if the search finds nothing, fall back to the downloaded copy.
             page?.items?.filterIsInstance<SongItem>()?.firstOrNull()
+                ?: findDownloadedSong(database, searchQuery)
         }
     if (song == null) {
         return if (offline) AiOfflineNotFoundText.format(searchQuery) else notFoundText.format(searchQuery)
@@ -2609,6 +2604,20 @@ private suspend fun runAssistantAction(
     }
 }
 
+
+/**
+ * Looks up a song whose audio is actually stored on the device. Reads the download cache
+ * rather than the isDownloaded flag, so a stale flag cannot hide a song that is really there.
+ */
+private suspend fun findDownloadedSong(
+    database: MusicDatabase?,
+    query: String,
+): SongItem? =
+    database
+        ?.dao()
+        ?.storedDownloadSongs()
+        ?.firstOrNull { it.matchesOfflineQuery(query) }
+        ?.toSongItem()
 
 /** Offline search over downloaded songs: title (custom or original) or any artist name. */
 private fun Song.matchesOfflineQuery(query: String): Boolean {
