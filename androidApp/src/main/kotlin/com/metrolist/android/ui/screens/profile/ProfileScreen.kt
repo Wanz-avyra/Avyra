@@ -202,9 +202,6 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import com.metrolist.shared.ui.components.AvyraPageHeader
 import com.metrolist.shared.ui.utils.ScrollReveal
-import com.metrolist.shared.birthday.Birthday
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.text.input.KeyboardType
 
 internal val LevelTitles =
     listOf(
@@ -251,9 +248,6 @@ fun ProfileScreen(
     var profileAvatarColorLong by remember { mutableStateOf(Settings.shared.profileAvatarColor) }
     val profileAvatarColor = Color(profileAvatarColorLong)
     var showEditProfile by remember { mutableStateOf(false) }
-    var birthdayMonthDay by remember { mutableStateOf(Settings.shared.birthdayMonthDay) }
-    var birthdayName by remember { mutableStateOf(Settings.shared.birthdayName) }
-    var showBirthdayDialog by remember { mutableStateOf(false) }
     val spotifyConnected = Settings.shared.spotifySession.isNotBlank()
     val listenTogetherEnabled = Settings.shared.listenTogetherEnabled
     val database: MusicDatabase = koinInject()
@@ -351,21 +345,6 @@ fun ProfileScreen(
     if (showRanks) {
         ListenerRanksScreen(progress = progress, onBack = { showRanks = false })
         return
-    }
-
-    if (showBirthdayDialog) {
-        BirthdayDialog(
-            initialMonthDay = birthdayMonthDay,
-            initialName = birthdayName,
-            onDismiss = { showBirthdayDialog = false },
-            onSave = { monthDay, name ->
-                Settings.shared.birthdayMonthDay = monthDay
-                Settings.shared.birthdayName = name.trim()
-                birthdayMonthDay = monthDay
-                birthdayName = name.trim()
-                showBirthdayDialog = false
-            },
-        )
     }
 
     if (showEditProfile) {
@@ -490,15 +469,6 @@ fun ProfileScreen(
             item(key = "level_card") {
                 ScrollReveal {
                 LevelCard(progress = progress, onOpenRanks = { showRanks = true })
-                }
-            }
-            item(key = "birthday") {
-                ScrollReveal {
-                    BirthdayCard(
-                        monthDay = birthdayMonthDay,
-                        name = birthdayName,
-                        onEdit = { showBirthdayDialog = true },
-                    )
                 }
             }
             item(key = "today_listen") {
@@ -2304,134 +2274,4 @@ private fun formatProfileListeningTime(minutes: Long): String {
         hours > 0 -> "${hours}h ${remainingMinutes}m"
         else -> "${remainingMinutes}m"
     }
-}
-
-private val BirthdayMonthNames =
-    listOf(
-        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-        "Juli", "Agustus", "September", "Oktober", "November", "Desember",
-    )
-
-@Composable
-private fun BirthdayCard(
-    monthDay: String,
-    name: String,
-    onEdit: () -> Unit,
-) {
-    val calendar = Calendar.getInstance()
-    val todayMonth = calendar.get(Calendar.MONTH) + 1
-    val todayDay = calendar.get(Calendar.DAY_OF_MONTH)
-    val isToday = Birthday.isOn(monthDay, todayMonth, todayDay)
-    val displayName = name.takeIf { it.isNotBlank() }?.let { ", $it" }.orEmpty()
-
-    val title: String
-    val subtitle: String
-    when {
-        monthDay.isBlank() -> {
-            title = "Tanggal ulang tahun"
-            subtitle = "Atur tanggalmu untuk dapat ucapan di hari spesial"
-        }
-        isToday -> {
-            title = "Selamat ulang tahun$displayName!"
-            subtitle = "Hari ini spesialmu. Ketuk untuk ubah tanggal"
-        }
-        else -> {
-            val month = BirthdayMonthNames[monthDay.substring(3, 5).toInt() - 1]
-            title = "Ulang tahun: ${monthDay.substring(3, 5).toInt()} $month"
-            subtitle = "Ketuk untuk ubah"
-        }
-    }
-
-    GroupedCard {
-        ProfileRow(
-            icon = MetrolistIcons.Filled.Favorite,
-            title = title,
-            subtitle = subtitle,
-            onClick = onEdit,
-        )
-    }
-}
-
-@Composable
-private fun BirthdayDialog(
-    initialMonthDay: String,
-    initialName: String,
-    onDismiss: () -> Unit,
-    onSave: (monthDay: String, name: String) -> Unit,
-) {
-    val initialMonth = initialMonthDay.takeIf { it.length == 5 }?.substring(0, 2)?.toIntOrNull()
-    val initialDay = initialMonthDay.takeIf { it.length == 5 }?.substring(3, 5)?.toIntOrNull()
-    var month by remember { mutableStateOf(initialMonth ?: 1) }
-    var dayText by remember { mutableStateOf(initialDay?.toString() ?: "") }
-    var name by remember { mutableStateOf(initialName) }
-    val encoded = Birthday.encode(month, dayText.toIntOrNull() ?: 0)
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Tanggal ulang tahun") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Bulan", fontWeight = FontWeight.SemiBold)
-                BirthdayMonthNames.chunked(4).forEachIndexed { rowIndex, row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        row.forEachIndexed { colIndex, label ->
-                            val index = rowIndex * 4 + colIndex + 1
-                            val selected = index == month
-                            TextButton(
-                                onClick = { month = index },
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                Text(
-                                    text = label.take(3),
-                                    color =
-                                        if (selected) {
-                                            MaterialTheme.colorScheme.primary
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurfaceVariant
-                                        },
-                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                                )
-                            }
-                        }
-                    }
-                }
-                OutlinedTextField(
-                    value = dayText,
-                    onValueChange = { value -> dayText = value.filter { it.isDigit() }.take(2) },
-                    label = { Text("Tanggal (1-31)") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    isError = dayText.isNotEmpty() && encoded.isEmpty(),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it.take(40) },
-                    label = { Text("Nama (opsional)") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        },
-        confirmButton = {
-            Button(
-                onClick = { onSave(encoded, name) },
-                enabled = encoded.isNotEmpty(),
-            ) {
-                Text("Simpan")
-            }
-        },
-        dismissButton = {
-            Row {
-                if (initialMonthDay.isNotBlank()) {
-                    TextButton(onClick = { onSave("", "") }) {
-                        Text("Hapus")
-                    }
-                }
-                TextButton(onClick = onDismiss) {
-                    Text("Batal")
-                }
-            }
-        },
-    )
 }

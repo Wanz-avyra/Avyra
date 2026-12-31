@@ -29,6 +29,7 @@ enum class SettingsPlatform {
 }
 
 enum class SettingsPageId {
+    BIRTHDAY,
     APPEARANCE,
     APPEARANCE_NAVIGATION,
     PLAYER,

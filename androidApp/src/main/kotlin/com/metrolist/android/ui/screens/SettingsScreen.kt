@@ -132,6 +132,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import java.io.File
 import java.util.Locale
 import com.metrolist.shared.settings.Settings as SharedPreferences
+import com.metrolist.android.ui.screens.settings.BirthdaySettingsScreen
 
 @Composable
 fun SettingsScreen(
@@ -696,6 +697,10 @@ fun SettingsScreen(
                             LocalViewModelStoreOwner provides rememberViewModelStoreOwner(page, pageViewModels),
                         ) {
                             when (page) {
+                                SettingsPageId.BIRTHDAY -> {
+                                    BirthdaySettingsScreen(onBack)
+                                }
+
                                 SettingsPageId.ANDROID_AUTO -> {
                                     AndroidAutoScreen(onNavigateBack = onBack)
                                 }

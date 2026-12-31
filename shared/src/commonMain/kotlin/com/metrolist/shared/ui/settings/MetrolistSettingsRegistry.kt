@@ -193,6 +193,13 @@ fun rememberMetrolistSettingsRegistry(
         SettingsTone.PURPLE,
     )
     customPage(
+        SettingsPageId.BIRTHDAY,
+        "Tanggal ulang tahun",
+        "Atur tanggal, dapat ucapan di beranda",
+        MetrolistIcons.Filled.Favorite,
+        SettingsTone.ORANGE,
+    )
+    customPage(
         SettingsPageId.ANDROID_AUTO,
         stringResource(Res.string.android_auto_title),
         stringResource(Res.string.settings_android_auto_overview),

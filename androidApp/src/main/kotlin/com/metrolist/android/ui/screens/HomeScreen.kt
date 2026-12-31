@@ -127,6 +127,9 @@ import kotlinx.coroutines.flow.map
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
+import com.metrolist.android.ui.screens.settings.BirthdayBanner
+import com.metrolist.android.ui.screens.settings.isBirthdayToday
+import com.metrolist.android.ui.screens.settings.birthdayDisplayName
 
 private val AlwaysEnabledHomeItem: (YTItem) -> Boolean = { true }
 
@@ -373,6 +376,11 @@ fun HomeScreen(
                             if (songs.isNotEmpty()) onShuffleSongs(songs)
                         },
                     )
+                }
+                if (isBirthdayToday()) {
+                    item(key = "birthday_banner") {
+                        BirthdayBanner(name = birthdayDisplayName())
+                    }
                 }
                 if (isTv) {
                     item(key = "tv_refresh") {
