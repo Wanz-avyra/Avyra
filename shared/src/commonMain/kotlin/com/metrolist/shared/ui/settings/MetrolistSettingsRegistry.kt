@@ -274,8 +274,8 @@ fun rememberMetrolistSettingsRegistry(
         SettingsPageId.DYNAMIC_ISLAND,
         SettingsPageId.CONTENT,
         SettingsPageId.EQUALIZER,
-        SettingsPageId.BIRTHDAY,
     )
+    builder.rootGroup("Ulang tahun", SettingsPageId.BIRTHDAY)
     builder.rootGroup(stringResource(Res.string.settings_privacy_security), SettingsPageId.PRIVACY)
     builder.rootGroup(
         stringResource(Res.string.settings_storage_data),
