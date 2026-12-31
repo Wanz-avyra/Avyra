@@ -2557,7 +2557,12 @@ private suspend fun runAssistantAction(
                 ?: findDownloadedSong(database, searchQuery)
         }
     if (song == null) {
-        return if (offline) AiOfflineNotFoundText.format(searchQuery) else notFoundText.format(searchQuery)
+        if (offline) {
+            // TEMPORARY DEBUG: shows how many downloaded songs the lookup can read. Remove after the bug is found.
+            val readCount = database?.dao()?.storedDownloadSongs()?.size ?: -1
+            return AiOfflineNotFoundText.format(searchQuery) + " [debug: $readCount lagu unduhan terbaca]"
+        }
+        return notFoundText.format(searchQuery)
     }
     val title = song.title
     val artist = song.artists?.joinToString(", ") { it.name }.orEmpty()
@@ -2619,13 +2624,21 @@ private suspend fun findDownloadedSong(
         ?.firstOrNull { it.matchesOfflineQuery(query) }
         ?.toSongItem()
 
+/** Lowercase, punctuation removed, single spaces: so "Don't Call" matches "Don't, Call". */
+private fun String.searchKey(): String =
+    buildString {
+        for (ch in lowercase()) {
+            if (ch.isLetterOrDigit()) append(ch) else if (isNotEmpty() && last() != ' ') append(' ')
+        }
+    }.trim()
+
 /** Offline search over downloaded songs: title (custom or original) or any artist name. */
 private fun Song.matchesOfflineQuery(query: String): Boolean {
-    val q = query.trim()
+    val q = query.searchKey()
     if (q.isEmpty()) return false
-    return song.title.contains(q, ignoreCase = true) ||
-        (song.customTitle?.contains(q, ignoreCase = true) == true) ||
-        orderedArtists.any { it.name.contains(q, ignoreCase = true) }
+    return song.title.searchKey().contains(q) ||
+        (song.customTitle?.searchKey()?.contains(q) == true) ||
+        orderedArtists.any { it.name.searchKey().contains(q) }
 }
 
 // Offline texts: kept inline because they are only shown when there is no connection.
