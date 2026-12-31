@@ -733,6 +733,10 @@ class Settings(
     var lyricsAiSystemPrompt by preference("")
 
     var aiAssistantEnabled by preference(true)
+
+    // Birthday feature: date is "MM-DD" (no year), name is optional.
+    var birthdayMonthDay by preference("")
+    var birthdayName by preference("")
     var aiAssistantHistoryJson by preference("")
     var lyricsDeepLApiKey by preference("")
     var lyricsDeepLFormality by preference("default")
