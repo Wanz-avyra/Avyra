@@ -124,6 +124,8 @@ fun AdaptiveModalBottomSheet(
         ModalBottomSheet(
             onDismissRequest = onDismissRequest,
             containerColor = Color.Transparent,
+            // Keep the area behind the sheet fully visible; blur is provided only by the sheet's glass surface.
+            scrimColor = Color.Transparent,
             modifier =
                 modifier
                     .ignoreHeldActivationRelease()
