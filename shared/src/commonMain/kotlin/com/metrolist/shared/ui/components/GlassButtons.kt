@@ -169,7 +169,7 @@ fun GlassTextButton(
 /** Round glass icon button for back arrows, visibility toggles and similar small actions. */
 @Composable
 fun GlassIconButton(
-    onClick: () -> Unit,
+    onClick: () -> Unit = {},
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     checked: Boolean? = null,
