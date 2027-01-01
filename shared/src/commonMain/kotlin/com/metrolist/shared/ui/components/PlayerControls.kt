@@ -946,7 +946,7 @@ fun PlayerLikeShareButtons(
                                 ).semantics { contentDescription = likeDesc },
                     ) {
                         Icon(
-                            if (isLiked) IosTabIcons.HeartFill else IosTabIcons.HeartBorder,
+                            if (isLiked) IosTabIcons.HeartFill else IosTabIcons.Heart,
                             contentDescription = null,
                             modifier = Modifier.size(iconSize),
                         )
@@ -956,7 +956,7 @@ fun PlayerLikeShareButtons(
                     DropdownMenuItem(
                         leadingIcon = {
                             Icon(
-                                if (isLiked) IosTabIcons.HeartFill else IosTabIcons.HeartBorder,
+                                if (isLiked) IosTabIcons.HeartFill else IosTabIcons.Heart,
                                 contentDescription = null,
                             )
                         },

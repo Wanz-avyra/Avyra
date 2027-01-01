@@ -1085,7 +1085,7 @@ private fun LockScreenPlayerCard(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = if (isLiked) IosTabIcons.HeartFill else IosTabIcons.HeartFillBorder,
+                        imageVector = if (isLiked) IosTabIcons.HeartFill else IosTabIcons.Heart,
                         contentDescription = null,
                         tint = Color.White,
                         modifier = Modifier.size(15.dp),
