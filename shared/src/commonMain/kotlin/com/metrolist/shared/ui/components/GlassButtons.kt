@@ -111,7 +111,7 @@ fun GlassButton(
     shape: Shape = RoundedCornerShape(50),
     accent: Color = MaterialTheme.colorScheme.primary,
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
-    interactionSource: InteractionSource? = null,
+    interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
     val ownInteractionSource = remember { MutableInteractionSource() }
@@ -143,7 +143,7 @@ fun GlassTextButton(
     enabled: Boolean = true,
     shape: Shape = RoundedCornerShape(50),
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
-    interactionSource: InteractionSource? = null,
+    interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
     val ownInteractionSource = remember { MutableInteractionSource() }
@@ -174,7 +174,7 @@ fun GlassIconButton(
     enabled: Boolean = true,
     checked: Boolean? = null,
     onCheckedChange: ((Boolean) -> Unit)? = null,
-    interactionSource: InteractionSource? = null,
+    interactionSource: MutableInteractionSource? = null,
     content: @Composable () -> Unit,
 ) {
     val ownInteractionSource = remember { MutableInteractionSource() }
@@ -217,7 +217,7 @@ fun GlassToggleButton(
     shape: Shape = RoundedCornerShape(50),
     accent: Color = MaterialTheme.colorScheme.primary,
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
-    interactionSource: InteractionSource? = null,
+    interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
     val ownInteractionSource = remember { MutableInteractionSource() }
