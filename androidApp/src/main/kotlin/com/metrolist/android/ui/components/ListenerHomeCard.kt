@@ -191,7 +191,7 @@ fun HomeGreeting(
                         .fillMaxSize()
                         .obsidianGlassCard(shape = RoundedCornerShape(18.dp))
                         .clip(RoundedCornerShape(18.dp))
-                        .background(Brush.linearGradient(listOf(colors.primaryContainer, colors.tertiaryContainer))),
+                        .background(Brush.linearGradient(listOf(colors.primaryContainer.copy(alpha = 0.32f), colors.tertiaryContainer.copy(alpha = 0.20f)))),
             ) {
                 if (bannerPath.isNotBlank()) {
                     if (isProfileVideoPath(bannerPath)) {
@@ -432,8 +432,8 @@ fun HomeGreeting(
                                 brush =
                                     Brush.verticalGradient(
                                         listOf(
-                                            Aureon.GlassSurfaceElevated.copy(alpha = 0.88f),
-                                            Aureon.GlassSurface.copy(alpha = 0.92f),
+                                            Aureon.GlassSurfaceElevated.copy(alpha = 0.20f),
+                                            Aureon.GlassSurface.copy(alpha = 0.26f),
                                         ),
                                     ),
                             )
@@ -471,8 +471,8 @@ fun HomeGreeting(
                                 Brush.radialGradient(
                                     listOf(
                                         tier.color.copy(alpha = 0.24f),
-                                        Aureon.GlassSurfaceElevated.copy(alpha = 0.90f),
-                                        Aureon.GlassSurface.copy(alpha = 0.96f),
+                                        Aureon.GlassSurfaceElevated.copy(alpha = 0.22f),
+                                        Aureon.GlassSurface.copy(alpha = 0.28f),
                                     ),
                                 ),
                                 RoundedCornerShape(50),
@@ -634,8 +634,8 @@ fun ListenerHomeCard(
                             Brush.radialGradient(
                                 listOf(
                                     tier.color.copy(alpha = 0.28f),
-                                    Aureon.GlassSurfaceElevated.copy(alpha = 0.90f),
-                                    Aureon.GlassSurface.copy(alpha = 0.96f),
+                                    Aureon.GlassSurfaceElevated.copy(alpha = 0.22f),
+                                    Aureon.GlassSurface.copy(alpha = 0.28f),
                                 ),
                             ),
                             RoundedCornerShape(50),

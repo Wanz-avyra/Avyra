@@ -25,7 +25,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -109,23 +108,6 @@ fun SectionTitle(
                 ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Elegant gradient marker that opens every home section, matching the page
-        // headers used across the app.
-        Box(
-            Modifier
-                .width(4.dp)
-                .height(32.dp)
-                .clip(RoundedCornerShape(2.dp))
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            MaterialTheme.colorScheme.primary,
-                            MaterialTheme.colorScheme.tertiary,
-                        ),
-                    ),
-                ),
-        )
-        Spacer(modifier = Modifier.width(12.dp))
         if (thumbnailUrl != null) {
             AsyncImage(
                 url = thumbnailUrl,
@@ -219,24 +201,24 @@ private fun SectionActionButton(
                 Icon(
                     imageVector = icon,
                     contentDescription = contentDescription,
-                    tint = MaterialTheme.colorScheme.onPrimary,
+                    tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.size(iconSize),
                 )
             }
         }
         if (onClick != null) {
             Surface(
-                modifier = surfaceSize,
+                modifier = surfaceSize.liquidGlass(shape = RoundedCornerShape(100.dp), tintAlpha = 0.55f, rim = false),
                 shape = RoundedCornerShape(100.dp),
-                color = MaterialTheme.colorScheme.primary,
+                color = Color.Transparent,
                 onClick = onClick,
                 content = content,
             )
         } else {
             Surface(
-                modifier = surfaceSize,
+                modifier = surfaceSize.liquidGlass(shape = RoundedCornerShape(100.dp), tintAlpha = 0.55f, rim = false),
                 shape = RoundedCornerShape(100.dp),
-                color = MaterialTheme.colorScheme.primary,
+                color = Color.Transparent,
                 content = content,
             )
         }

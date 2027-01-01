@@ -54,7 +54,7 @@ fun Modifier.liquidGlass(
 ): Modifier {
     val hazeState = LocalFloatingNavigationHaze.current
     val accent = MaterialTheme.colorScheme.primary
-    val tint = Color.White.copy(alpha = (0.05f + tintAlpha * 0.12f).coerceIn(0.04f, 0.16f))
+    val tint = Color.White.copy(alpha = (0.10f + tintAlpha * 0.55f).coerceIn(0.08f, 0.42f))
     val glassStyle =
         remember(shape, tint, rim) {
             GlassStyle.clear
@@ -64,13 +64,13 @@ fun Modifier.liquidGlass(
                         else -> shape(RoundedCornerShape(50))
                     }
                     tint(tint)
-                    specularIntensity(if (rim) 0.62f else 0.28f)
+                    specularIntensity(if (rim) 0.85f else 0.45f)
                 }
         }
     if (hazeState != null && blur) {
         val input =
             if (useBackdrop) HazeInput.Backdrop(hazeState) else HazeInput.Sources(hazeState)
-        return this.hazeGlass(input = input, style = glassStyle)
+        return this.hazeGlass(input = input, style = glassStyle).border(1.dp, Color.White.copy(alpha = 0.18f), shape)
     }
     val navigating = LocalNavigationBusy.current
     return this
@@ -102,7 +102,7 @@ fun Modifier.obsidianGlassCard(
     elevated: Boolean = false,
 ): Modifier {
     val hazeState = LocalFloatingNavigationHaze.current
-    val tint = Color.White.copy(alpha = if (elevated) 0.14f else 0.09f)
+    val tint = Color.White.copy(alpha = if (elevated) 0.20f else 0.14f)
     val glassStyle =
         remember(shape, tint, accent) {
             GlassStyle.clear
@@ -112,11 +112,12 @@ fun Modifier.obsidianGlassCard(
                         else -> shape(RoundedCornerShape(50))
                     }
                     tint(tint)
-                    specularIntensity(if (elevated) 0.68f else 0.55f)
+                    specularIntensity(if (elevated) 0.95f else 0.80f)
                 }
         }
     if (hazeState != null) {
         return this.hazeGlass(input = HazeInput.Backdrop(hazeState), style = glassStyle)
+            .border(width = borderWidth, color = Color.White.copy(alpha = 0.16f), shape = shape)
     }
     val base = if (elevated) Aureon.GlassSurfaceElevated else Aureon.GlassSurface
     return this

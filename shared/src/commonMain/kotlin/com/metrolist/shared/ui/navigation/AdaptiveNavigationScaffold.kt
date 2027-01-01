@@ -10,6 +10,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -399,6 +402,49 @@ fun <T> AdaptiveNavigationScaffold(
                             .hazeSource(floatingHazeState)
                             .clipToBounds(),
                     ) {
+                        // Ambient Liquid Glass backdrop: a deep emerald/rose glow behind the content
+                        // that every glass surface blurs and refracts. Without it the glass sits on
+                        // flat black and disappears.
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .drawBehind {
+                                    drawRect(
+                                        brush =
+                                            Brush.verticalGradient(
+                                                listOf(
+                                                    Color(0xFF0E1710),
+                                                    Color(0xFF050506),
+                                                    Color(0xFF0A0812),
+                                                ),
+                                            ),
+                                    )
+                                    drawCircle(
+                                        brush =
+                                            Brush.radialGradient(
+                                                colors =
+                                                    listOf(
+                                                        Color(0xFF20CE5E).copy(alpha = 0.22f),
+                                                        Color.Transparent,
+                                                    ),
+                                                center = Offset(size.width * 0.85f, size.height * 0.06f),
+                                                radius = size.maxDimension * 0.55f,
+                                            ),
+                                    )
+                                    drawCircle(
+                                        brush =
+                                            Brush.radialGradient(
+                                                colors =
+                                                    listOf(
+                                                        Color(0xFFCB80A9).copy(alpha = 0.13f),
+                                                        Color.Transparent,
+                                                    ),
+                                                center = Offset(size.width * 0.08f, size.height * 0.92f),
+                                                radius = size.maxDimension * 0.5f,
+                                            ),
+                                    )
+                                },
+                        )
                         // Custom navigation layouts use the same content color as a Material surface.
                         // Glass surfaces inside the content share the backdrop the floating bar refracts.
                         CompositionLocalProvider(

@@ -770,7 +770,7 @@ internal fun MiniPlayerCard(
                 },
         cornerRadius = cornerRadius,
         elevation = 10.dp,
-        color = if (useSolidBlackMiniPlayer) Color.White.copy(alpha = 0.08f) else Color.White.copy(alpha = 0.10f),
+        color = if (useSolidBlackMiniPlayer) Color.White.copy(alpha = 0.10f) else Color.White.copy(alpha = 0.16f),
         border =
             BorderStroke(
                 1.dp,
@@ -1311,8 +1311,8 @@ private fun VintageMiniPlayerContent(
             enabled = canSkipNext,
             colors =
                 IconButtonDefaults.iconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    containerColor = Color.White.copy(alpha = 0.14f),
+                    contentColor = MaterialTheme.colorScheme.onSurface,
                 ),
             modifier = Modifier.testTag("mini_player_skip_next").tvFocusHighlight(CircleShape, scale = 1f),
             shapes = IconButtonDefaults.shapes(),
