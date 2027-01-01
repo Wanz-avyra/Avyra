@@ -1723,7 +1723,10 @@ fun PlayerScreen(
                                         artworkScrimAlpha = 0.3f,
                                         artworkWhiteAlpha = 0.12f,
                                         isLiquid = isLiquid,
-                                        visible = uiState.isLyricsVisible,
+                                        // Always on: bright artwork otherwise leaves the fixed 0.3 shader
+                                        // scrim far too weak for the white player text outside the
+                                        // full lyrics view. The scrim alpha is contrast-driven, so it
+                                        // stays at zero for already-dark artwork.
                                         foregroundColor = textBackgroundColor,
                                     )
                                 }
