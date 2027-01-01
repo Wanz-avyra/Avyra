@@ -374,6 +374,7 @@ kotlin {
                 implementation(libs.compose.reorderable)
                 implementation(libs.haze)
                 implementation(libs.haze.glass)
+                implementation(libs.haze.blur)
                 implementation(libs.backdrop)
                 implementation(libs.swipe)
                 api(libs.markdown.renderer)

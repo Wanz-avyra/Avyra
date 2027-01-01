@@ -1925,7 +1925,7 @@ fun MetrolistApp(
                                                 .fillMaxSize()
                                                 .drawBehind {
                                                     if (!playerBackgroundOpaque || !playerBottomSheetState.isSettledExpanded) {
-                                                        drawRect(Color.Black.copy(alpha = 0.45f))
+                                                        drawRect(Color.Black.copy(alpha = 0.5f))
                                                     }
                                                 },
                                     )

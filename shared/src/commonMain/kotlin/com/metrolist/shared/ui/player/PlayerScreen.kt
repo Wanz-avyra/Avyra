@@ -3330,7 +3330,7 @@ fun PlayerScreen(
                                             modifier =
                                                 Modifier.fillMaxSize().blockInput(!queueSheetState.acceptsInput),
                                             shape = TopRoundedSurfaceShape(28.dp),
-                                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.55f),
+                                            color = Color.Transparent,
                                         ) {
                                             Column(modifier = Modifier.fillMaxSize().sheetBackContent()) {
                                                 QueueSheetDragHandle(
@@ -3436,6 +3436,7 @@ fun PlayerScreen(
                                         Surface(
                                             modifier = Modifier.fillMaxSize().blockInput(!queueSheetState.acceptsInput),
                                             shape = MaterialTheme.shapes.extraLarge,
+                                            color = Color.Transparent,
                                         ) {
                                             Column(Modifier.fillMaxSize().sheetBackContent()) {
                                                 QueueSheetDragHandle(Modifier.align(Alignment.CenterHorizontally))

@@ -25,13 +25,19 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.navigation.LocalFloatingNavigationHaze
 import com.metrolist.shared.ui.navigation.LocalNavigationBusy
 import com.metrolist.shared.ui.theme.Aureon
 import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.blur.HazeBlurStyle
+import dev.chrisbanes.haze.blur.HazeColorEffect
+import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.HazePerformanceMode
 import com.kyant.backdrop.backdrops.LayerBackdrop
 import com.kyant.backdrop.drawBackdrop
@@ -217,36 +223,74 @@ fun Modifier.obsidianGlassCard(
 const val GlassSheetAlpha = 0.88f
 
 /**
- * Clear frosted sheet backdrop: a blurred sample of everything behind the sheet under a thin
- * light tint, so the page underneath diffuses into a soft milky wash instead of readable shapes
- * and text clashing with the sheet content. Flat optics (no refraction depth, fixed moderate
- * blur, low rendering fidelity) keep sheet drag animations smooth. Sheets live above the page
- * (their own layer), so they sample with `HazeInput.Sources`; without a Haze source it falls
- * back to a translucent light gradient with the same intent.
+ * Frosted sheet surface grafted from kjmin-dev/xds `glassSurface(sheet = true)` (Glass.kt)
+ * with its design tokens: the backdrop source is blurred at performance-mode resolution, then
+ * scrim tint, saturation boost, strong glass tint and a top highlight gradient are stacked
+ * over it, so content behind the sheet reads only as a soft color wash. Sheets in their own
+ * window (Material3 modal sheets) sample the page behind them via [HazeInput.Sources];
+ * without a Haze source the sheet falls back to the opaque glass fallback color.
  */
 @Composable
 fun Modifier.frostedSheetBackdrop(shape: Shape): Modifier {
     val hazeState = LocalFloatingNavigationHaze.current
-    if (hazeState != null) {
-        return this.liquidGlass(
-            shape = shape,
-            tintAlpha = 0.24f,
-            useBackdrop = false,
-            dark = false,
-            blurRadiusOverride = 20.dp,
-            depthOverride = 0f,
-        )
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val fallback = if (dark) Color(0xFF222228) else Color(0xFFFFFFFF)
+    val borderColor = if (dark) Color(0x1FFFFFFF) else Color(0x99FFFFFF)
+    if (hazeState == null) {
+        return this.clip(shape).background(fallback, shape).border(1.dp, borderColor, shape)
     }
+    val style = sheetGlassStyle(dark, fallback)
     return this
         .clip(shape)
-        .background(
-            Brush.verticalGradient(
-                0f to Color.White.copy(alpha = 0.34f),
-                1f to Color(0xFF3A3F4C).copy(alpha = 0.62f),
-            ),
-            shape,
-        )
-        .border(1.dp, Color.White.copy(alpha = 0.22f), shape)
+        .hazeBlur(HazeInput.Sources(hazeState), style, performanceMode = HazePerformanceMode.Performance)
+        .border(1.dp, borderColor, shape)
+}
+
+/**
+ * Same-window variant of [frostedSheetBackdrop] for the morphing player/queue sheet: the
+ * shared BottomSheet draws this behind its content, clipped by the morph container outline
+ * and faded in with expansion progress. The scrim stays a separate full-screen layer.
+ */
+@Composable
+fun Modifier.sheetGlassBackdrop(): Modifier {
+    val hazeState = LocalFloatingNavigationHaze.current
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val fallback = if (dark) Color(0xFF222228) else Color(0xFFFFFFFF)
+    if (hazeState == null) {
+        return this.background(fallback)
+    }
+    val style = sheetGlassStyle(dark, fallback)
+    return this.hazeBlur(HazeInput.Backdrop(hazeState), style, performanceMode = HazePerformanceMode.Performance)
+}
+
+/** kjmin-dev/xds sheet glass style, tokens verbatim: scrims `0x80000000`, blurRadius from the
+ * `glass.blur` token (12), saturation 1.8, strong tint `0xEB222228`/`0xEBFFFFFF`. */
+@Composable
+private fun sheetGlassStyle(dark: Boolean, fallback: Color): HazeBlurStyle {
+    val scrim = Color(0x80000000)
+    val tintStrong = if (dark) Color(0xEB222228) else Color(0xEBFFFFFF)
+    val highlight = if (dark) Color(0x14FFFFFF) else Color(0x80FFFFFF)
+    return remember(scrim, tintStrong, highlight, fallback) {
+        HazeBlurStyle {
+            blurRadius((12.dp - 0.5.dp) / 0.57735f)
+            noiseFactor(0f)
+            backgroundColor(fallback)
+            colorEffects(
+                buildList {
+                    // The source is in the page behind the sheet, below its scrim.
+                    add(HazeColorEffect.tint(scrim))
+                    add(
+                        HazeColorEffect.colorFilter(
+                            ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(1.8f) }),
+                        ),
+                    )
+                    add(HazeColorEffect.tint(tintStrong))
+                    add(HazeColorEffect.tint(Brush.verticalGradient(0f to highlight, 0.5f to Color.Transparent)))
+                },
+            )
+            fallbackColorEffect(HazeColorEffect.tint(fallback))
+        }
+    }
 }
 
 /**

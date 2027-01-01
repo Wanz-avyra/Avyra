@@ -29,8 +29,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import com.kyant.backdrop.drawBackdrop
-import com.kyant.backdrop.effects.blur
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.mandatorySystemGestures
@@ -332,7 +330,7 @@ fun BottomSheet(
                             (1.4f * (state.progress.coerceAtLeast(0.1f) - 0.1f).pow(0.5f)).coerceIn(0f, 1f)
                         }
                 }.fillMaxSize(),
-        content = { FrostedSheetBackdropLayer(); background() },
+        content = { background() },
     )
     Box(
         modifier =
@@ -395,6 +393,13 @@ fun BottomSheet(
                     }
                 }.then(if (state.isCollapsed && !isDraggableWhenCollapsed) Modifier else dragGestureModifier),
     ) {
+        // Sheet glass (kjmin-dev/xds glassSurface, sheet=true): clipped by the morph outline
+        // above, faded in with expansion progress. The scrim stays in the full-screen box.
+        Box(
+            Modifier.fillMaxSize()
+                .graphicsLayer { alpha = state.progress.coerceIn(0f, 1f) }
+                .sheetGlassBackdrop(),
+        )
         if (!predictiveBack) {
             NavigationBackHandler(enabled = backHandlerEnabled && handlesBack, onBack = state::collapseSoft)
         }
@@ -919,35 +924,4 @@ fun rememberBottomSheetState(
         state.updateBounds(dismissedBound, expandedBound, collapsedBound, previousAnchor)
     }
     return state
-}
-
-/**
- * Full-size clear frosted backdrop painted behind an expanded player sheet: the player
- * content behind it is blurred under a thin light tint, so shapes and text diffuse into a
- * soft milky wash instead of clashing with the sheet content. One plain blur pass (no lens
- * shader) keeps sheet drag animations smooth. Sits inside the sheet's own clipped layer,
- * below every sheet element, and follows the sheet's fade.
- */
-@Composable
-private fun FrostedSheetBackdropLayer() {
-    val backdrop = LocalLiquidBackdrop.current
-    // Kyant Backdrop catalog dialog pattern: blurred backdrop under a translucent dark
-    // container tint, so artwork behind the sheet reads as a soft wash, never shapes.
-    val tint = MaterialTheme.colorScheme.surface.copy(alpha = 0.45f)
-    Box(
-        Modifier
-            .fillMaxSize()
-            .then(
-                if (backdrop != null) {
-                    Modifier.drawBackdrop(
-                        backdrop = backdrop,
-                        shape = { RoundedCornerShape(0.dp) },
-                        effects = { blur(24f.dp.toPx()) },
-                        onDrawSurface = { drawRect(tint) },
-                    )
-                } else {
-                    Modifier.frostedSheetBackdrop(RoundedCornerShape(0.dp))
-                },
-            ),
-    )
 }
