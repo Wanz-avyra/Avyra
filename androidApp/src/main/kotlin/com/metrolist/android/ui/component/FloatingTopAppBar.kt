@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.background
+import com.metrolist.shared.ui.components.GlassIconButton
 
 private val FloatingBarElementSize = 44.dp
 
@@ -74,12 +75,10 @@ fun TopBarIconButton(
             content = content,
         )
     } else {
-        IconButton(
+        GlassIconButton(
             onClick = onClick,
             modifier = modifier,
-            shapes = IconButtonDefaults.shapes(),
-            content = content,
-        )
+            content = content)
     }
 }
 

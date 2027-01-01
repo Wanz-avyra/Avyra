@@ -25,6 +25,7 @@ import com.metrolist.shared.ui.update.rememberReleaseNotesState
 import com.mikepenz.markdown.model.State
 import org.jetbrains.compose.resources.stringResource
 import com.metrolist.shared.ui.utils.ScrollReveal
+import com.metrolist.shared.ui.components.GlassTextButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -52,7 +53,7 @@ fun ReleaseNotesSheet(
             }
             item {
                 ScrollReveal {
-                TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth(), shapes = ButtonDefaults.shapes()) {
+                GlassTextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(Res.string.close))
                 }
                 }

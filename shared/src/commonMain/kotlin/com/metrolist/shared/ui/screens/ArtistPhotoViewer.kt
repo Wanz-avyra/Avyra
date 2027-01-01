@@ -143,6 +143,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 private const val TAG = "ArtistPhotoViewer"
 private const val MAX_ZOOM = 5f
@@ -513,7 +516,7 @@ private fun ViewerTopBar(
     val uriHandler = LocalUriHandler.current
     Box(modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp)) {
         FilledTonalIconButton(onClick = onDismiss, modifier = Modifier.align(Alignment.CenterStart), shapes = IconButtonDefaults.shapes()) {
-            Icon(MetrolistIcons.Outlined.Close, stringResource(Res.string.close))
+            Icon(IosTabIcons.XMark, stringResource(Res.string.close))
         }
         if (count > 1) {
             Text(
@@ -669,7 +672,7 @@ private fun PhotoDetailsSheet(
                 }
                 if (loading) ContainedLoadingIndicator(Modifier.size(24.dp))
                 photo.pageUrl?.let { pageUrl ->
-                    IconButton(onClick = { val _ = runCatching { uriHandler.openUri(pageUrl) } }, shapes = IconButtonDefaults.shapes()) {
+                    GlassIconButton(onClick = { val _ = runCatching { uriHandler.openUri(pageUrl) } }) {
                         Icon(MetrolistIcons.AutoMirrored.Filled.OpenInNew, stringResource(Res.string.artist_photo_view_on_lastfm))
                     }
                 }
@@ -709,18 +712,11 @@ private fun PhotoDetailsSheet(
                     modifier = Modifier.size(56.dp),
                     shapes = IconButtonDefaults.shapes(),
                 ) { Icon(MetrolistIcons.Outlined.Share, stringResource(Res.string.share)) }
-                FilledTonalButton(
+                GlassButton(
                     onClick = onSave,
                     enabled = !saving,
-                    colors =
-                        ButtonDefaults.filledTonalButtonColors(
-                            containerColor = MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        ),
                     contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
-                    modifier = Modifier.height(56.dp),
-                    shapes = ButtonDefaults.shapes(),
-                ) {
+                    modifier = Modifier.height(56.dp)) {
                     if (saving) {
                         ContainedLoadingIndicator(Modifier.size(ButtonDefaults.IconSize))
                     } else {

@@ -77,6 +77,7 @@ import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.viewmodels.LyricsUiState
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -206,7 +207,7 @@ fun LyricsMenu(
                             },
                         ),
                         PlayerMenuAction(
-                            icon = MetrolistIcons.Outlined.Search,
+                            icon = IosTabIcons.Magnifier,
                             title = stringResource(Res.string.sources),
                             onClick = {
                                 showSearchDialog = true

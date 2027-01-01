@@ -33,6 +33,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.mp.KoinPlatform
+import com.metrolist.shared.ui.components.GlassTextButton
 
 @Stable
 internal class AiLyricsConnectionTestState(
@@ -145,7 +146,7 @@ internal fun AiLyricsConnectionTestSetting(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        TextButton(
+        GlassTextButton(
             onClick = {
                 if (!canRun) {
                     state.failMissingCredentials()
@@ -153,9 +154,7 @@ internal fun AiLyricsConnectionTestSetting(
                 }
                 state.runProbe(provider, apiKey, baseUrl, settings)
             },
-            enabled = !state.busy,
-            shapes = ButtonDefaults.shapes(),
-        ) {
+            enabled = !state.busy) {
             Text(stringResource(if (state.busy) Res.string.ai_test_connection_running else Res.string.ai_test_connection))
         }
         when {

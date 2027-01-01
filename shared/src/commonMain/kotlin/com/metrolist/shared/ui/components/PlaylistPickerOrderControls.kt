@@ -52,6 +52,7 @@ import com.metrolist.shared.ui.menu.ExpressiveSelectionMenu
 import com.metrolist.shared.ui.menu.trackPressPosition
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun PlaylistPickerOrderControls(modifier: Modifier = Modifier) {
@@ -129,7 +130,7 @@ fun PlaylistPickerOrderControls(modifier: Modifier = Modifier) {
                             label = "Playlist picker sort direction icon rotation",
                         )
                         Icon(
-                            imageVector = MetrolistIcons.Outlined.KeyboardArrowDown,
+                            imageVector = IosTabIcons.ChevronDown,
                             contentDescription =
                                 stringResource(
                                     if (sortDirection ==

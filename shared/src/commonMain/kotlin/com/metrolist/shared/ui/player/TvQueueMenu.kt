@@ -50,6 +50,7 @@ import com.metrolist.shared.ui.tv.RequestTvFocus
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassTextButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -167,16 +168,10 @@ private fun TvQueueMenuAction(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    TextButton(
+    GlassTextButton(
         onClick = onClick,
         enabled = enabled,
-        shapes = ButtonDefaults.shapes(),
-        colors =
-            ButtonDefaults.textButtonColors(
-                contentColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-            ),
-        modifier = modifier.fillMaxWidth().tvFocusHighlight(),
-    ) {
+        modifier = modifier.fillMaxWidth().tvFocusHighlight()) {
         Text(stringResource(label))
     }
 }

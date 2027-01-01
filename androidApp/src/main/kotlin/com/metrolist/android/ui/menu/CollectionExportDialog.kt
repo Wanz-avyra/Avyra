@@ -53,6 +53,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassTextButton
 
 @Composable
 fun CollectionExportDialog(
@@ -149,10 +150,8 @@ fun CollectionExportDialog(
         },
         confirmButton = {},
         dismissButton = {
-            OutlinedButton(
-                onClick = onDismiss,
-                shapes = ButtonDefaults.shapes(),
-            ) { Text(stringResource(Res.string.cancel)) }
+            GlassTextButton(
+                onClick = onDismiss) { Text(stringResource(Res.string.cancel)) }
         },
     )
 }

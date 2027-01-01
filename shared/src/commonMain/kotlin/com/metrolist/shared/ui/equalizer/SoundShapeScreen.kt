@@ -73,6 +73,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 private data class SoundShapePreset(
     val preset: EqualizerPreset,
@@ -203,7 +204,7 @@ fun SoundShapeScreen(
                 }
                 if (flatSelected) {
                     Icon(
-                        MetrolistIcons.Filled.Check,
+                        IosTabIcons.Check,
                         null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp),
@@ -252,7 +253,7 @@ fun SoundShapeScreen(
                                 Spacer(Modifier.weight(1f))
                                 if (selected) {
                                     Icon(
-                                        MetrolistIcons.Filled.Check,
+                                        IosTabIcons.Check,
                                         null,
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(18.dp),

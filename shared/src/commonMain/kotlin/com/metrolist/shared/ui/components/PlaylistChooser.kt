@@ -358,24 +358,20 @@ fun PlaylistChooserContent(
             }
         }
         val removing = removableIds.any { it !in selectedIds }
-        Button(
+        GlassButton(
             onClick = onAdd,
             enabled = !busy && (removing || selectedIds.any { it !in removableIds }),
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp)
-                    .then(if (isTv) Modifier.tvFocusHighlight(CircleShape) else Modifier),
-            shapes = ButtonDefaults.shapes(),
-        ) {
+                    .then(if (isTv) Modifier.tvFocusHighlight(CircleShape) else Modifier)) {
             Text(stringResource(if (removing) Res.string.save else Res.string.add))
         }
         if (busy && onCancel != null) {
-            TextButton(
+            GlassTextButton(
                 onClick = onCancel,
-                modifier = Modifier.align(Alignment.End).padding(horizontal = 16.dp),
-                shapes = ButtonDefaults.shapes(),
-            ) {
+                modifier = Modifier.align(Alignment.End).padding(horizontal = 16.dp)) {
                 Text(stringResource(Res.string.cancel))
             }
         }

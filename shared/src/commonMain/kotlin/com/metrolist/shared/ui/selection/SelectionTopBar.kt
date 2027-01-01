@@ -50,6 +50,7 @@ import com.metrolist.shared.ui.components.liquidGlass
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 /**
  * The one selection top bar used by every screen: close (X), "N selected", a select-all
@@ -97,7 +98,7 @@ fun SelectionTopBar(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        MetrolistIcons.Filled.Close,
+                        IosTabIcons.XMark,
                         contentDescription = stringResource(Res.string.cancel),
                         modifier = Modifier.size(22.dp),
                     )
@@ -146,7 +147,7 @@ fun SelectionTopBar(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    MetrolistIcons.Default.MoreVert,
+                    IosTabIcons.Ellipsis,
                     contentDescription = stringResource(Res.string.menu),
                     modifier = Modifier.size(22.dp),
                     tint =

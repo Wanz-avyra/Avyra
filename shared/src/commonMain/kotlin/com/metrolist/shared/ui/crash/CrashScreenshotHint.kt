@@ -19,6 +19,7 @@ import com.metrolist.shared.generated.resources.crash_share_logs
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.PopupVisibility
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassTextButton
 
 @Composable
 fun CrashScreenshotHintText() {
@@ -53,13 +54,13 @@ fun CrashScreenshotDialog(
             confirmButton = {
                 Column {
                     if (onCopy != null) {
-                        TextButton(onClick = {
+                        GlassTextButton(onClick = {
                             onDismiss()
                             onCopy()
                         }) { Text(stringResource(Res.string.crash_copy_logs)) }
                     }
                     if (onShare != null) {
-                        TextButton(onClick = {
+                        GlassTextButton(onClick = {
                             onDismiss()
                             onShare()
                         }) { Text(stringResource(Res.string.crash_share_logs)) }
@@ -67,7 +68,7 @@ fun CrashScreenshotDialog(
                 }
             },
             dismissButton = {
-                TextButton(onClick = onDismiss) { Text(stringResource(Res.string.crash_close)) }
+                GlassTextButton(onClick = onDismiss) { Text(stringResource(Res.string.crash_close)) }
             },
         )
     }

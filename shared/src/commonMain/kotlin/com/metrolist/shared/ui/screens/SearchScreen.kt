@@ -102,6 +102,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 data class SearchScreenText(
     val contentText: SearchContentText,
@@ -330,20 +332,18 @@ fun SearchBar(
                         placeholder = { Text(text = placeholder, maxLines = 1, overflow = TextOverflow.Clip) },
                         leadingIcon = {
                             if (isQuerySubmitted) {
-                                IconButton(
+                                GlassIconButton(
                                     onClick = onBack,
-                                    modifier = Modifier.size(42.dp).liquidGlass(CircleShape, tintAlpha = 0.10f),
-                                    shapes = IconButtonDefaults.shapes(),
-                                ) {
+                                    modifier = Modifier.size(42.dp).liquidGlass(CircleShape, tintAlpha = 0.10f)) {
                                     Icon(
-                                        imageVector = MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                                        imageVector = IosTabIcons.ChevronLeft,
                                         contentDescription = backLabel,
                                         modifier = Modifier.size(24.dp),
                                     )
                                 }
                             } else {
                                 Icon(
-                                    imageVector = MetrolistIcons.Default.Search,
+                                    imageVector = IosTabIcons.Magnifier,
                                     contentDescription = null,
                                     modifier = Modifier.size(24.dp),
                                 )
@@ -351,15 +351,13 @@ fun SearchBar(
                         },
                         trailingIcon = {
                             if (query.isNotEmpty()) {
-                                IconButton(onClick = onClear, modifier = Modifier.size(48.dp), shapes = IconButtonDefaults.shapes()) {
-                                    Icon(imageVector = MetrolistIcons.Default.Clear, contentDescription = clearLabel)
+                                GlassIconButton(onClick = onClear, modifier = Modifier.size(48.dp)) {
+                                    Icon(imageVector = IosTabIcons.XMarkCircleFill, contentDescription = clearLabel)
                                 }
                             } else if (onMicrophoneClick != null) {
-                                IconButton(
+                                GlassIconButton(
                                     onClick = onMicrophoneClick,
-                                    modifier = Modifier.size(48.dp),
-                                    shapes = IconButtonDefaults.shapes(),
-                                ) {
+                                    modifier = Modifier.size(48.dp)) {
                                     Icon(
                                         imageVector = MetrolistIcons.Rounded.Mic,
                                         contentDescription = microphoneContentDescription,
@@ -395,13 +393,11 @@ fun SearchBar(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     if (isQuerySubmitted) {
-                        IconButton(
+                        GlassIconButton(
                             onClick = onBack,
-                            modifier = Modifier.size(barHeight).tvFocusHighlight(CircleShape, scale = 1f),
-                            shapes = IconButtonDefaults.shapes(),
-                        ) {
+                            modifier = Modifier.size(barHeight).tvFocusHighlight(CircleShape, scale = 1f)) {
                             Icon(
-                                imageVector = MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                                imageVector = IosTabIcons.ChevronLeft,
                                 contentDescription = backLabel,
                                 modifier = Modifier.size(iconSize),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -409,7 +405,7 @@ fun SearchBar(
                         }
                     } else {
                         Icon(
-                            imageVector = MetrolistIcons.Default.Search,
+                            imageVector = IosTabIcons.Magnifier,
                             contentDescription = null,
                             modifier = Modifier.size(iconSize),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -490,24 +486,20 @@ fun SearchBar(
                     )
 
                     if (query.isNotEmpty()) {
-                        IconButton(
+                        GlassIconButton(
                             onClick = onClear,
-                            modifier = Modifier.size(barHeight).tvFocusHighlight(CircleShape, scale = 1f),
-                            shapes = IconButtonDefaults.shapes(),
-                        ) {
+                            modifier = Modifier.size(barHeight).tvFocusHighlight(CircleShape, scale = 1f)) {
                             Icon(
-                                imageVector = MetrolistIcons.Default.Clear,
+                                imageVector = IosTabIcons.XMarkCircleFill,
                                 contentDescription = clearLabel,
                                 modifier = Modifier.size(iconSize),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     } else if (onMicrophoneClick != null) {
-                        IconButton(
+                        GlassIconButton(
                             onClick = onMicrophoneClick,
-                            modifier = Modifier.size(barHeight).tvFocusHighlight(CircleShape, scale = 1f),
-                            shapes = IconButtonDefaults.shapes(),
-                        ) {
+                            modifier = Modifier.size(barHeight).tvFocusHighlight(CircleShape, scale = 1f)) {
                             Icon(
                                 imageVector = MetrolistIcons.Rounded.Mic,
                                 contentDescription = microphoneContentDescription,
@@ -556,13 +548,11 @@ fun SearchBar(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        IconButton(
+                        GlassIconButton(
                             onClick = { onRemoveHistoryItem(historyItem) },
-                            modifier = Modifier.size(48.dp),
-                            shapes = IconButtonDefaults.shapes(),
-                        ) {
+                            modifier = Modifier.size(48.dp)) {
                             Icon(
-                                MetrolistIcons.Default.Close,
+                                IosTabIcons.XMark,
                                 contentDescription = stringResource(Res.string.remove_recent_search_action),
                                 modifier = Modifier.size(16.dp),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),

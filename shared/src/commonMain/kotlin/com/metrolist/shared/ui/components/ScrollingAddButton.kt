@@ -39,6 +39,7 @@ import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.tv.tvFocusHighlight
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 private val FabScrollDistance = 48.dp
 
@@ -174,7 +175,7 @@ fun ScrollingAddButton(
                     modifier = Modifier.padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(MetrolistIcons.Default.Add, contentDescription = label.takeUnless { expanded })
+                    Icon(IosTabIcons.Plus, contentDescription = label.takeUnless { expanded })
                     AnimatedVisibility(
                         visible = expanded,
                         enter = expandHorizontally(labelSpatial, expandFrom = Alignment.Start) + fadeIn(effects),

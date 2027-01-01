@@ -29,6 +29,8 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -57,9 +59,8 @@ fun rememberDeleteUploadAction(
             title = { Text(stringResource(Res.string.delete_upload_question)) },
             text = { Text(stringResource(if (failed) Res.string.delete_failed else Res.string.action_cannot_be_undone)) },
             confirmButton = {
-                TextButton(
+                GlassTextButton(
                     enabled = !deleting,
-                    shapes = ButtonDefaults.shapes(),
                     onClick = {
                         deleting = true
                         scope.launch {
@@ -78,17 +79,16 @@ fun rememberDeleteUploadAction(
                                 deleting = false
                             }
                         }
-                    },
-                ) { Text(stringResource(Res.string.delete)) }
+                    }) { Text(stringResource(Res.string.delete)) }
             },
             dismissButton = {
-                TextButton(enabled = !deleting, onClick = { confirming = false }, shapes = ButtonDefaults.shapes()) {
+                GlassTextButton(enabled = !deleting, onClick = { confirming = false }) {
                     Text(stringResource(Res.string.cancel))
                 }
             },
         )
     }
-    return PlayerMenuAction(MetrolistIcons.Outlined.Delete, stringResource(Res.string.delete_upload)) {
+    return PlayerMenuAction(IosTabIcons.Trash, stringResource(Res.string.delete_upload)) {
         failed = false
         confirming = true
     }

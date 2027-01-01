@@ -34,6 +34,8 @@ import com.metrolist.shared.generated.resources.equalizer
 import com.metrolist.shared.ui.components.BasicAlertDialog
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun MetroEqDialog(
@@ -62,8 +64,8 @@ fun MetroEqDialog(
                         style = MaterialTheme.typography.titleLarge,
                         modifier = Modifier.weight(1f),
                     )
-                    IconButton(onClick = onDismiss, shapes = IconButtonDefaults.shapes()) {
-                        Icon(MetrolistIcons.Default.Close, stringResource(Res.string.close))
+                    GlassIconButton(onClick = onDismiss) {
+                        Icon(IosTabIcons.XMark, stringResource(Res.string.close))
                     }
                 }
                 Box(Modifier.weight(1f)) {

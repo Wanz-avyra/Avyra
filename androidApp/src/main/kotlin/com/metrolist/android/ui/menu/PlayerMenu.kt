@@ -139,6 +139,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import kotlin.math.roundToInt
+import com.metrolist.shared.ui.components.GlassTextButton
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -667,7 +668,7 @@ private fun VideoResolutionPage(
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TextButton(onClick = onBack, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.back)) }
+                GlassTextButton(onClick = onBack) { Text(stringResource(Res.string.back)) }
                 Text(
                     text = stringResource(Res.string.music_video_resolution),
                     style = MaterialTheme.typography.headlineSmall,

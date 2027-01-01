@@ -223,6 +223,7 @@ import com.metrolist.shared.ui.utils.ScrollReveal
 import com.metrolist.shared.ui.components.GlassButton
 import com.metrolist.shared.ui.components.GlassIconButton
 import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -580,7 +581,7 @@ fun RecognitionHistoryContent(
                     },
                     leadingIcon = {
                         Icon(
-                            imageVector = MetrolistIcons.Default.Search,
+                            imageVector = IosTabIcons.Magnifier,
                             contentDescription = null,
                         )
                     },
@@ -588,7 +589,7 @@ fun RecognitionHistoryContent(
                         if (query.isNotEmpty()) {
                             GlassIconButton(onClick = { onQueryChange("") }) {
                                 Icon(
-                                    imageVector = MetrolistIcons.Default.Clear,
+                                    imageVector = IosTabIcons.XMarkCircleFill,
                                     contentDescription = stringResource(Res.string.clear_search),
                                 )
                             }
@@ -719,7 +720,7 @@ private fun RecognitionHistoryRow(
             }
             GlassIconButton(onClick = onDelete) {
                 Icon(
-                    imageVector = MetrolistIcons.Outlined.Delete,
+                    imageVector = IosTabIcons.Trash,
                     contentDescription = stringResource(Res.string.delete),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1030,7 +1031,7 @@ private fun RecognitionCaptureFooter(
                     modifier = Modifier.tvFocusHighlight(RoundedCornerShape(100.dp)),
                 ) {
                     Icon(
-                        imageVector = MetrolistIcons.Outlined.Close,
+                        imageVector = IosTabIcons.XMark,
                         contentDescription = null,
                         modifier = Modifier.size(18.dp),
                     )
@@ -1166,7 +1167,7 @@ private fun RecognitionSuccessState(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Icon(
-                    imageVector = MetrolistIcons.Filled.Check,
+                    imageVector = IosTabIcons.Check,
                     contentDescription = null,
                     modifier = Modifier.size(16.dp),
                 )
@@ -1375,7 +1376,7 @@ private fun RecognitionResultActions(
                         modifier = Modifier.weight(1f),
                     ) {
                         Icon(
-                            imageVector = MetrolistIcons.Rounded.PlayArrow,
+                            imageVector = IosTabIcons.PlayFill,
                             contentDescription = null,
                             modifier = Modifier.size(20.dp),
                         )
@@ -1420,7 +1421,7 @@ private fun RecognitionResultActions(
                         modifier = Modifier.weight(1f),
                     ) {
                         Icon(
-                            imageVector = MetrolistIcons.Default.Search,
+                            imageVector = IosTabIcons.Magnifier,
                             contentDescription = null,
                             modifier = Modifier.size(20.dp),
                         )
@@ -1446,7 +1447,7 @@ private fun RecognitionResultActions(
                     modifier = Modifier.width(ResultIconButtonWidth),
                 ) {
                     Icon(
-                        imageVector = if (isLiked) MetrolistIcons.Filled.Favorite else MetrolistIcons.Outlined.FavoriteBorder,
+                        imageVector = if (isLiked) IosTabIcons.HeartFill else IosTabIcons.Heart,
                         contentDescription = null,
                         modifier = Modifier.size(24.dp),
                     )
@@ -1502,7 +1503,7 @@ private fun RecognitionResultActions(
                 modifier = Modifier.width(ResultIconButtonWidth),
             ) {
                 Icon(
-                    imageVector = MetrolistIcons.Outlined.Close,
+                    imageVector = IosTabIcons.XMark,
                     contentDescription = null,
                     modifier = Modifier.size(24.dp),
                 )
@@ -1584,7 +1585,7 @@ private fun RecognitionMessageContent(
                 modifier = Modifier.tvFocusHighlight(RoundedCornerShape(100.dp)),
             ) {
                 Icon(
-                    imageVector = MetrolistIcons.Outlined.Refresh,
+                    imageVector = IosTabIcons.ArrowClockwise,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
                 )

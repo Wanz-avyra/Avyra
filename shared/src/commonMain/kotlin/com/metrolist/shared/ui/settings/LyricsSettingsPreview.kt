@@ -72,6 +72,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.mp.KoinPlatform
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
+import com.metrolist.shared.ui.components.GlassTextButton
 
 internal fun useCurrentLyricsForPreview(
     songId: String?,
@@ -315,7 +316,7 @@ fun LyricsSettingsPreview(
                                 verticalArrangement = Arrangement.Center,
                             ) {
                                 Text(noLyrics, color = Color.White)
-                                TextButton(onClick = { attempt++ }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.retry)) }
+                                GlassTextButton(onClick = { attempt++ }) { Text(stringResource(Res.string.retry)) }
                             }
                         }
 

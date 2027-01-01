@@ -13,6 +13,7 @@ import com.metrolist.shared.generated.resources.home
 import com.metrolist.shared.generated.resources.search
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Preview(
     name = "Phone · compact",
@@ -83,14 +84,14 @@ private fun AdaptiveNavigationPreview(formFactor: AdaptiveFormFactor) {
                 AdaptiveNavigationItem(
                     key = "home",
                     label = stringResource(Res.string.home),
-                    icon = MetrolistIcons.Outlined.Home,
-                    selectedIcon = MetrolistIcons.Filled.Home,
+                    icon = IosTabIcons.House,
+                    selectedIcon = IosTabIcons.HouseFill,
                 ),
                 AdaptiveNavigationItem(
                     key = "search",
                     label = stringResource(Res.string.search),
-                    icon = MetrolistIcons.Outlined.Search,
-                    selectedIcon = MetrolistIcons.Filled.Search,
+                    icon = IosTabIcons.Magnifier,
+                    selectedIcon = IosTabIcons.Magnifier,
                 ),
                 AdaptiveNavigationItem(
                     key = "library",

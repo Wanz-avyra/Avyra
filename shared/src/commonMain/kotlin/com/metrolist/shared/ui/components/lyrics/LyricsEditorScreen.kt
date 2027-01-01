@@ -105,6 +105,9 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.mp.KoinPlatform
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun LyricsEditorScreen(
@@ -246,24 +249,24 @@ fun LyricsEditorScreen(
             },
             bottomBar = {
                 BottomAppBar {
-                    TextButton(onClick = {
+                    GlassTextButton(onClick = {
                         update { editor.shift(-500) }
                     }, enabled = ready && !busy && current.isValid) { Text(stringResource(Res.string.lyrics_editor_earlier)) }
-                    TextButton(onClick = {
+                    GlassTextButton(onClick = {
                         update { editor.shift(500) }
                     }, enabled = ready && !busy && current.isValid) { Text(stringResource(Res.string.lyrics_editor_later)) }
                     Spacer(Modifier.weight(1f))
-                    IconButton(onClick = {
+                    GlassIconButton(onClick = {
                         update {
                             editor.deleteLines()
                         }
                     }, enabled = ready && !busy) {
                         Icon(
-                            MetrolistIcons.Outlined.Delete,
+                            IosTabIcons.Trash,
                             stringResource(Res.string.lyrics_editor_delete_line),
                         )
                     }
-                    IconButton(onClick = {
+                    GlassIconButton(onClick = {
                         update {
                             editor.undo()
                         }
@@ -273,7 +276,7 @@ fun LyricsEditorScreen(
                             stringResource(Res.string.lyrics_editor_undo),
                         )
                     }
-                    IconButton(onClick = { update { editor.redo() } }, enabled = ready && !busy && editor.canRedo) {
+                    GlassIconButton(onClick = { update { editor.redo() } }, enabled = ready && !busy && editor.canRedo) {
                         Icon(
                             MetrolistIcons.Outlined.Replay,
                             stringResource(Res.string.lyrics_editor_redo),
@@ -284,11 +287,11 @@ fun LyricsEditorScreen(
                         )
                     }
                     Box {
-                        IconButton(onClick = {
+                        GlassIconButton(onClick = {
                             more = true
                         }, enabled = ready && !busy) {
                             Icon(
-                                MetrolistIcons.Outlined.MoreVert,
+                                IosTabIcons.Ellipsis,
                                 stringResource(Res.string.lyrics_editor_more),
                             )
                         }
@@ -350,7 +353,7 @@ fun LyricsEditorScreen(
                             color = errorColor,
                             modifier = Modifier.padding(horizontal = 16.dp),
                         )
-                        TextButton(onClick = {
+                        GlassTextButton(onClick = {
                             syncInput()
                             scope.launch { autosave.flush() }
                         }) { Text(stringResource(Res.string.retry)) }
@@ -390,7 +393,7 @@ fun LyricsEditorScreen(
                 }
             },
             confirmButton = {
-                TextButton(enabled = importText.text.isNotBlank(), onClick = {
+                GlassTextButton(enabled = importText.text.isNotBlank(), onClick = {
                     syncInput()
                     val before = editor.current
                     val submitted = importText.text.toString()
@@ -409,7 +412,7 @@ fun LyricsEditorScreen(
                     }
                 }) { Text(stringResource(Res.string.lyrics_editor_import)) }
             },
-            dismissButton = { TextButton(onClick = { importing = false }) { Text(stringResource(Res.string.cancel)) } },
+            dismissButton = { GlassTextButton(onClick = { importing = false }) { Text(stringResource(Res.string.cancel)) } },
         )
     }
     PopupVisibility(visible = exporting) {
@@ -419,14 +422,14 @@ fun LyricsEditorScreen(
             title = { Text(stringResource(Res.string.lyrics_editor_export)) },
             text = { OutlinedTextField(state = exportText, readOnly = true, modifier = Modifier.fillMaxWidth()) },
             confirmButton = {
-                TextButton(onClick = {
+                GlassTextButton(onClick = {
                     scope.launch {
                         clipboard.setText(current.json)
                         exporting = false
                     }
                 }) { Text(stringResource(Res.string.copy)) }
             },
-            dismissButton = { TextButton(onClick = { exporting = false }) { Text(stringResource(Res.string.cancel)) } },
+            dismissButton = { GlassTextButton(onClick = { exporting = false }) { Text(stringResource(Res.string.cancel)) } },
         )
     }
     PopupVisibility(visible = reverting) {
@@ -435,7 +438,7 @@ fun LyricsEditorScreen(
             title = { Text(stringResource(Res.string.lyrics_editor_revert)) },
             text = { Text(stringResource(Res.string.lyrics_editor_revert_message)) },
             confirmButton = {
-                TextButton(onClick = {
+                GlassTextButton(onClick = {
                     scope.launch {
                         if (autosave.revert()) {
                             reverting = false
@@ -444,7 +447,7 @@ fun LyricsEditorScreen(
                     }
                 }) { Text(stringResource(Res.string.delete)) }
             },
-            dismissButton = { TextButton(onClick = { reverting = false }) { Text(stringResource(Res.string.cancel)) } },
+            dismissButton = { GlassTextButton(onClick = { reverting = false }) { Text(stringResource(Res.string.cancel)) } },
         )
     }
 }

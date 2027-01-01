@@ -76,6 +76,8 @@ import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 private const val OFFSET_STEP_MS = 50
 private const val OFFSET_SLIDER_LIMIT_MS = 3_000
@@ -134,7 +136,7 @@ fun LyricsOffsetEditor(
                 color = contentColor,
                 modifier = Modifier.weight(1f),
             )
-            IconButton(onClick = { setOffset(0) }, enabled = offsetMs != 0, shapes = IconButtonDefaults.shapes()) {
+            GlassIconButton(onClick = { setOffset(0) }, enabled = offsetMs != 0) {
                 Icon(
                     MetrolistIcons.Outlined.Replay,
                     contentDescription = stringResource(Res.string.settings_reset_to_default),
@@ -151,7 +153,7 @@ fun LyricsOffsetEditor(
                     colors = buttonColors,
                     shapes = IconButtonDefaults.shapes(),
                 ) {
-                    Icon(MetrolistIcons.Filled.Check, contentDescription = stringResource(Res.string.done))
+                    Icon(IosTabIcons.Check, contentDescription = stringResource(Res.string.done))
                 }
             }
         }
@@ -266,7 +268,7 @@ fun LyricsOffsetEditor(
                 shapes = IconButtonDefaults.shapes(),
                 modifier = Modifier.size(56.dp),
             ) {
-                Icon(MetrolistIcons.Filled.Add, contentDescription = stringResource(Res.string.lyrics_offset_increase, OFFSET_STEP_MS))
+                Icon(IosTabIcons.Plus, contentDescription = stringResource(Res.string.lyrics_offset_increase, OFFSET_STEP_MS))
             }
         }
         val range = -OFFSET_SLIDER_LIMIT_MS.toFloat()..OFFSET_SLIDER_LIMIT_MS.toFloat()

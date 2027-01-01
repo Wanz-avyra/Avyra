@@ -102,6 +102,7 @@ import com.metrolist.shared.ui.theme.rememberReducedMotion
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 val ExpressiveMiniPlayerHeight = 64.dp
 private val ExpressiveMiniPlayerCornerRadius = 24.dp
@@ -348,7 +349,7 @@ fun ExpressiveMiniPlayer(
                             when (button) {
                                 ExpressiveMiniPlayerButton.PREVIOUS -> {
                                     ExpressiveMiniButton(
-                                        icon = MetrolistIcons.Rounded.SkipPrevious,
+                                        icon = IosTabIcons.SkipPreviousFill,
                                         description = stringResource(Res.string.previous),
                                         background = scheme.onPrimary,
                                         tint = scheme.primary,
@@ -361,7 +362,7 @@ fun ExpressiveMiniPlayer(
                                     ExpressiveMiniButton(
                                         icon =
                                             playbackActionIcon
-                                                ?: if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
+                                                ?: if (isPlaying) IosTabIcons.PauseFill else IosTabIcons.PlayFill,
                                         description = playLabel,
                                         background = scheme.primary,
                                         tint = scheme.onPrimary,
@@ -372,7 +373,7 @@ fun ExpressiveMiniPlayer(
 
                                 ExpressiveMiniPlayerButton.NEXT -> {
                                     ExpressiveMiniButton(
-                                        icon = MetrolistIcons.Rounded.SkipNext,
+                                        icon = IosTabIcons.SkipNextFill,
                                         description = stringResource(Res.string.next),
                                         background = scheme.onPrimary,
                                         tint = scheme.primary,
@@ -423,7 +424,7 @@ fun ExpressiveMiniPlayer(
 
                                 ExpressiveMiniPlayerButton.LIKE -> {
                                     ExpressiveMiniButton(
-                                        icon = if (isLiked) MetrolistIcons.Filled.Favorite else MetrolistIcons.Outlined.FavoriteBorder,
+                                        icon = if (isLiked) IosTabIcons.HeartFill else IosTabIcons.Heart,
                                         description =
                                             stringResource(
                                                 if (isLiked) Res.string.remove_from_favorites else Res.string.add_to_favorites,

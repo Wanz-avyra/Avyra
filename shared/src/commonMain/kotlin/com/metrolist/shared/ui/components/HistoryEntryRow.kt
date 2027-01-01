@@ -49,6 +49,7 @@ import com.metrolist.shared.ui.menu.onSecondaryClick
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.ComponentShapes
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 enum class HistoryEntryGroupPosition {
     SINGLE,
@@ -168,13 +169,11 @@ fun HistoryEntryRow(
             Spacer(Modifier.width(4.dp))
             if (showInlineMenu && !isSelectMode) {
                 Box {
-                    IconButton(
+                    GlassIconButton(
                         modifier = Modifier.navigationPopupSource(),
-                        onClick = { menuExpanded = true },
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
+                        onClick = { menuExpanded = true }) {
                         Icon(
-                            MetrolistIcons.Outlined.MoreVert,
+                            IosTabIcons.Ellipsis,
                             contentDescription = stringResource(Res.string.more_options),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -212,7 +211,7 @@ fun HistoryEntryRow(
                                     },
                                     leadingIcon = {
                                         Icon(
-                                            MetrolistIcons.Outlined.MoreVert,
+                                            IosTabIcons.Ellipsis,
                                             contentDescription = null,
                                             modifier = Modifier.size(18.dp),
                                         )
@@ -228,7 +227,7 @@ fun HistoryEntryRow(
                                 },
                                 leadingIcon = {
                                     Icon(
-                                        MetrolistIcons.Outlined.Delete,
+                                        IosTabIcons.Trash,
                                         contentDescription = null,
                                         modifier = Modifier.size(18.dp),
                                         tint = MaterialTheme.colorScheme.error,
@@ -240,8 +239,8 @@ fun HistoryEntryRow(
                 }
             }
             onSongMenu?.takeUnless { isSelectMode || showInlineMenu }?.let { open ->
-                IconButton(modifier = Modifier.navigationPopupSource(), onClick = open, shapes = IconButtonDefaults.shapes()) {
-                    Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.more_options))
+                GlassIconButton(modifier = Modifier.navigationPopupSource(), onClick = open) {
+                    Icon(IosTabIcons.Ellipsis, stringResource(Res.string.more_options))
                 }
             }
         }

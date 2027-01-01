@@ -166,6 +166,10 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 import com.metrolist.shared.model.toSongItem as episodeToSongItem
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @OptIn(
     ExperimentalComposeUiApi::class,
@@ -731,7 +735,7 @@ internal fun MobileSongCollectionScreen(
                 verticalArrangement = Arrangement.Center,
             ) {
                 Text(errorText)
-                Button(onClick = { retryGeneration++ }, modifier = Modifier.padding(top = 12.dp), shapes = ButtonDefaults.shapes()) {
+                GlassButton(onClick = { retryGeneration++ }, modifier = Modifier.padding(top = 12.dp)) {
                     Text(retryText)
                 }
             }
@@ -782,7 +786,7 @@ internal fun MobileSongCollectionScreen(
                 }
             val fallbackIcon =
                 when (type) {
-                    "liked" -> MetrolistIcons.Filled.Favorite
+                    "liked" -> IosTabIcons.HeartFill
                     "downloaded" -> MetrolistIcons.Outlined.Download
                     "top100" -> MetrolistIcons.AutoMirrored.Outlined.TrendingUp
                     "cached" -> MetrolistIcons.Outlined.Cached
@@ -958,12 +962,10 @@ internal fun MobileSongCollectionScreen(
                             val occurrenceKey = displayedRows[index].second
                             Checkbox(checked = selection.isSelected(occurrenceKey), onCheckedChange = { selection.toggle(occurrenceKey) })
                         } else {
-                            IconButton(
+                            GlassIconButton(
                                 modifier = Modifier.navigationPopupSource(),
-                                onClick = { openSongMenu(song) },
-                                shapes = IconButtonDefaults.shapes(),
-                            ) {
-                                Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.more_options))
+                                onClick = { openSongMenu(song) }) {
+                                Icon(IosTabIcons.Ellipsis, stringResource(Res.string.more_options))
                             }
                         }
                     }
@@ -1088,20 +1090,16 @@ internal fun MobileSongCollectionScreen(
                     },
                     text = { Text(stringResource(Res.string.stored_remove_selected_message)) },
                     confirmButton = {
-                        TextButton(
+                        GlassTextButton(
                             onClick = {
                                 confirmRemoveSelected = false
                                 onRemoveDownloads(selectedSongs.map(SongItem::id))
                                 selection.exit()
-                            },
-                            shapes = ButtonDefaults.shapes(),
-                        ) { Text(stringResource(Res.string.remove), color = MaterialTheme.colorScheme.error) }
+                            }) { Text(stringResource(Res.string.remove), color = MaterialTheme.colorScheme.error) }
                     },
                     dismissButton = {
-                        TextButton(
-                            onClick = { confirmRemoveSelected = false },
-                            shapes = ButtonDefaults.shapes(),
-                        ) { Text(stringResource(Res.string.cancel)) }
+                        GlassTextButton(
+                            onClick = { confirmRemoveSelected = false }) { Text(stringResource(Res.string.cancel)) }
                     },
                 )
             }

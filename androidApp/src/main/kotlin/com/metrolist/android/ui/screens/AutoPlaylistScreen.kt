@@ -209,6 +209,9 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import kotlin.time.Clock
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -805,11 +808,9 @@ fun AutoPlaylistScreen(
                     onBack = onBackClick,
                     backContentDescription = stringResource(Res.string.back),
                     actions = {
-                        IconButton(
+                        GlassIconButton(
                             onClick = { editingCover = currentType },
-                            modifier = Modifier.tvFocusHighlight(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
-                            shapes = IconButtonDefaults.shapes(),
-                        ) {
+                            modifier = Modifier.tvFocusHighlight(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape)) {
                             Icon(MetrolistIcons.Outlined.Edit, contentDescription = stringResource(Res.string.edit_playlist_cover))
                         }
                         val action =
@@ -838,20 +839,16 @@ fun AutoPlaylistScreen(
                                 }
                             }
                         if (currentType != "liked") {
-                            IconButton(
+                            GlassIconButton(
                                 onClick = { showCollectionMenu = true },
-                                modifier = Modifier.tvFocusHighlight(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
-                                shapes = IconButtonDefaults.shapes(),
-                            ) {
-                                Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.more_actions))
+                                modifier = Modifier.tvFocusHighlight(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape)) {
+                                Icon(IosTabIcons.Ellipsis, stringResource(Res.string.more_actions))
                             }
                         }
                         if (action != null) {
-                            IconButton(
+                            GlassIconButton(
                                 modifier = Modifier.tvFocusHighlight(CircleShape).navigationPopupSource().background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
-                                onClick = action,
-                                shapes = IconButtonDefaults.shapes(),
-                            ) {
+                                onClick = action) {
                                 if (currentType == "uploaded" && isUploading) {
                                     LoadingIndicator(
                                         modifier =
@@ -863,9 +860,9 @@ fun AutoPlaylistScreen(
                                     Icon(
                                         imageVector =
                                             when (currentType) {
-                                                "downloaded", "cached" -> MetrolistIcons.Outlined.Delete
+                                                "downloaded", "cached" -> IosTabIcons.Trash
                                                 "uploaded" -> MetrolistIcons.Outlined.CloudUpload
-                                                else -> MetrolistIcons.Default.MoreVert
+                                                else -> IosTabIcons.Ellipsis
                                             },
                                         contentDescription =
                                             when (currentType) {
@@ -959,12 +956,10 @@ fun AutoPlaylistScreen(
                             if (selection.active) {
                                 Checkbox(checked = selection.isSelected(song.id), onCheckedChange = { selection.toggle(song.id) })
                             } else {
-                                IconButton(
+                                GlassIconButton(
                                     modifier = Modifier.navigationPopupSource(),
-                                    onClick = { selectedMenuSong = song },
-                                    shapes = IconButtonDefaults.shapes(),
-                                ) {
-                                    Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.more))
+                                    onClick = { selectedMenuSong = song }) {
+                                    Icon(IosTabIcons.Ellipsis, stringResource(Res.string.more))
                                 }
                             }
                         }
@@ -1255,7 +1250,7 @@ fun AutoPlaylistScreen(
             playlist =
                 BuiltinPlaylist.fromId("auto:$currentType")?.playlist(title)
                     ?: PlaylistItem(id = "auto:$currentType", title = title, thumbnail = null),
-            fallbackIcon = MetrolistIcons.Filled.Favorite,
+            fallbackIcon = IosTabIcons.HeartFill,
             onDismiss = { showCollectionMenu = false },
             onPlay = {
                 launchCollectionAction(isPlayback = true) {
@@ -1302,7 +1297,7 @@ fun AutoPlaylistScreen(
             },
             text = { Text(stringResource(Res.string.stored_remove_all_message)) },
             confirmButton = {
-                TextButton(
+                GlassTextButton(
                     onClick = {
                         showClearConfirmation = false
                         scope.launch {
@@ -1315,15 +1310,11 @@ fun AutoPlaylistScreen(
                             if (!removed) Toast.makeText(context, getString(Res.string.error_unknown), Toast.LENGTH_LONG).show()
                             selection.exit()
                         }
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(stringResource(Res.string.remove_all)) }
+                    }) { Text(stringResource(Res.string.remove_all)) }
             },
             dismissButton = {
-                TextButton(
-                    onClick = { showClearConfirmation = false },
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(stringResource(Res.string.cancel)) }
+                GlassTextButton(
+                    onClick = { showClearConfirmation = false }) { Text(stringResource(Res.string.cancel)) }
             },
         )
     }
@@ -1337,7 +1328,7 @@ fun AutoPlaylistScreen(
             },
             text = { Text(stringResource(Res.string.stored_remove_selected_message)) },
             confirmButton = {
-                TextButton(
+                GlassTextButton(
                     onClick = {
                         val ids = removalIds
                         pendingRemovalIds = null
@@ -1353,15 +1344,11 @@ fun AutoPlaylistScreen(
                             if (failed.isNotEmpty()) Toast.makeText(context, getString(Res.string.error_unknown), Toast.LENGTH_LONG).show()
                             if (failed.isEmpty()) selection.exit() else selection.replaceWith(failed.toSet())
                         }
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(stringResource(Res.string.remove), color = MaterialTheme.colorScheme.error) }
+                    }) { Text(stringResource(Res.string.remove), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                TextButton(
-                    onClick = { pendingRemovalIds = null },
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(stringResource(Res.string.cancel)) }
+                GlassTextButton(
+                    onClick = { pendingRemovalIds = null }) { Text(stringResource(Res.string.cancel)) }
             },
         )
     }

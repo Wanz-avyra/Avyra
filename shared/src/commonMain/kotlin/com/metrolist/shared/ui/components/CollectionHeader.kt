@@ -37,6 +37,7 @@ import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.background
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 val CollectionHeaderHorizontalPadding = 16.dp
 
@@ -99,7 +100,7 @@ fun CollectionInfoCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Surface(
-        modifier = modifier.fillMaxWidth().clip(collectionInfoCardShape()).background(MaterialTheme.colorScheme.surfaceContainerHigh, collectionInfoCardShape()),
+        modifier = modifier.fillMaxWidth().obsidianGlassCard(shape = collectionInfoCardShape()),
         shape = collectionInfoCardShape(),
         color = Color.Transparent,
     ) {
@@ -131,7 +132,7 @@ fun DetailBackButton(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                IosTabIcons.ChevronLeft,
                 contentDescription = stringResource(Res.string.go_back),
                 tint = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.size(22.dp),
@@ -163,7 +164,7 @@ fun CollectionHeaderNavigation(
                 }
                 DetailBackButton(onBackClick)
                 if (onMoreOptions != null) {
-                    IconButton(
+                    GlassIconButton(
                         onClick = onMoreOptions,
                         modifier =
                             Modifier
@@ -172,10 +173,8 @@ fun CollectionHeaderNavigation(
                                 ).padding(end = 8.dp, top = 8.dp)
                                 .liquidGlass(CircleShape, tintAlpha = 0.35f)
                                 .tvFocusHighlight(CircleShape)
-                                .navigationPopupSource(),
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
-                        Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.more_options))
+                                .navigationPopupSource()) {
+                        Icon(IosTabIcons.Ellipsis, stringResource(Res.string.more_options))
                     }
                 }
             }

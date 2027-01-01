@@ -29,6 +29,7 @@ import com.metrolist.shared.generated.resources.save
 import com.metrolist.shared.generated.resources.title
 import com.metrolist.shared.ui.components.AlertDialog
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassTextButton
 
 @Composable
 fun EditSongDialog(
@@ -79,21 +80,19 @@ fun EditSongDialog(
                     Text(stringResource(Res.string.error_unknown), color = MaterialTheme.colorScheme.error)
                 }
                 if (onReset != null) {
-                    TextButton(enabled = !editor.busy, onClick = editor::reset, shapes = ButtonDefaults.shapes()) {
+                    GlassTextButton(enabled = !editor.busy, onClick = editor::reset) {
                         Text(stringResource(Res.string.reset))
                     }
                 }
             }
         },
         confirmButton = {
-            TextButton(
+            GlassTextButton(
                 enabled = !editor.busy && editor.title.text.isNotBlank() && editor.artist.text.isNotBlank(),
-                onClick = editor::confirm,
-                shapes = ButtonDefaults.shapes(),
-            ) { Text(stringResource(Res.string.save)) }
+                onClick = editor::confirm) { Text(stringResource(Res.string.save)) }
         },
         dismissButton = {
-            TextButton(enabled = !editor.busy, onClick = editor::dismiss, shapes = ButtonDefaults.shapes()) {
+            GlassTextButton(enabled = !editor.busy, onClick = editor::dismiss) {
                 Text(stringResource(Res.string.cancel))
             }
         },

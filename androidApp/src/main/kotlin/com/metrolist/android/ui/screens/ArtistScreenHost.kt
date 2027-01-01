@@ -64,6 +64,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
+import com.metrolist.shared.ui.components.GlassTextButton
 
 @Composable
 fun ArtistScreenHost(
@@ -205,10 +206,8 @@ fun ArtistScreenHost(
                 if (title !in uiState.failedSections) viewModel.shared.loadSection(title)
             }
             if (title in uiState.failedSections) {
-                TextButton(
-                    onClick = { viewModel.shared.loadSection(title) },
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(stringResource(Res.string.retry)) }
+                GlassTextButton(
+                    onClick = { viewModel.shared.loadSection(title) }) { Text(stringResource(Res.string.retry)) }
             } else {
                 ContainedLoadingIndicator()
             }

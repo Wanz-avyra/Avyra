@@ -758,15 +758,12 @@ private fun PlayerPrimaryControlButton(
     val rippleColor = rememberUpdatedState(configuration?.color?.takeOrElse { contentColor } ?: contentColor)
     val indication = remember(rippleAlpha.pressedAlpha) { PlayerControlRipple(rippleColor, rippleAlpha.pressedAlpha) }
     CompositionLocalProvider(LocalRippleConfiguration provides null) {
-        FilledTonalButton(
+        GlassButton(
             onClick = onClick,
-            shapes = shapes,
             interactionSource = interactionSource,
-            colors = resolvedColors,
             contentPadding = contentPadding,
             modifier = modifier,
-            enabled = enabled,
-        ) {
+            enabled = enabled) {
             // Keep Material hover and focus feedback inside the animated surface clip.
             CompositionLocalProvider(LocalRippleConfiguration provides configuration) {
                 Row(
@@ -903,7 +900,7 @@ fun PlayerLikeShareButtons(
                                 modifier = Modifier.fillMaxSize(),
                             ) {
                                 Icon(
-                                    if (isCopied) MetrolistIcons.Default.Check else MetrolistIcons.Outlined.Share,
+                                    if (isCopied) IosTabIcons.Check else MetrolistIcons.Outlined.Share,
                                     contentDescription = null,
                                     modifier = Modifier.size(iconSize),
                                 )
@@ -914,7 +911,7 @@ fun PlayerLikeShareButtons(
                         DropdownMenuItem(
                             leadingIcon = {
                                 Icon(
-                                    if (isCopied) MetrolistIcons.Default.Check else MetrolistIcons.Outlined.Share,
+                                    if (isCopied) IosTabIcons.Check else MetrolistIcons.Outlined.Share,
                                     contentDescription = null,
                                 )
                             },
@@ -949,7 +946,7 @@ fun PlayerLikeShareButtons(
                                 ).semantics { contentDescription = likeDesc },
                     ) {
                         Icon(
-                            if (isLiked) MetrolistIcons.Default.Favorite else IosTabIcons.HeartBorder,
+                            if (isLiked) IosTabIcons.HeartFill else IosTabIcons.HeartBorder,
                             contentDescription = null,
                             modifier = Modifier.size(iconSize),
                         )
@@ -959,7 +956,7 @@ fun PlayerLikeShareButtons(
                     DropdownMenuItem(
                         leadingIcon = {
                             Icon(
-                                if (isLiked) MetrolistIcons.Default.Favorite else IosTabIcons.HeartBorder,
+                                if (isLiked) IosTabIcons.HeartFill else IosTabIcons.HeartBorder,
                                 contentDescription = null,
                             )
                         },
@@ -988,7 +985,7 @@ fun PlayerLikeShareButtons(
                         .navigationPopupSource(),
             ) {
                 Icon(
-                    MetrolistIcons.Default.MoreVert,
+                    IosTabIcons.Ellipsis,
                     contentDescription = null,
                     modifier = Modifier.size(iconSize),
                 )

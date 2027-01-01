@@ -74,6 +74,8 @@ import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.utils.Logger
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 internal fun Modifier.focusedPlayerBorder(
@@ -185,7 +187,7 @@ internal fun PlayerBottomControls(
                         ),
                 ) {
                     Icon(
-                        MetrolistIcons.Outlined.KeyboardArrowDown,
+                        IosTabIcons.ChevronDown,
                         contentDescription = stringResource(Res.string.collapse),
                         modifier = Modifier.size(24.dp),
                     )
@@ -265,7 +267,7 @@ internal fun PlayerBottomControls(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 if (isListenTogetherGuest) {
-                    IconButton(
+                    GlassIconButton(
                         onClick = {
                             hapticManager.perform(HapticEvent.PRESS)
                             if (volume > 0.01f) {
@@ -274,9 +276,7 @@ internal fun PlayerBottomControls(
                                 playerConnection?.setVolume(lastAudibleVolume.coerceAtLeast(0.25f))
                             }
                         },
-                        modifier = Modifier.size(touchTarget),
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
+                        modifier = Modifier.size(touchTarget)) {
                         Icon(
                             imageVector =
                                 if (volume > 0.01f) {
@@ -310,7 +310,7 @@ internal fun PlayerBottomControls(
                         ),
                 ) {
                     Icon(
-                        MetrolistIcons.Default.MoreVert,
+                        IosTabIcons.Ellipsis,
                         contentDescription = stringResource(Res.string.more_options),
                         modifier = Modifier.size(24.dp),
                     )

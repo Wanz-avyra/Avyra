@@ -142,6 +142,9 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 class CrashActivity : ComponentActivity() {
     companion object {
@@ -385,9 +388,9 @@ private fun CrashScreen(
                     )
                 },
                 actions = {
-                    IconButton(onClick = onClose, shapes = IconButtonDefaults.shapes()) {
+                    GlassIconButton(onClick = onClose) {
                         Icon(
-                            MetrolistIcons.Outlined.Close,
+                            IosTabIcons.XMark,
                             contentDescription = stringResource(Res.string.crash_close),
                         )
                     }
@@ -461,13 +464,11 @@ private fun CrashScreen(
                                     labels.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                                     else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                                 }
-                            Button(
+                            GlassButton(
                                 onClick = actions[index],
                                 modifier = Modifier.weight(1f).animateWidth(interactionSource, 12.dp),
                                 interactionSource = interactionSource,
-                                shapes = ButtonDefaults.shapes(shape = shapes.shape, pressedShape = shapes.pressedShape),
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 12.dp),
-                            ) {
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 12.dp)) {
                                 Text(label, textAlign = TextAlign.Center)
                             }
                         },

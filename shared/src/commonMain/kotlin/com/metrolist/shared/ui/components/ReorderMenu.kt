@@ -45,20 +45,9 @@ internal fun ReorderMenu(
 ) {
     var expanded by expandedState
     Box(modifier) {
-        IconButton(
+        GlassIconButton(
             onClick = { expanded = true },
-            modifier = Modifier.tvFocusHighlight(CircleShape).then(dragHandleModifier),
-            shapes = IconButtonDefaults.shapes(),
-            colors =
-                if (onArtwork) {
-                    IconButtonDefaults.iconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        contentColor = MaterialTheme.colorScheme.onSurface,
-                    )
-                } else {
-                    IconButtonDefaults.iconButtonColors()
-                },
-        ) {
+            modifier = Modifier.tvFocusHighlight(CircleShape).then(dragHandleModifier)) {
             Icon(
                 MetrolistIcons.Outlined.DragIndicator,
                 stringResource(Res.string.playlist_reorder),

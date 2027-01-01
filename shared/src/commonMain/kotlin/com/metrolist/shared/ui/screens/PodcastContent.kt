@@ -137,6 +137,10 @@ import com.metrolist.shared.utils.isDesktop
 import com.metrolist.shared.utils.normalizeForSearch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun PodcastContent(
@@ -239,7 +243,7 @@ fun PodcastContent(
                 ) {
                     Text(stringResource(Res.string.unable_to_load_podcast), color = MaterialTheme.colorScheme.error)
                     Spacer(Modifier.height(12.dp))
-                    Button(onClick = onRetry, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.retry)) }
+                    GlassButton(onClick = onRetry) { Text(stringResource(Res.string.retry)) }
                 }
             }
 
@@ -309,7 +313,7 @@ fun PodcastContent(
                         item(key = "podcast_load_error") {
                             Column(Modifier.padding(16.dp)) {
                                 Text(error, color = MaterialTheme.colorScheme.error)
-                                Button(onClick = onRetry, enabled = !isLoading, shapes = ButtonDefaults.shapes()) {
+                                GlassButton(onClick = onRetry, enabled = !isLoading) {
                                     Text(stringResource(Res.string.retry))
                                 }
                             }
@@ -412,14 +416,14 @@ private fun PodcastHeader(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            Button(onClick = onPlay, enabled = page.episodes.any { !it.isUnavailable }, shapes = ButtonDefaults.shapes()) {
-                Icon(MetrolistIcons.Rounded.PlayArrow, null, Modifier.size(18.dp))
+            GlassButton(onClick = onPlay, enabled = page.episodes.any { !it.isUnavailable }) {
+                Icon(IosTabIcons.PlayFill, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(stringResource(Res.string.play_latest))
             }
             val saveLabel = stringResource(if (page.saved) Res.string.saved else Res.string.save)
             val loadingLabel = stringResource(Res.string.loading)
-            FilledTonalButton(
+            GlassButton(
                 onClick = onToggleSaved,
                 enabled = !isSaving,
                 modifier =
@@ -428,9 +432,7 @@ private fun PodcastHeader(
                             contentDescription = saveLabel
                             stateDescription = loadingLabel
                         }
-                    },
-                shapes = ButtonDefaults.shapes(),
-            ) {
+                    }) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(saveLabel, modifier = Modifier.alpha(if (isSaving) 0f else 1f))
                     if (isSaving) {
@@ -445,14 +447,14 @@ private fun PodcastHeader(
                 modifier = Modifier.size(36.dp),
                 shapes = IconButtonDefaults.shapes(),
             ) {
-                Icon(MetrolistIcons.Default.Search, stringResource(Res.string.search_episodes))
+                Icon(IosTabIcons.Magnifier, stringResource(Res.string.search_episodes))
             }
             FilledTonalIconButton(
                 onClick = onMenuClick,
                 modifier = Modifier.size(36.dp).navigationPopupSource(),
                 shapes = IconButtonDefaults.shapes(),
             ) {
-                Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.podcast_actions))
+                Icon(IosTabIcons.Ellipsis, stringResource(Res.string.podcast_actions))
             }
         }
     }
@@ -574,12 +576,10 @@ private fun EpisodeRow(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Box {
-                    IconButton(
+                    GlassIconButton(
                         onClick = { showMenu = true },
-                        modifier = Modifier.size(36.dp).navigationPopupSource(),
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
-                        Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.episode_actions), Modifier.size(20.dp))
+                        modifier = Modifier.size(36.dp).navigationPopupSource()) {
+                        Icon(IosTabIcons.Ellipsis, stringResource(Res.string.episode_actions), Modifier.size(20.dp))
                     }
                     val menuContent: @Composable ColumnScope.() -> Unit = {
                         val menuItemCount = (if (onDownload == null) 4 else 5) + if (canTogglePlayed) 1 else 0
@@ -692,13 +692,11 @@ private fun EpisodeDetailsBody(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
             )
-            FilledIconButton(
+            GlassIconButton(
                 onClick = onPlay,
                 enabled = !episode.isUnavailable,
-                modifier = Modifier.size(56.dp),
-                shapes = IconButtonDefaults.shapes(),
-            ) {
-                Icon(MetrolistIcons.Rounded.PlayArrow, stringResource(Res.string.play), Modifier.size(32.dp))
+                modifier = Modifier.size(56.dp)) {
+                Icon(IosTabIcons.PlayFill, stringResource(Res.string.play), Modifier.size(32.dp))
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -751,10 +749,8 @@ private fun EpisodeDetails(
             onDismissRequest = onDismiss,
             text = { EpisodeDetailsBody(episode, onPlay, channelId, onChannelClick, Modifier.width(420.dp)) },
             confirmButton = {
-                TextButton(
-                    onClick = onDismiss,
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(stringResource(Res.string.close)) }
+                GlassTextButton(
+                    onClick = onDismiss) { Text(stringResource(Res.string.close)) }
             },
         )
     } else {

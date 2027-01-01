@@ -58,6 +58,7 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -206,7 +207,7 @@ fun SongMenu(
                 listOfNotNull(
                     onRefetch?.let {
                         PlayerMenuAction(
-                            MetrolistIcons.Outlined.Refresh,
+                            IosTabIcons.ArrowClockwise,
                             stringResource(Res.string.refetch),
                             stringResource(Res.string.refetch_desc),
                         ) {

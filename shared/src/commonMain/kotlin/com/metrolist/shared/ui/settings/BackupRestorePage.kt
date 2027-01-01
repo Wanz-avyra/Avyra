@@ -69,6 +69,8 @@ import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.PopupVisibility
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.components.GlassTextButton
 
 enum class BackupRestoreStatus {
     BUSY,
@@ -157,12 +159,10 @@ fun BackupRestorePage(
                 }
             }
         }
-        Button(
+        GlassButton(
             onClick = { showBackupWarning = true },
             modifier = Modifier.fillMaxWidth(),
-            enabled = status != BackupRestoreStatus.BUSY,
-            shapes = ButtonDefaults.shapes(),
-        ) {
+            enabled = status != BackupRestoreStatus.BUSY) {
             Text(stringResource(Res.string.create_backup))
         }
         Text(stringResource(Res.string.backup_restore_import_desc), style = MaterialTheme.typography.bodyMedium)
@@ -207,23 +207,19 @@ fun BackupRestorePage(
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
-        Button(
+        GlassButton(
             onClick = { showRestoreWarning = true },
             modifier = Modifier.fillMaxWidth(),
-            enabled = status != BackupRestoreStatus.BUSY,
-            shapes = ButtonDefaults.shapes(),
-        ) {
+            enabled = status != BackupRestoreStatus.BUSY) {
             Text(stringResource(Res.string.restore_backup))
         }
         onImportForeign?.let { importForeign ->
             Text(stringResource(Res.string.foreign_import_desc), style = MaterialTheme.typography.bodyMedium)
             foreignImportStatus?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-            Button(
+            GlassButton(
                 onClick = importForeign,
                 modifier = Modifier.fillMaxWidth(),
-                enabled = status != BackupRestoreStatus.BUSY,
-                shapes = ButtonDefaults.shapes(),
-            ) {
+                enabled = status != BackupRestoreStatus.BUSY) {
                 Text(stringResource(Res.string.foreign_import_title))
             }
         }
@@ -235,16 +231,14 @@ fun BackupRestorePage(
             title = { Text(stringResource(Res.string.restore_confirm_title)) },
             text = { Text(stringResource(Res.string.restore_confirm_message)) },
             confirmButton = {
-                TextButton(
+                GlassTextButton(
                     onClick = {
                         showRestoreWarning = false
                         onImport()
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(stringResource(Res.string.restore_backup)) }
+                    }) { Text(stringResource(Res.string.restore_backup)) }
             },
             dismissButton = {
-                TextButton(onClick = { showRestoreWarning = false }, shapes = ButtonDefaults.shapes()) {
+                GlassTextButton(onClick = { showRestoreWarning = false }) {
                     Text(stringResource(Res.string.cancel))
                 }
             },
@@ -262,14 +256,12 @@ fun BackupRestorePage(
                 )
             },
             confirmButton = {
-                Button(
+                GlassButton(
                     enabled = warningSeconds == 0,
                     onClick = {
                         showBackupWarning = false
                         onExport()
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) {
+                    }) {
                     Text(
                         if (warningSeconds == 0) {
                             stringResource(Res.string.create_backup)
@@ -280,7 +272,7 @@ fun BackupRestorePage(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showBackupWarning = false }, shapes = ButtonDefaults.shapes()) {
+                GlassTextButton(onClick = { showBackupWarning = false }) {
                     Text(stringResource(Res.string.cancel))
                 }
             },

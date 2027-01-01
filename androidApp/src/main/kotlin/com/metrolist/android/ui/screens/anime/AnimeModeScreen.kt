@@ -79,13 +79,14 @@ import com.metrolist.shared.ui.components.obsidianGlassCard
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.UUID
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 private val AnimeAccent = Color(0xFFFF4D8D)
 private val AnimeAccentAlt = Color(0xFF8B5CF6)
 private val AnimeBg = Color(0xFF06060A)
 
 private enum class AnimeTab(val label: String, val icon: ImageVector) {
-    HOME("Beranda", MetrolistIcons.Filled.Home),
+    HOME("Beranda", IosTabIcons.HouseFill),
     EXPLORE("Jelajah", MetrolistIcons.Filled.Movie),
     SCHEDULE("Jadwal", MetrolistIcons.Filled.Tv),
     LIBRARY("Koleksi", MetrolistIcons.Filled.Bookmark),
@@ -642,7 +643,7 @@ private fun AnimeTopBar(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-            GlassCircleButton(icon = MetrolistIcons.Filled.Close, desc = "Tutup pencarian", onClick = onToggleSearch)
+            GlassCircleButton(icon = IosTabIcons.XMark, desc = "Tutup pencarian", onClick = onToggleSearch)
         } else {
             Column(modifier = Modifier.weight(1f)) {
                 Row(
@@ -679,7 +680,7 @@ private fun AnimeTopBar(
                 )
             }
             GlassCircleButton(icon = MetrolistIcons.Filled.MusicNote, desc = "Mode Musik", onClick = onSwitchToMusic)
-            GlassCircleButton(icon = MetrolistIcons.Filled.Search, desc = "Cari Anime", onClick = onToggleSearch)
+            GlassCircleButton(icon = IosTabIcons.Magnifier, desc = "Cari Anime", onClick = onToggleSearch)
         }
     }
 }
@@ -957,7 +958,7 @@ private fun AnimeHeroCard(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Icon(
-                        imageVector = MetrolistIcons.Filled.PlayArrow,
+                        imageVector = IosTabIcons.PlayFill,
                         contentDescription = null,
                         tint = Color.White,
                         modifier = Modifier.size(18.dp),
@@ -1439,7 +1440,7 @@ private fun AnimeLibraryTab(
                             )
                         }
                         Icon(
-                            imageVector = MetrolistIcons.Filled.Delete,
+                            imageVector = IosTabIcons.Trash,
                             contentDescription = "Hapus riwayat",
                             tint = Color.White.copy(alpha = 0.50f),
                             modifier =
@@ -1539,11 +1540,11 @@ private fun AnimeDetailPage(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                GlassCircleButton(MetrolistIcons.AutoMirrored.Filled.ArrowBack, "Kembali", onBack)
+                GlassCircleButton(IosTabIcons.ChevronLeft, "Kembali", onBack)
                 val d = detail
                 if (d != null) {
                     GlassCircleButton(
-                        icon = if (isBookmarked) MetrolistIcons.Filled.Favorite else MetrolistIcons.Filled.FavoriteBorder,
+                        icon = if (isBookmarked) IosTabIcons.HeartFill else IosTabIcons.Heart,
                         desc = "Favorit",
                         onClick = { onToggleBookmark(d) },
                     )
@@ -1640,7 +1641,7 @@ private fun AnimeDetailPage(
                                     horizontalArrangement = Arrangement.Center,
                                 ) {
                                     Icon(
-                                        imageVector = MetrolistIcons.Filled.PlayArrow,
+                                        imageVector = IosTabIcons.PlayFill,
                                         contentDescription = null,
                                         tint = Color.White,
                                         modifier = Modifier.size(22.dp),
@@ -1748,7 +1749,7 @@ private fun AnimeDetailPage(
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Icon(
-                                        imageVector = if (watched) MetrolistIcons.Filled.Check else MetrolistIcons.Filled.PlayArrow,
+                                        imageVector = if (watched) IosTabIcons.Check else IosTabIcons.PlayFill,
                                         contentDescription = null,
                                         tint = Color.White,
                                         modifier = Modifier.size(18.dp),
@@ -1841,7 +1842,7 @@ private fun AnimeWatchPage(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            GlassCircleButton(MetrolistIcons.AutoMirrored.Filled.ArrowBack, "Kembali", onBack)
+            GlassCircleButton(IosTabIcons.ChevronLeft, "Kembali", onBack)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = overlay.animeTitle,
@@ -1865,7 +1866,7 @@ private fun AnimeWatchPage(
                 )
             }
             if (activeUrl.isNotBlank()) {
-                GlassCircleButton(MetrolistIcons.Filled.Refresh, "Muat ulang") { reloadKey++ }
+                GlassCircleButton(IosTabIcons.ArrowClockwise, "Muat ulang") { reloadKey++ }
                 GlassCircleButton(MetrolistIcons.AutoMirrored.Filled.OpenInNew, "Buka di Browser") {
                     onOpenExternal(activeUrl)
                 }

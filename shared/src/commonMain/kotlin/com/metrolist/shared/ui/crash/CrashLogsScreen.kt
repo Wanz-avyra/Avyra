@@ -47,6 +47,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
+import com.metrolist.shared.ui.components.GlassTextButton
 
 @Composable
 fun CrashLogsScreen(
@@ -74,7 +75,7 @@ fun CrashLogsScreen(
             Text(stringResource(Res.string.crash_logs), style = MaterialTheme.typography.headlineSmall)
             CrashScreenshotHintText()
             Row {
-                TextButton(onClick = {
+                GlassTextButton(onClick = {
                     if (selected !=
                         null
                     ) {
@@ -82,23 +83,19 @@ fun CrashLogsScreen(
                     } else {
                         onClose()
                     }
-                }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.crash_close)) }
-                TextButton(onClick = {
+                }) { Text(stringResource(Res.string.crash_close)) }
+                GlassTextButton(onClick = {
                     selected = null
                     scope.launch { state.clear() }
-                }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.crash_clear)) }
+                }) { Text(stringResource(Res.string.crash_clear)) }
             }
             val report = selected
             if (report != null) {
                 Row {
-                    TextButton(
-                        onClick = { scope.launch { clipboard.setText(report.text) } },
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text(stringResource(Res.string.crash_copy_logs)) }
-                    TextButton(
-                        onClick = { onShare(report.text) },
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text(stringResource(Res.string.crash_share_logs)) }
+                    GlassTextButton(
+                        onClick = { scope.launch { clipboard.setText(report.text) } }) { Text(stringResource(Res.string.crash_copy_logs)) }
+                    GlassTextButton(
+                        onClick = { onShare(report.text) }) { Text(stringResource(Res.string.crash_share_logs)) }
                 }
                 SelectionContainer(Modifier.weight(1f)) {
                     DragScrollableColumn {
@@ -109,7 +106,7 @@ fun CrashLogsScreen(
                 if (reports.isEmpty()) Text(stringResource(Res.string.crash_no_log))
                 DragScrollableColumn {
                     items(reports, key = { it.id }) { entry ->
-                        TextButton(onClick = { selected = entry }, shapes = ButtonDefaults.shapes()) {
+                        GlassTextButton(onClick = { selected = entry }) {
                             Text("${Instant.fromEpochMilliseconds(entry.timestamp)} ·\u00a0${entry.version}")
                         }
                     }

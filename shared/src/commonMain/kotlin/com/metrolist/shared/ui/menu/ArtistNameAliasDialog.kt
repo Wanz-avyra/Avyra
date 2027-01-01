@@ -23,6 +23,7 @@ import com.metrolist.shared.settings.ArtistNameAliases
 import com.metrolist.shared.settings.displayTitle
 import com.metrolist.shared.ui.components.AlertDialog
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassTextButton
 
 @Composable
 fun ArtistNameAliasDialog(
@@ -40,25 +41,21 @@ fun ArtistNameAliasDialog(
                     label = { Text(stringResource(Res.string.artist_name)) },
                     lineLimits = TextFieldLineLimits.SingleLine,
                 )
-                TextButton(
+                GlassTextButton(
                     onClick = {
                         ArtistNameAliases.clear(artist.id, artist.channelId, artist.title)
                         onDismiss()
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(stringResource(Res.string.clear_artist_alias)) }
+                    }) { Text(stringResource(Res.string.clear_artist_alias)) }
             }
         },
         confirmButton = {
-            TextButton(
+            GlassTextButton(
                 enabled = name.text.isNotBlank(),
                 onClick = {
                     ArtistNameAliases.set(artist.id, artist.channelId, artist.displayTitle, name.text.toString().trim())
                     onDismiss()
-                },
-                shapes = ButtonDefaults.shapes(),
-            ) { Text(stringResource(Res.string.save)) }
+                }) { Text(stringResource(Res.string.save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) } },
+        dismissButton = { GlassTextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
     )
 }

@@ -96,6 +96,7 @@ import com.metrolist.shared.utils.formatDuration
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 private enum class SleepTimerQuickStop { EndOfSong, EndOfPlaylist }
 
@@ -230,16 +231,14 @@ fun SleepTimerDialog(
                     itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (!displayedState.isActive) {
-                        OutlinedButton(
+                        GlassTextButton(
                             onClick = {
                                 quickStopIndex = -1
                                 scope.launch { hours.animateScrollToOption(defaults.durationMinutes / 60) }
                                 scope.launch { minutes.animateScrollToOption(defaults.durationMinutes % 60) }
                             },
                             enabled = canReset,
-                            modifier = Modifier.tvFocusHighlight(CircleShape),
-                            shapes = ButtonDefaults.shapes(),
-                        ) {
+                            modifier = Modifier.tvFocusHighlight(CircleShape)) {
                             Text(stringResource(Res.string.reset), maxLines = 1, softWrap = false)
                         }
                     }
@@ -247,18 +246,16 @@ fun SleepTimerDialog(
                         modifier = Modifier.weight(1f),
                         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                     ) {
-                        OutlinedButton(
+                        GlassTextButton(
                             onClick = onDismiss,
-                            modifier = Modifier.tvFocusHighlight(CircleShape),
-                            shapes = ButtonDefaults.shapes(),
-                        ) {
+                            modifier = Modifier.tvFocusHighlight(CircleShape)) {
                             Text(
                                 stringResource(if (displayedState.isActive) Res.string.close else Res.string.cancel),
                                 maxLines = 1,
                                 softWrap = false,
                             )
                         }
-                        Button(
+                        GlassButton(
                             onClick = {
                                 if (displayedState.isActive) {
                                     onCancelTimer()
@@ -286,9 +283,7 @@ fun SleepTimerDialog(
                                 onDismiss()
                             },
                             enabled = displayedState.isActive || canStart,
-                            modifier = Modifier.tvFocusHighlight(CircleShape),
-                            shapes = ButtonDefaults.shapes(),
-                        ) {
+                            modifier = Modifier.tvFocusHighlight(CircleShape)) {
                             Text(
                                 stringResource(if (displayedState.isActive) Res.string.sleep_timer_cancel else Res.string.start),
                                 maxLines = 1,
@@ -361,7 +356,7 @@ private fun QuickStopButton(
         modifier = modifier.tvFocusHighlight(shapes.shape),
     ) {
         Icon(
-            if (checked) MetrolistIcons.Filled.Check else icon,
+            if (checked) IosTabIcons.Check else icon,
             contentDescription = null,
             modifier = Modifier.size(ButtonDefaults.IconSize),
         )

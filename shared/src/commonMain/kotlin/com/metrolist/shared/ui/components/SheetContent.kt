@@ -34,6 +34,7 @@ import com.metrolist.shared.generated.resources.close
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 /** A modal sheet of menu actions whose content scrolls when it is taller than the window. */
 @Composable
@@ -104,6 +105,6 @@ fun SheetCloseButton(
     enabled: Boolean = true,
 ) {
     FilledTonalIconButton(onClick = onClick, modifier = modifier, enabled = enabled, shapes = IconButtonDefaults.shapes()) {
-        Icon(MetrolistIcons.Outlined.Close, stringResource(Res.string.close))
+        Icon(IosTabIcons.XMark, stringResource(Res.string.close))
     }
 }

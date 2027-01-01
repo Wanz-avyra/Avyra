@@ -63,6 +63,10 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
 import com.metrolist.shared.ui.utils.rememberFileSizeFormatter
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun StorageContent(
@@ -234,9 +238,9 @@ fun StorageUsageRow(
                 )
             }
             if (onClick != null && onClickLabel != null) {
-                IconButton(onClick = onClick, shapes = IconButtonDefaults.shapes()) {
+                GlassIconButton(onClick = onClick) {
                     Icon(
-                        MetrolistIcons.Outlined.Delete,
+                        IosTabIcons.Trash,
                         contentDescription = onClickLabel,
                         modifier = Modifier.size(20.dp),
                     )
@@ -314,12 +318,10 @@ fun StorageConfirmationDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = { Text(message) },
-        confirmButton = { Button(onClick = onConfirm, shapes = ButtonDefaults.shapes()) { Text(confirmLabel) } },
+        confirmButton = { GlassButton(onClick = onConfirm) { Text(confirmLabel) } },
         dismissButton = {
-            OutlinedButton(
-                onClick = onDismiss,
-                shapes = ButtonDefaults.shapes(),
-            ) { Text(stringResource(Res.string.cancel)) }
+            GlassTextButton(
+                onClick = onDismiss) { Text(stringResource(Res.string.cancel)) }
         },
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         shape = RoundedCornerShape(24.dp),

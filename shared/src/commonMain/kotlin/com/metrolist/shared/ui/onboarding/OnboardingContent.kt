@@ -109,6 +109,9 @@ import com.metrolist.shared.ui.navigation.PredictiveNavigationContent
 import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.obsidianGlassCard
 
 enum class OnboardingPage {
     WELCOME,
@@ -228,9 +231,9 @@ private fun OnboardingPageLayout(
                                 welcomeContent(Modifier.size(24.dp))
                                 Text(stringResource(Res.string.app_name), style = MaterialTheme.typography.titleMedium)
                                 Spacer(Modifier.weight(1f))
-                                IconButton(onClick = { onPausedChange(!paused) }, shapes = IconButtonDefaults.shapes()) {
+                                GlassIconButton(onClick = { onPausedChange(!paused) }) {
                                     Icon(
-                                        if (paused) MetrolistIcons.Filled.PlayArrow else MetrolistIcons.Filled.Pause,
+                                        if (paused) IosTabIcons.PlayFill else IosTabIcons.PauseFill,
                                         contentDescription = stringResource(if (paused) Res.string.play else Res.string.pause),
                                     )
                                 }
@@ -276,12 +279,12 @@ private fun OnboardingPageLayout(
                                         modifier =
                                             Modifier
                                                 .fillMaxWidth()
-                                                .clip(headerShape).background(MaterialTheme.colorScheme.surfaceContainerHigh, headerShape)
+                                                .obsidianGlassCard(shape = headerShape)
                                                 .border(1.dp, Color.White.copy(alpha = 0.10f), headerShape)
                                                 .padding(22.dp),
                                     ) {
                                         Box(
-                                            modifier = Modifier.size(64.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
+                                            modifier = Modifier.size(64.dp).obsidianGlassCard(shape = CircleShape),
                                             contentAlignment = Alignment.Center,
                                         ) {
                                             Icon(
@@ -324,7 +327,7 @@ private fun OnboardingPageLayout(
 
                                         OnboardingPage.NOTIFICATIONS -> {
                                             listOf(
-                                                MetrolistIcons.Outlined.PlayArrow to
+                                                IosTabIcons.PlayFill to
                                                     stringResource(Res.string.onboarding_notification_playback),
                                                 MetrolistIcons.Outlined.Download to
                                                     stringResource(Res.string.onboarding_notification_downloads),
@@ -443,7 +446,7 @@ private fun OnboardingBottomActions(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         content.onBack?.let { back ->
             GlassIconButton(onClick = back, enabled = !content.isWorking) {
-                Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, contentDescription = content.backLabel)
+                Icon(IosTabIcons.ChevronLeft, contentDescription = content.backLabel)
             }
         }
         if (content.page != OnboardingPage.WELCOME) {
@@ -457,7 +460,7 @@ private fun OnboardingBottomActions(
                 if (secondaryWeight > 0f) Spacer(Modifier.weight(secondaryWeight))
             }
         }
-        Button(
+        GlassButton(
             onClick = content.onPrimary,
             enabled = !content.isWorking,
             modifier =
@@ -465,18 +468,11 @@ private fun OnboardingBottomActions(
                     .weight(if (content.page == OnboardingPage.WELCOME) 1f else 3f - secondaryWeight)
                     .heightIn(min = if (content.page == OnboardingPage.WELCOME) 64.dp else 56.dp)
                     .liquidGlass(RoundedCornerShape(50), tintAlpha = 0.55f, rim = false),
-            shape = RoundedCornerShape(50),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)),
-            colors =
-                ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.20f),
-                    contentColor = Color.White,
-                ),
-        ) {
+            shape = RoundedCornerShape(50)) {
             Text(content.primaryLabel)
             if (content.page == OnboardingPage.WELCOME) {
                 Spacer(Modifier.width(8.dp))
-                Icon(MetrolistIcons.AutoMirrored.Filled.ArrowForward, contentDescription = null)
+                Icon(IosTabIcons.ChevronRight, contentDescription = null)
             }
         }
         }

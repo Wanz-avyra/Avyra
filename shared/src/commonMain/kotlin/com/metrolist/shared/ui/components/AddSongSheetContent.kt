@@ -58,6 +58,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun AddSongSheetContent(
@@ -73,8 +74,8 @@ fun AddSongSheetContent(
             onShowMenu = onClick,
             showThumbnail = true,
             trailingContent = {
-                IconButton(onClick = onClick, shapes = IconButtonDefaults.shapes()) {
-                    Icon(MetrolistIcons.Default.Add, contentDescription = stringResource(Res.string.add))
+                GlassIconButton(onClick = onClick) {
+                    Icon(IosTabIcons.Plus, contentDescription = stringResource(Res.string.add))
                 }
             },
         )
@@ -160,15 +161,15 @@ fun AddSongSheetContent(
                         placeholder = { Text(stringResource(Res.string.search_songs)) },
                         leadingIcon = {
                             Icon(
-                                imageVector = MetrolistIcons.Default.Search,
+                                imageVector = IosTabIcons.Magnifier,
                                 contentDescription = null,
                             )
                         },
                         trailingIcon = {
                             if (query.isNotEmpty()) {
-                                IconButton(onClick = { query = "" }, shapes = IconButtonDefaults.shapes()) {
+                                GlassIconButton(onClick = { query = "" }) {
                                     Icon(
-                                        imageVector = MetrolistIcons.Default.Clear,
+                                        imageVector = IosTabIcons.XMarkCircleFill,
                                         contentDescription = stringResource(Res.string.clear_search),
                                     )
                                 }
@@ -219,17 +220,15 @@ fun AddSongSheetContent(
             title = { Text(stringResource(Res.string.duplicate_song)) },
             text = { Text(stringResource(Res.string.song_already_in_playlist, song.title)) },
             confirmButton = {
-                TextButton(
+                GlassTextButton(
                     onClick = {
                         onAddSong(song, true)
                         duplicateSong = null
                         onDismiss()
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(stringResource(Res.string.add_anyway)) }
+                    }) { Text(stringResource(Res.string.add_anyway)) }
             },
             dismissButton = {
-                TextButton(onClick = { duplicateSong = null }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.skip)) }
+                GlassTextButton(onClick = { duplicateSong = null }) { Text(stringResource(Res.string.skip)) }
             },
         )
     }

@@ -107,6 +107,8 @@ import com.metrolist.shared.ui.icons.MetrolistIconsBrand
 import com.metrolist.shared.utils.MetrolistClock
 import com.metrolist.shared.utils.formatDuration
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.components.GlassTextButton
 
 internal enum class DiscordEditTarget {
     ACTIVITY_NAME,
@@ -343,7 +345,7 @@ internal fun DiscordAccountRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        TextButton(onClick = onLogout, enabled = enabled, shapes = ButtonDefaults.shapes()) {
+        GlassTextButton(onClick = onLogout, enabled = enabled) {
             Text(stringResource(Res.string.discord_logout))
         }
     }
@@ -526,7 +528,7 @@ internal fun DiscordPresenceCard(
                 DiscordPresence.validatedButtons(listOf(pair)).firstOrNull()?.let { slot to it }
             }
         buttons.forEach { (slot, button) ->
-            Button(
+            GlassButton(
                 onClick = {
                     if (editMode) {
                         onEditField(slot)
@@ -535,9 +537,7 @@ internal fun DiscordPresenceCard(
                     }
                 },
                 enabled = enabled,
-                modifier = Modifier.fillMaxWidth(),
-                shapes = ButtonDefaults.shapes(),
-            ) {
+                modifier = Modifier.fillMaxWidth()) {
                 Text(button.first, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (editMode) {
                     Spacer(Modifier.width(8.dp))
@@ -774,10 +774,10 @@ internal fun DiscordTemplateEditorDialog(
                 )
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
+                GlassTextButton(onClick = onDismiss) {
                     Text(stringResource(Res.string.cancel))
                 }
-                TextButton(
+                GlassTextButton(
                     onClick = {
                         if (target == DiscordEditTarget.ACTIVITY_NAME) settings.discordActivityName = nameDraft.text.toString()
                         if (target == DiscordEditTarget.STATE) settings.discordStateTemplate = stateDraft.text.toString()
@@ -793,9 +793,7 @@ internal fun DiscordTemplateEditorDialog(
                         }
                         onSaved()
                         onDismiss()
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(stringResource(Res.string.done)) }
+                    }) { Text(stringResource(Res.string.done)) }
             }
         }
     }

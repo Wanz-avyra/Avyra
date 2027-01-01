@@ -63,6 +63,8 @@ import org.koin.mp.KoinPlatform
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
+import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 internal fun AiPickerRow(
@@ -132,7 +134,7 @@ private fun AiChoiceRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Box(Modifier.weight(1f)) { content() }
-        if (selected) Icon(MetrolistIcons.Filled.Check, null, tint = MaterialTheme.colorScheme.primary)
+        if (selected) Icon(IosTabIcons.Check, null, tint = MaterialTheme.colorScheme.primary)
     }
 }
 
@@ -220,7 +222,7 @@ internal fun AiModelPicker(
         Column(Modifier.padding(top = 24.dp)) {
             Row(Modifier.padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
-                TextButton({ reload++ }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.refresh)) }
+                GlassTextButton({ reload++ }) { Text(stringResource(Res.string.refresh)) }
             }
             OutlinedTextField(
                 state = query,
@@ -263,7 +265,7 @@ internal fun AiModelPicker(
                                     ),
                                     color = MaterialTheme.colorScheme.error,
                                 )
-                                TextButton({ reload++ }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.retry)) }
+                                GlassTextButton({ reload++ }) { Text(stringResource(Res.string.retry)) }
                             }
                         }
                     }
@@ -295,7 +297,7 @@ internal fun AiModelPicker(
                 }
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.End) {
-                TextButton({ open = false }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) }
+                GlassTextButton({ open = false }) { Text(stringResource(Res.string.cancel)) }
             }
         }
     }

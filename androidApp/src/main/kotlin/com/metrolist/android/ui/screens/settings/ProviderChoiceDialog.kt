@@ -50,6 +50,7 @@ import com.metrolist.shared.ui.components.SheetHeader
 import com.metrolist.shared.ui.components.rememberModalSheetState
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassTextButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -139,7 +140,7 @@ internal fun ProviderChoiceDialog(
                 label = { Text(stringResource(linkPromptRes)) },
                 placeholder = { Text(stringResource(linkHintRes)) },
                 trailingIcon = {
-                    TextButton(
+                    GlassTextButton(
                         onClick = {
                             val text =
                                 clipboard
@@ -148,9 +149,7 @@ internal fun ProviderChoiceDialog(
                                     ?.coerceToText(context)
                                     ?.toString()
                             if (!text.isNullOrBlank()) input.setTextAndPlaceCursorAtEnd(text)
-                        },
-                        shapes = ButtonDefaults.shapes(),
-                    ) {
+                        }) {
                         Text(stringResource(Res.string.menu_paste))
                     }
                 },
@@ -158,16 +157,14 @@ internal fun ProviderChoiceDialog(
                 shape = MaterialTheme.shapes.large,
                 modifier = Modifier.fillMaxWidth(),
             )
-            FilledTonalButton(
+            GlassButton(
                 enabled = input.text.isNotBlank(),
                 onClick = {
                     val link = input.text.toString()
                     onDismiss()
                     onImportLink(link)
                 },
-                modifier = Modifier.fillMaxWidth(),
-                shapes = ButtonDefaults.shapes(),
-            ) {
+                modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(Res.string.import_action_start))
             }
         }

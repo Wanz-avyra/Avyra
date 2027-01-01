@@ -33,6 +33,8 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.tempoPitchMenuAction
 import com.metrolist.shared.ui.navigation.PredictiveNavigationContent
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -69,8 +71,8 @@ fun MetroEqSheet(
                     navigationIcon =
                         if (tempoPitch) {
                             {
-                                IconButton(onClick = { showTempoPitch = false }, shapes = IconButtonDefaults.shapes()) {
-                                    Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
+                                GlassIconButton(onClick = { showTempoPitch = false }) {
+                                    Icon(IosTabIcons.ChevronLeft, stringResource(Res.string.back))
                                 }
                             }
                         } else {

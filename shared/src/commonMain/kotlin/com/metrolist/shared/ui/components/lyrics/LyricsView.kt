@@ -151,6 +151,8 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.components.GlassTextButton
 
 private const val LYRICS_ANCHOR_RATIO = 0.5f
 private const val MAX_PRE_CENTER_STAGGER_LINES = 4
@@ -1667,8 +1669,8 @@ fun LyricsView(
                             ),
                             modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
                         )
-                        TextButton(onClick = selection::clear, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) }
-                        TextButton(
+                        GlassTextButton(onClick = selection::clear) { Text(stringResource(Res.string.cancel)) }
+                        GlassTextButton(
                             onClick = {
                                 onShareSelection?.invoke(
                                     selectedLyricsText(
@@ -1676,9 +1678,7 @@ fun LyricsView(
                                         selectedIndices,
                                     ),
                                 )
-                            },
-                            shapes = ButtonDefaults.shapes(),
-                        ) {
+                            }) {
                             Text(stringResource(Res.string.share))
                         }
                     }
@@ -1695,13 +1695,11 @@ fun LyricsView(
                     .align(Alignment.BottomCenter)
                     .padding(bottom = 32.dp),
         ) {
-            FilledTonalButton(
+            GlassButton(
                 onClick = {
                     pendingSeekLineIndex = null
                     isAutoScrollEnabled = true
-                },
-                shapes = ButtonDefaults.shapes(shape = RoundedCornerShape(24.dp)),
-            ) {
+                }) {
                 Icon(
                     imageVector = MetrolistIcons.Default.Sync,
                     contentDescription = null,

@@ -30,6 +30,8 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun SpeedDialPinMenuItem(
@@ -56,12 +58,10 @@ fun BuiltinPlaylistMenuButton(
     var expanded by remember { mutableStateOf(false) }
     val playlist = builtin.playlist(stringResource(builtin.title))
     Box {
-        IconButton(
+        GlassIconButton(
             modifier = Modifier.tvFocusHighlight(CircleShape).navigationPopupSource(),
-            onClick = { expanded = true },
-            shapes = IconButtonDefaults.shapes(),
-        ) {
-            Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.more_options))
+            onClick = { expanded = true }) {
+            Icon(IosTabIcons.Ellipsis, stringResource(Res.string.more_options))
         }
         DropdownMenuPopup(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {

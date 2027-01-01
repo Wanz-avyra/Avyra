@@ -413,6 +413,10 @@ import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 private const val NAVIGATION_ROUTE_METADATA_KEY = "metrolist:route"
 
@@ -555,18 +559,16 @@ fun MetrolistApp(
                 title = { Text(stringResource(Res.string.lastfm_session_expired_title)) },
                 text = { Text(stringResource(Res.string.lastfm_session_expired_description)) },
                 confirmButton = {
-                    TextButton(
+                    GlassTextButton(
                         onClick = {
                             ScrobbleSessions.dismissLastFmExpiredNotice()
                             navigator.navigate(Screen.LastFm)
-                        },
-                        shapes = ButtonDefaults.shapes(),
-                    ) {
+                        }) {
                         Text(stringResource(Res.string.action_login))
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = ScrobbleSessions::dismissLastFmExpiredNotice, shapes = ButtonDefaults.shapes()) {
+                    GlassTextButton(onClick = ScrobbleSessions::dismissLastFmExpiredNotice) {
                         Text(stringResource(Res.string.action_not_now))
                     }
                 },
@@ -690,19 +692,17 @@ fun MetrolistApp(
                     }
                 },
                 confirmButton = {
-                    TextButton(
+                    GlassTextButton(
                         onClick = {
                             updatePrompt = null
                             navigator.navigate(Screen.UpdateDetails)
                             updateScope.launch { AppUpdateManager.download(context, release) }
-                        },
-                        shapes = ButtonDefaults.shapes(),
-                    ) {
+                        }) {
                         Text(stringResource(Res.string.updates_action))
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = { updatePrompt = null }, shapes = ButtonDefaults.shapes()) {
+                    GlassTextButton(onClick = { updatePrompt = null }) {
                         Text(stringResource(Res.string.action_not_now))
                     }
                 },
@@ -1024,7 +1024,7 @@ fun MetrolistApp(
             val appAccountButton: @Composable (Modifier) -> Unit = { buttonModifier ->
                 val updatePending = stringResource(Res.string.update_pending)
                 Box {
-                    IconButton(
+                    GlassIconButton(
                         onClick = { navigator.navigate(Screen.Profile) },
                         modifier =
                             (
@@ -1037,9 +1037,7 @@ fun MetrolistApp(
                                 CircleShape,
                                 scale = 1.08f,
                                 bringIntoView = false,
-                            ).navigationPopupSource(),
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
+                            ).navigationPopupSource()) {
                         TopBarProfileAvatar(
                             accountName = "",
                             accountThumbnail = "",
@@ -1069,12 +1067,10 @@ fun MetrolistApp(
                     BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                         if (currentRoute != Screen.Search) {
                             if (maxWidth < 240.dp) {
-                                IconButton(
+                                GlassIconButton(
                                     onClick = { navigator.navigateToRoot(Screen.Search) },
-                                    modifier = Modifier.size(captionSize).systemGestureExclusion(),
-                                    shapes = IconButtonDefaults.shapes(),
-                                ) {
-                                    Icon(MetrolistIcons.Outlined.Search, contentDescription = stringResource(Res.string.search))
+                                    modifier = Modifier.size(captionSize).systemGestureExclusion()) {
+                                    Icon(IosTabIcons.Magnifier, contentDescription = stringResource(Res.string.search))
                                 }
                             } else {
                                 Row(
@@ -1088,7 +1084,7 @@ fun MetrolistApp(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
-                                    Icon(MetrolistIcons.Outlined.Search, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Icon(IosTabIcons.Magnifier, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Text(stringResource(Res.string.search), style = MaterialTheme.typography.bodySmall, maxLines = 1)
                                 }
                             }
@@ -2126,25 +2122,21 @@ fun MetrolistApp(
                                 )
                             },
                             confirmButton = {
-                                TextButton(
+                                GlassTextButton(
                                     onClick = {
                                         playerConnection.clearPendingContinuePlayback(consumePersistedState = false)
                                         showContinuePlaybackPrompt = false
                                         playerConnection.play()
-                                    },
-                                    shapes = ButtonDefaults.shapes(),
-                                ) {
+                                    }) {
                                     Text(stringResource(Res.string.play))
                                 }
                             },
                             dismissButton = {
-                                TextButton(
+                                GlassTextButton(
                                     onClick = {
                                         playerConnection.clearPendingContinuePlayback(consumePersistedState = true)
                                         showContinuePlaybackPrompt = false
-                                    },
-                                    shapes = ButtonDefaults.shapes(),
-                                ) {
+                                    }) {
                                     Text(stringResource(Res.string.action_not_now))
                                 }
                             },
@@ -2182,22 +2174,20 @@ private fun ListenTogetherPlaybackRequestHandler(playerConnection: PlayerConnect
             title = { Text(stringResource(Res.string.listen_together_guest_choice_title)) },
             text = { Text(stringResource(Res.string.listen_together_guest_choice_message)) },
             confirmButton = {
-                Button(
+                GlassButton(
                     onClick = {
                         AndroidListenTogetherManager.suggestTrack(pending.song)
                         request = null
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) {
+                    }) {
                     Text(stringResource(Res.string.listen_together_guest_queue))
                 }
             },
             dismissButton = {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = { request = null }, shapes = ButtonDefaults.shapes()) {
+                    GlassTextButton(onClick = { request = null }) {
                         Text(stringResource(Res.string.cancel))
                     }
-                    TextButton(
+                    GlassTextButton(
                         onClick = {
                             request = null
                             scope.launch {
@@ -2214,9 +2204,7 @@ private fun ListenTogetherPlaybackRequestHandler(playerConnection: PlayerConnect
                                     }
                                 }
                             }
-                        },
-                        shapes = ButtonDefaults.shapes(),
-                    ) {
+                        }) {
                         Text(stringResource(Res.string.listen_together_guest_solo))
                     }
                 }

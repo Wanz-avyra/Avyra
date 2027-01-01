@@ -391,18 +391,16 @@ internal fun AccountMenuContent(
             title = { Text(stringResource(Res.string.account_logout_confirm)) },
             text = { Text(stringResource(Res.string.account_logout_message)) },
             confirmButton = {
-                TextButton(
+                GlassTextButton(
                     onClick = {
                         showLogoutDialog = false
                         onLogout()
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) {
+                    }) {
                     Text(stringResource(Res.string.action_logout), color = colorScheme.error)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showLogoutDialog = false }, shapes = ButtonDefaults.shapes()) {
+                GlassTextButton(onClick = { showLogoutDialog = false }) {
                     Text(stringResource(Res.string.cancel))
                 }
             },
@@ -554,13 +552,10 @@ private fun AccountMenuHero(
             }
         }
         if (isSignedIn) {
-            IconButton(
+            GlassIconButton(
                 onClick = onLogout,
                 enabled = !isLoggingOut,
-                modifier = Modifier.size(48.dp).then(focusModifier(CircleShape)).navigationPopupSource(),
-                colors = IconButtonDefaults.iconButtonColors(contentColor = colorScheme.error),
-                shapes = IconButtonDefaults.shapes(),
-            ) {
+                modifier = Modifier.size(48.dp).then(focusModifier(CircleShape)).navigationPopupSource()) {
                 Icon(
                     MetrolistIcons.AutoMirrored.Outlined.Logout,
                     contentDescription = stringResource(Res.string.action_logout),

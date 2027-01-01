@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.settings.Settings
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassTextButton
 
 @Composable
 internal fun OpenRouterAuthSetting() {
@@ -67,16 +68,14 @@ internal fun OpenRouterAuthSetting() {
                 modifier = Modifier.fillMaxWidth(),
             )
             Row {
-                TextButton(
+                GlassTextButton(
                     onClick = { controller.exchange(code) },
-                    enabled = !controller.busy && code.isNotBlank(),
-                    shapes = ButtonDefaults.shapes(),
-                ) {
+                    enabled = !controller.busy && code.isNotBlank()) {
                     Text(stringResource(Res.string.complete_sign_in))
                 }
-                TextButton(onClick = {
+                GlassTextButton(onClick = {
                     controller.cancel()
-                }, enabled = !controller.busy, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) }
+                }, enabled = !controller.busy) { Text(stringResource(Res.string.cancel)) }
             }
         } else {
             Row(

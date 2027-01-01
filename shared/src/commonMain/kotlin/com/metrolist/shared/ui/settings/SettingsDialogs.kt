@@ -52,6 +52,9 @@ import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
 import kotlinx.coroutines.cancel
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.components.GlassTextButton
 
 @Composable
 internal fun SettingsDialogSurface(
@@ -105,15 +108,13 @@ internal fun SettingsSliderDialog(
                 },
             )
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) }
-                TextButton(
+                GlassTextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) }
+                GlassTextButton(
                     onClick = {
                         item.onSliderChanged?.invoke(value)
                         onSettingValueChanged()
                         onDismiss()
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(stringResource(Res.string.done)) }
+                    }) { Text(stringResource(Res.string.done)) }
             }
         }
     }
@@ -141,7 +142,7 @@ internal fun SettingsTextDialog(
                     placeholder = item.textPlaceholder?.let { placeholder -> ({ Text(placeholder) }) },
                     textObfuscationMode = if (secretVisible) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
                     trailingIcon = {
-                        IconButton(onClick = { secretVisible = !secretVisible }, shapes = IconButtonDefaults.shapes()) {
+                        GlassIconButton(onClick = { secretVisible = !secretVisible }) {
                             Icon(
                                 imageVector = if (secretVisible) MetrolistIcons.Filled.VisibilityOff else MetrolistIcons.Filled.Visibility,
                                 contentDescription =
@@ -171,16 +172,14 @@ internal fun SettingsTextDialog(
                 )
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) }
-                TextButton(
+                GlassTextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) }
+                GlassTextButton(
                     enabled = error == null,
                     onClick = {
                         item.onTextChanged?.invoke(textFieldState.text.toString())
                         onSettingValueChanged()
                         onDismiss()
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(stringResource(Res.string.done)) }
+                    }) { Text(stringResource(Res.string.done)) }
             }
         }
     }
@@ -226,16 +225,14 @@ internal fun SettingsConfirmDialog(
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
+                GlassTextButton(onClick = onDismiss) {
                     Text(stringResource(Res.string.cancel))
                 }
-                Button(
+                GlassButton(
                     onClick = {
                         onConfirm()
                         onDismiss()
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) {
+                    }) {
                     Text(confirmLabel)
                 }
             }

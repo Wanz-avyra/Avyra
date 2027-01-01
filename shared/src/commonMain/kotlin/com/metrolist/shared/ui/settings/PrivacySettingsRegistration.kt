@@ -49,6 +49,7 @@ import com.metrolist.shared.ui.screens.localizedHiddenLibraryItem
 import com.metrolist.shared.utils.isCrashReportingAvailable
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
+import com.metrolist.shared.ui.components.GlassIconButton
 
 @Composable
 internal fun SettingsUiRegistryBuilder.registerPrivacySettings(host: SharedSettingsHost) {
@@ -338,13 +339,11 @@ internal fun SettingsUiRegistryBuilder.registerPrivacySettings(host: SharedSetti
                                                     },
                                                 style = MaterialTheme.typography.bodyLarge,
                                             )
-                                            IconButton(
+                                            GlassIconButton(
                                                 onClick = {
                                                     pendingRestore =
                                                         RestoreRequest.BlockedArtist(artist.id, artist.name, onSettingValueChanged)
-                                                },
-                                                shapes = IconButtonDefaults.shapes(),
-                                            ) {
+                                                }) {
                                                 Icon(MetrolistIcons.Filled.Remove, stringResource(Res.string.unblock))
                                             }
                                         }
@@ -448,10 +447,8 @@ private fun HiddenItemRow(
                 )
             }
         }
-        IconButton(
-            onClick = onRemove,
-            shapes = IconButtonDefaults.shapes(),
-        ) {
+        GlassIconButton(
+            onClick = onRemove) {
             Icon(MetrolistIcons.Filled.Remove, stringResource(Res.string.show_again))
         }
     }

@@ -30,6 +30,7 @@ import com.metrolist.shared.ui.theme.ComponentShapes
 import me.saket.swipe.SwipeAction
 import me.saket.swipe.SwipeableActionsBox
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun SwipeGestureHandler(
@@ -97,7 +98,7 @@ fun SwipeGestureHandler(
                 onSwipe = { commit(currentOnSwipeLeft, if (removeOnSwipeLeft) null else leftAction) },
                 icon = {
                     Icon(
-                        if (removeOnSwipeLeft) MetrolistIcons.Outlined.Delete else MetrolistIcons.AutoMirrored.Filled.QueueMusic,
+                        if (removeOnSwipeLeft) IosTabIcons.Trash else MetrolistIcons.AutoMirrored.Filled.QueueMusic,
                         contentDescription = leftAction,
                         modifier = Modifier.padding(16.dp),
                         tint = MaterialTheme.colorScheme.onSecondaryContainer,

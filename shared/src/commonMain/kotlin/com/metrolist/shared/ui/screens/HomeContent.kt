@@ -132,6 +132,7 @@ import com.metrolist.shared.utils.isDesktop
 import com.metrolist.shared.viewmodels.HomePaginationTrigger
 import com.metrolist.shared.viewmodels.HomeViewModel.HomeUiState
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassTextButton
 
 enum class HomeShelfStyle {
     CAROUSEL,
@@ -298,7 +299,7 @@ fun HomeContent(
             if (!uiState.isLoading && uiState.error == null && uiState.loadMoreError && onLoadMore != null) {
                 item(key = "home_load_more_retry") {
                     Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                        TextButton(onClick = onLoadMore, shapes = ButtonDefaults.shapes()) { Text(text.tryAgain) }
+                        GlassTextButton(onClick = onLoadMore) { Text(text.tryAgain) }
                     }
                 }
             }

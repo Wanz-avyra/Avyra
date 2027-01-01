@@ -89,6 +89,10 @@ import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.concurrent.Volatile
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 class PendingCollectionPlayState {
     @Volatile
@@ -548,17 +552,15 @@ fun StoredPlaylistContent(
                                 onCheckedChange = { selection.toggle(song.id) },
                             )
                         } else {
-                            IconButton(
+                            GlassIconButton(
                                 modifier = Modifier.navigationPopupSource(),
-                                onClick = { onTrackMenu(song) },
-                                shapes = IconButtonDefaults.shapes(),
-                            ) {
-                                Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.menu))
+                                onClick = { onTrackMenu(song) }) {
+                                Icon(IosTabIcons.Ellipsis, stringResource(Res.string.menu))
                             }
                             if (selectionEnabled) {
-                                IconButton(onClick = { onRemoveSongs(setOf(song.id)) }, shapes = IconButtonDefaults.shapes()) {
+                                GlassIconButton(onClick = { onRemoveSongs(setOf(song.id)) }) {
                                     Icon(
-                                        MetrolistIcons.Outlined.Delete,
+                                        IosTabIcons.Trash,
                                         contentDescription = stringResource(Res.string.remove_from_device_desc),
                                         tint = MaterialTheme.colorScheme.error,
                                     )
@@ -581,21 +583,16 @@ fun StoredPlaylistContent(
             },
             text = { Text(stringResource(Res.string.confirm_delete_stored_audio)) },
             confirmButton = {
-                Button(
+                GlassButton(
                     onClick = {
                         onRemoveSongs?.invoke(removalIds)
                         selection.exit()
                         pendingRemoval = null
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(stringResource(Res.string.remove)) }
+                    }) { Text(stringResource(Res.string.remove)) }
             },
             dismissButton = {
-                TextButton(
-                    onClick = { pendingRemoval = null },
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(stringResource(Res.string.cancel)) }
+                GlassTextButton(
+                    onClick = { pendingRemoval = null }) { Text(stringResource(Res.string.cancel)) }
             },
         )
     }
@@ -605,18 +602,15 @@ fun StoredPlaylistContent(
             title = { Text(stringResource(Res.string.clear_collection_confirm, title)) },
             text = { Text(stringResource(Res.string.confirm_clear_collection)) },
             confirmButton = {
-                Button(
+                GlassButton(
                     onClick = {
                         onClearCollection?.invoke()
                         selection.exit()
                         confirmClear = false
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(stringResource(Res.string.clear)) }
+                    }) { Text(stringResource(Res.string.clear)) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmClear = false }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) }
+                GlassTextButton(onClick = { confirmClear = false }) { Text(stringResource(Res.string.cancel)) }
             },
         )
     }

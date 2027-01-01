@@ -28,6 +28,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.utils.isDesktop
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -68,7 +69,7 @@ fun DesktopHorizontalScrollControls(
             exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
         ) {
             FilledTonalIconButton(onClick = { scroll(false) }, shapes = IconButtonDefaults.shapes()) {
-                Icon(MetrolistIcons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(Res.string.previous))
+                Icon(IosTabIcons.ChevronLeft, stringResource(Res.string.previous))
             }
         }
         AnimatedVisibility(
@@ -78,7 +79,7 @@ fun DesktopHorizontalScrollControls(
             exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
         ) {
             FilledTonalIconButton(onClick = { scroll(true) }, shapes = IconButtonDefaults.shapes()) {
-                Icon(MetrolistIcons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(Res.string.next))
+                Icon(IosTabIcons.ChevronRight, stringResource(Res.string.next))
             }
         }
     }

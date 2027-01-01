@@ -88,12 +88,12 @@ class PlaylistDuplicatePrompt {
             title = { Text(stringResource(Res.string.duplicates)) },
             text = { Text(stringResource(Res.string.song_already_in_named_playlist, current.song.title, current.name)) },
             confirmButton = {
-                TextButton(onClick = { current.answer.complete(DuplicateChoice.Add) }) { Text(stringResource(Res.string.add_anyway)) }
+                GlassTextButton(onClick = { current.answer.complete(DuplicateChoice.Add) }) { Text(stringResource(Res.string.add_anyway)) }
             },
             dismissButton = {
                 Row {
-                    TextButton(onClick = { current.answer.complete(DuplicateChoice.SkipAll) }) { Text(stringResource(Res.string.skip_all)) }
-                    TextButton(onClick = { current.answer.complete(DuplicateChoice.Skip) }) { Text(stringResource(Res.string.skip)) }
+                    GlassTextButton(onClick = { current.answer.complete(DuplicateChoice.SkipAll) }) { Text(stringResource(Res.string.skip_all)) }
+                    GlassTextButton(onClick = { current.answer.complete(DuplicateChoice.Skip) }) { Text(stringResource(Res.string.skip)) }
                 }
             },
         )
@@ -192,10 +192,10 @@ private fun PlaylistFailureSnackbar(
         actionOnNewLine = true,
         action = {
             FlowRow {
-                TextButton(onClick = onDismiss) {
+                GlassTextButton(onClick = onDismiss) {
                     Text(stringResource(Res.string.dismiss), color = MaterialTheme.colorScheme.inverseOnSurface)
                 }
-                TextButton(onClick = {
+                GlassTextButton(onClick = {
                     scope.launch {
                         clipboard.setText(details)
                         copied = true
@@ -206,7 +206,7 @@ private fun PlaylistFailureSnackbar(
                         color = MaterialTheme.colorScheme.inversePrimary,
                     )
                 }
-                TextButton(onClick = onRetry) { Text(stringResource(Res.string.retry), color = MaterialTheme.colorScheme.inversePrimary) }
+                GlassTextButton(onClick = onRetry) { Text(stringResource(Res.string.retry), color = MaterialTheme.colorScheme.inversePrimary) }
             }
         },
     ) { Text(message) }

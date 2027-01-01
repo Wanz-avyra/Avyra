@@ -31,6 +31,7 @@ import com.metrolist.shared.ui.navigation.LocalContentObscured
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun NowPlayingBars(
@@ -42,7 +43,7 @@ fun NowPlayingBars(
 ) {
     if (!isPlaying) {
         Icon(
-            MetrolistIcons.Default.Pause,
+            IosTabIcons.PauseFill,
             contentDescription = playbackStateDescription,
             tint = color,
             modifier = modifier.size(20.dp),

@@ -183,6 +183,8 @@ import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.ScrollMoveMode
 import sh.calvin.reorderable.rememberReorderableLazyGridState
 import com.metrolist.shared.ui.utils.ScrollReveal
+import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 enum class LibraryFilter {
     TRACKS,
@@ -647,15 +649,9 @@ fun LibraryContent(
                                     Column(Modifier.padding(horizontal = 24.dp, vertical = 16.dp)) {
                                         Text(stringResource(Res.string.library_load_failed))
                                         onRetry?.let { retry ->
-                                            TextButton(
+                                            GlassTextButton(
                                                 onClick = retry,
-                                                modifier = Modifier.align(Alignment.End),
-                                                shapes = ButtonDefaults.shapes(),
-                                                colors =
-                                                    ButtonDefaults.textButtonColors(
-                                                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                                                    ),
-                                            ) {
+                                                modifier = Modifier.align(Alignment.End)) {
                                                 Text(stringResource(Res.string.try_again))
                                             }
                                         }
@@ -964,7 +960,7 @@ private fun LibraryHeader(
                                     },
                                 )
                                 Icon(
-                                    MetrolistIcons.Outlined.KeyboardArrowDown,
+                                    IosTabIcons.ChevronDown,
                                     contentDescription =
                                         stringResource(
                                             if (ascending) {
@@ -1014,7 +1010,7 @@ private fun LibraryHeader(
                     shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(
-                        if (isSearchOpen) MetrolistIcons.Default.Close else MetrolistIcons.Default.Search,
+                        if (isSearchOpen) IosTabIcons.XMark else IosTabIcons.Magnifier,
                         contentDescription = text.search,
                     )
                 }

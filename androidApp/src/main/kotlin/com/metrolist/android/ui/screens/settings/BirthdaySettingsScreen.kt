@@ -38,6 +38,8 @@ import com.metrolist.shared.ui.components.obsidianGlassCard
 import com.metrolist.shared.ui.theme.Aureon
 import java.util.Calendar
 import kotlin.math.sin
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.components.GlassTextButton
 
 private val BirthdayMonthNames =
     listOf(
@@ -103,10 +105,9 @@ fun BirthdaySettingsScreen(onBack: () -> Unit) {
                 row.forEachIndexed { colIndex, label ->
                     val index = rowIndex * 4 + colIndex + 1
                     val selected = index == month
-                    TextButton(
+                    GlassTextButton(
                         onClick = { month = index },
-                        modifier = Modifier.weight(1f),
-                    ) {
+                        modifier = Modifier.weight(1f)) {
                         Text(
                             text = label.take(3),
                             color =
@@ -146,20 +147,18 @@ fun BirthdaySettingsScreen(onBack: () -> Unit) {
         )
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(
+            GlassButton(
                 onClick = { save(encoded, name) },
-                enabled = encoded.isNotEmpty(),
-            ) {
+                enabled = encoded.isNotEmpty()) {
                 Text("Simpan")
             }
             if (savedMonthDay.isNotBlank()) {
-                TextButton(
+                GlassTextButton(
                     onClick = {
                         dayText = ""
                         name = ""
                         save("", "")
-                    },
-                ) {
+                    }) {
                     Text("Hapus tanggal")
                 }
             }
@@ -172,7 +171,7 @@ fun BirthdaySettingsScreen(onBack: () -> Unit) {
             )
         }
         Spacer(Modifier.height(8.dp))
-        TextButton(onClick = onBack) {
+        GlassTextButton(onClick = onBack) {
             Text("Kembali")
         }
     }

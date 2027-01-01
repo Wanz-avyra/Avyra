@@ -41,6 +41,7 @@ import coil3.compose.AsyncImage
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import java.io.File
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 enum class AvyraAppMode(val key: String) {
     MUSIC("music"),
@@ -182,7 +183,7 @@ fun HomeModeDrawerContent(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = MetrolistIcons.Filled.Close,
+                    imageVector = IosTabIcons.XMark,
                     contentDescription = "Tutup menu",
                     tint = Color.White.copy(alpha = 0.85f),
                     modifier = Modifier.size(18.dp),
@@ -375,7 +376,7 @@ private fun ModeSwitchCard(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = MetrolistIcons.Filled.Check,
+                    imageVector = IosTabIcons.Check,
                     contentDescription = null,
                     tint = Color.White,
                     modifier = Modifier.size(14.dp),

@@ -163,7 +163,7 @@ private fun PlaylistTitleAndDescription(
                 modifier = Modifier.weight(1f).then(titleModifier),
             )
             if (onEdit != null) {
-                IconButton(onClick = onEdit, shapes = IconButtonDefaults.shapes()) {
+                GlassIconButton(onClick = onEdit) {
                     Icon(MetrolistIcons.Default.Edit, contentDescription = stringResource(Res.string.edit_playlist))
                 }
             }

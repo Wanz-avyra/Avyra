@@ -70,6 +70,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import com.metrolist.shared.db.entities.toSongItem as storedSongToSongItem
+import com.metrolist.shared.ui.components.GlassTextButton
 
 private suspend fun loadPlaylistMenuSongs(
     item: PlaylistItem,
@@ -464,16 +465,14 @@ internal fun MobileItemMenu(
                 onDismissRequest = { onDismiss() },
                 title = { Text(item.title) },
                 confirmButton = {
-                    TextButton(
+                    GlassTextButton(
                         onClick = {
                             onDismiss()
                             onOpenItem(item)
-                        },
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text(stringResource(Res.string.play)) }
+                        }) { Text(stringResource(Res.string.play)) }
                 },
                 dismissButton = {
-                    TextButton(onClick = { onDismiss() }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.dismiss)) }
+                    GlassTextButton(onClick = { onDismiss() }) { Text(stringResource(Res.string.dismiss)) }
                 },
             )
         }

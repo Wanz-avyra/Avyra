@@ -71,6 +71,7 @@ import com.metrolist.shared.ui.settings.ClientAccessKey
 import com.metrolist.shared.ui.settings.ClientAccessLabel
 import com.metrolist.shared.ui.settings.ClientCapabilityChips
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassTextButton
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -124,12 +125,10 @@ fun DevtoolsSettingsScreen(
         title = stringResource(Res.string.devtools_title),
         onNavigateBack = onNavigateBack,
     ) {
-        TextButton(
+        GlassTextButton(
             onClick = {
                 crashContext.startActivity(CrashHandler.logsIntent(crashContext))
-            },
-            shapes = ButtonDefaults.shapes(),
-        ) {
+            }) {
             Text(stringResource(Res.string.crash_logs))
         }
         Text(
@@ -170,20 +169,16 @@ fun DevtoolsSettingsScreen(
                 title = { Text(stringResource(Res.string.devtools_disable_title)) },
                 text = { Text(stringResource(Res.string.devtools_disable_message)) },
                 confirmButton = {
-                    TextButton(
+                    GlassTextButton(
                         onClick = {
                             showDisableConfirmation = false
                             Settings.shared.setDevtoolsEnabled(false)
                             onNavigateBack()
-                        },
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text(stringResource(Res.string.disable)) }
+                        }) { Text(stringResource(Res.string.disable)) }
                 },
                 dismissButton = {
-                    TextButton(
-                        onClick = { showDisableConfirmation = false },
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text(stringResource(Res.string.cancel)) }
+                    GlassTextButton(
+                        onClick = { showDisableConfirmation = false }) { Text(stringResource(Res.string.cancel)) }
                 },
             )
         }

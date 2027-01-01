@@ -128,6 +128,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import com.metrolist.shared.ui.utils.ScrollReveal
+import com.metrolist.shared.ui.components.GlassTextButton
 
 @Composable
 fun AboutArtistContent(
@@ -476,9 +477,9 @@ fun AboutArtistContent(
                             showMoreText = stringResource(Res.string.show_more),
                             showLessText = stringResource(Res.string.show_less),
                         )
-                        TextButton(onClick = {
+                        GlassTextButton(onClick = {
                             openLastFm(artistName)
-                        }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.artist_lastfm_read_more)) }
+                        }) { Text(stringResource(Res.string.artist_lastfm_read_more)) }
                     }
                     }
                 }
@@ -509,7 +510,7 @@ fun AboutArtistContent(
                         )
                         Spacer(Modifier.height(12.dp))
                         data.similarArtists.forEach { name ->
-                            TextButton(onClick = { openLastFm(name) }, shapes = ButtonDefaults.shapes()) { Text(name) }
+                            GlassTextButton(onClick = { openLastFm(name) }) { Text(name) }
                         }
                     }
                     }
@@ -673,14 +674,12 @@ private fun LastfmHintCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            TextButton(
+            GlassTextButton(
                 onClick = {
                     runCatching { uriHandler.openUri(lastfmUrl) }
                         .onFailure { Logger.w(TAG, "unable to open Last.fm profile", it) }
                 },
-                modifier = Modifier.align(Alignment.End),
-                shapes = ButtonDefaults.shapes(),
-            ) {
+                modifier = Modifier.align(Alignment.End)) {
                 Text(stringResource(Res.string.lastfm_link_text))
             }
         }

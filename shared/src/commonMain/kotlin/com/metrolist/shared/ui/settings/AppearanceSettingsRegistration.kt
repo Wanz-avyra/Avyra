@@ -41,6 +41,7 @@ import com.metrolist.shared.settings.updateDefaultOpenTab
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSettingsHost) {
@@ -1005,7 +1006,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
             id = SettingsPageId.MINI_PLAYER_STYLE,
             title = stringResource(Res.string.appearance_mini_player),
             subtitle = stringResource(Res.string.settings_mini_player_overview),
-            icon = MetrolistIcons.Outlined.PlayArrow,
+            icon = IosTabIcons.PlayFill,
             tone = SettingsTone.ROSE,
         ) {
             group("style", stringResource(Res.string.appearance_style)) {

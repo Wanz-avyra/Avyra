@@ -48,6 +48,7 @@ import com.metrolist.shared.ui.components.ExpressiveFilterChip
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassTextButton
 
 @Composable
 fun CsvColumnMappingDialog(
@@ -123,21 +124,17 @@ fun CsvColumnMappingDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            GlassTextButton(
                 enabled = !submitting && mapping.isValid(csv.columnCount) && csv.rows.size > if (mapping.hasHeader) 1 else 0,
                 onClick = {
                     submitting = true
                     onConfirm(mapping)
-                },
-                shapes = ButtonDefaults.shapes(),
-            ) { Text(stringResource(Res.string.continue_action)) }
+                }) { Text(stringResource(Res.string.continue_action)) }
         },
         dismissButton = {
-            TextButton(
+            GlassTextButton(
                 enabled = !submitting,
-                onClick = onDismiss,
-                shapes = ButtonDefaults.shapes(),
-            ) { Text(stringResource(Res.string.cancel)) }
+                onClick = onDismiss) { Text(stringResource(Res.string.cancel)) }
         },
     )
 }

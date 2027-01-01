@@ -60,6 +60,7 @@ import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.ceil
 import kotlin.time.Duration.Companion.milliseconds
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 internal const val OVERLAY_SCRIM_ALPHA = 0.6f
 
@@ -227,7 +228,7 @@ fun BoxScope.SongThumbnailPlayingIndicator(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = if (isPlaying) MetrolistIcons.Rounded.PlayArrow else MetrolistIcons.Default.Pause,
+                    imageVector = if (isPlaying) IosTabIcons.PlayFill else IosTabIcons.PauseFill,
                     contentDescription =
                         stringResource(
                             if (isPlaying) Res.string.queue_current_playing else Res.string.queue_current_paused,

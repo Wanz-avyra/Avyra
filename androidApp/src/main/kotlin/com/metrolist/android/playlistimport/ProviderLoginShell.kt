@@ -55,6 +55,7 @@ import com.metrolist.shared.utils.BlockScreenshots
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import timber.log.Timber
+import com.metrolist.shared.ui.components.GlassButton
 
 @SuppressLint("SetJavaScriptEnabled")
 @OptIn(ExperimentalMaterial3Api::class)
@@ -207,16 +208,14 @@ internal fun <Credentials> ProviderLoginShell(
                             verticalArrangement = Arrangement.Center,
                         ) {
                             Text(text = error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyLarge)
-                            Button(
+                            GlassButton(
                                 onClick = {
                                     submittedCredentialKey = null
                                     pageError = null
                                     onClearAuthenticationError()
                                     webView?.reload()
                                 },
-                                modifier = Modifier.padding(top = 16.dp),
-                                shapes = ButtonDefaults.shapes(),
-                            ) {
+                                modifier = Modifier.padding(top = 16.dp)) {
                                 Text(stringResource(Res.string.retry))
                             }
                         }

@@ -89,6 +89,8 @@ import com.metrolist.shared.ui.utils.ScrollReveal
 import org.jetbrains.compose.resources.stringResource
 import java.text.NumberFormat
 import java.util.Locale
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 /** Emblem badge + accent tint for one listening title tier (index matches [ListenerLevels.titleIndex]). */
 internal data class ListenerTierStyle(
@@ -188,17 +190,16 @@ internal fun ListenerRanksScreen(
                         .padding(horizontal = 20.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(
+                GlassIconButton(
                     onClick = onBack,
                     modifier =
                         Modifier
                             .size(44.dp)
                             .clip(CircleShape)
                             .background(colors.surfaceContainerHigh, CircleShape)
-                            .border(1.dp, colors.outlineVariant.copy(alpha = 0.55f), CircleShape),
-                ) {
+                            .border(1.dp, colors.outlineVariant.copy(alpha = 0.55f), CircleShape)) {
                     Icon(
-                        MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                        IosTabIcons.ChevronLeft,
                         contentDescription = stringResource(Res.string.back),
                         tint = colors.onSurface,
                     )
@@ -479,7 +480,7 @@ private fun RankTierRow(
                                 modifier = Modifier.size(28.dp).background(accent.copy(alpha = 0.13f), CircleShape),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Icon(MetrolistIcons.Filled.Check, null, tint = accent, modifier = Modifier.size(17.dp))
+                                Icon(IosTabIcons.Check, null, tint = accent, modifier = Modifier.size(17.dp))
                             }
                         else ->
                             Box(

@@ -44,6 +44,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.ExpressiveSelectionMenu
 import com.metrolist.shared.ui.menu.trackPressPosition
 import com.metrolist.shared.ui.tv.tvFocusHighlight
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 data class PlaylistOrderControlsText(
     val sortLabels: Map<PlaylistSongSort, String>,
@@ -137,7 +138,7 @@ fun PlaylistOrderControls(
                             label = "Playlist sort direction icon rotation",
                         )
                         Icon(
-                            imageVector = MetrolistIcons.Outlined.KeyboardArrowDown,
+                            imageVector = IosTabIcons.ChevronDown,
                             contentDescription = if (sortDirection == SortDirection.ASCENDING) text.descending else text.ascending,
                             modifier =
                                 Modifier
@@ -158,27 +159,10 @@ fun PlaylistOrderControls(
             )
         }
         if (canReorder) {
-            FilledTonalButton(
+            GlassButton(
                 onClick = { onReorderModeChange(!reorderMode) },
                 enabled = reorderMode || sort.allowsReordering(),
-                modifier = Modifier.tvFocusHighlight(CircleShape).semantics { selected = reorderMode },
-                colors =
-                    ButtonDefaults.filledTonalButtonColors(
-                        containerColor =
-                            if (reorderMode) {
-                                MaterialTheme.colorScheme.secondary
-                            } else {
-                                MaterialTheme.colorScheme.secondaryContainer
-                            },
-                        contentColor =
-                            if (reorderMode) {
-                                MaterialTheme.colorScheme.onSecondary
-                            } else {
-                                MaterialTheme.colorScheme.onSecondaryContainer
-                            },
-                    ),
-                shapes = ButtonDefaults.shapes(),
-            ) {
+                modifier = Modifier.tvFocusHighlight(CircleShape).semantics { selected = reorderMode }) {
                 Text(if (reorderMode) text.lock else text.reorder, maxLines = 1, softWrap = false)
             }
         }

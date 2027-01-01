@@ -129,6 +129,7 @@ import com.metrolist.shared.utils.isDesktop
 import com.metrolist.shared.viewmodels.shouldShowSpeedDialSurprise
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.floor
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 private const val RECENT_ROLL_LIMIT = 3
 
@@ -569,7 +570,7 @@ fun SpeedDialGridItem(
             )
             profileContentDescription?.let {
                 Icon(
-                    MetrolistIcons.AutoMirrored.Filled.KeyboardArrowRight,
+                    IosTabIcons.ChevronRight,
                     contentDescription = stringResource(it),
                     tint = Color.White,
                     modifier = Modifier.size(16.dp),

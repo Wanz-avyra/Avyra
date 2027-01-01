@@ -76,6 +76,8 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.cos
 import kotlin.math.sin
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 private data class CelebrationParticle(
     val angleRad: Float,
@@ -283,7 +285,7 @@ internal fun LevelUpCelebration(
                             )
                         }
                         Icon(
-                            MetrolistIcons.AutoMirrored.Filled.ArrowForward,
+                            IosTabIcons.ChevronRight,
                             contentDescription = null,
                             tint = tierColor,
                             modifier = Modifier.size(20.dp),
@@ -389,20 +391,14 @@ internal fun LevelUpCelebration(
                             translationY = (1f - stagger(0.45f)) * 26f
                         },
                 )
-                Button(
+                GlassButton(
                     onClick = onDismiss,
                     shape = RoundedCornerShape(50),
-                    colors =
-                        ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary,
-                        ),
                     modifier =
                         Modifier.graphicsLayer {
                             alpha = stagger(0.65f)
                             translationY = (1f - stagger(0.65f)) * 26f
-                        },
-                ) {
+                        }) {
                     Text(stringResource(Res.string.ok), fontWeight = FontWeight.Bold)
                 }
                 Text(

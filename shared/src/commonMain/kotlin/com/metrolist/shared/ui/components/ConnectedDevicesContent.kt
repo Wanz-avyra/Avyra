@@ -71,6 +71,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.utils.toPolygonShape
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun ConnectedDevicesContent(
@@ -213,7 +214,7 @@ fun ConnectedDevicesContent(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Box {
-                    TextButton(onClick = { showDefaults = true }, shapes = ButtonDefaults.shapes()) {
+                    GlassTextButton(onClick = { showDefaults = true }) {
                         Text(pairedDevices.firstOrNull { it.deviceId == defaultDeviceId }?.deviceName ?: stringResource(Res.string.none))
                     }
                     DropdownMenu(expanded = showDefaults, onDismissRequest = { showDefaults = false }) {
@@ -237,7 +238,7 @@ fun ConnectedDevicesContent(
                 }
             }
             if (!deviceState.enabled && onEnableDeviceConnect != null) {
-                Button(onClick = onEnableDeviceConnect, modifier = Modifier.fillMaxWidth(), shapes = ButtonDefaults.shapes()) {
+                GlassButton(onClick = onEnableDeviceConnect, modifier = Modifier.fillMaxWidth()) {
                     Text(
                         stringResource(
                             if (permissionRequired) Res.string.device_connect_grant_permission else Res.string.device_connect_enable,
@@ -346,8 +347,8 @@ private fun ConnectedDeviceRow(
             }
             if (connecting) LoadingIndicator(Modifier.size(20.dp))
             if (connected) {
-                IconButton(onClick = onClick, shapes = IconButtonDefaults.shapes()) {
-                    Icon(MetrolistIcons.Outlined.Close, stringResource(Res.string.disconnect_cast))
+                GlassIconButton(onClick = onClick) {
+                    Icon(IosTabIcons.XMark, stringResource(Res.string.disconnect_cast))
                 }
             }
         }

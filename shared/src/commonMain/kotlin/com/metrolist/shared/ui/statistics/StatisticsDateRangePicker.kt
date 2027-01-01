@@ -51,6 +51,7 @@ import kotlinx.datetime.todayIn
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 import kotlin.time.Instant
+import com.metrolist.shared.ui.components.GlassTextButton
 
 @Composable
 internal fun statisticsDateRangeLabel(range: StatisticsDateRange): String {
@@ -99,13 +100,13 @@ internal fun StatisticsDateRangePicker(
         DatePickerDialog(
             onDismissRequest = onDismiss,
             confirmButton = {
-                TextButton(enabled = selection != null, onClick = {
+                GlassTextButton(enabled = selection != null, onClick = {
                     selection?.let(onSelected)
                     onDismiss()
-                }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.apply)) }
+                }) { Text(stringResource(Res.string.apply)) }
             },
             dismissButton = {
-                TextButton(onClick = { onDismiss() }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) }
+                GlassTextButton(onClick = { onDismiss() }) { Text(stringResource(Res.string.cancel)) }
             },
         ) {
             Column(Modifier.verticalScroll(rememberScrollState())) {

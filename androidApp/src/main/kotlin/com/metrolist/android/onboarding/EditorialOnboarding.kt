@@ -59,6 +59,8 @@ import com.metrolist.shared.ui.onboarding.OnboardingPageContent
 import org.jetbrains.compose.resources.stringResource
 import com.metrolist.shared.BuildConfig as SharedBuildConfig
 import com.metrolist.shared.ui.onboarding.OnboardingContent as SharedOnboardingContent
+import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 internal fun OnboardingContent(
@@ -143,11 +145,9 @@ private fun FinishActions(
         modifier = Modifier.fillMaxWidth().padding(top = 32.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        OutlinedButton(
+        GlassTextButton(
             onClick = onRestore,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-            shapes = ButtonDefaults.shapes(),
-        ) {
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
             Icon(MetrolistIcons.Outlined.SettingsBackupRestore, contentDescription = null)
             Text(stringResource(Res.string.onboarding_restore_backup), modifier = Modifier.padding(start = 10.dp))
         }
@@ -236,7 +236,7 @@ private fun OnboardingAccountAvatar(
             modifier = Modifier.size(21.dp).align(Alignment.BottomEnd),
         ) {
             Icon(
-                if (migrated) MetrolistIcons.Filled.Check else MetrolistIcons.Filled.Info,
+                if (migrated) IosTabIcons.Check else MetrolistIcons.Filled.Info,
                 contentDescription = stringResource(if (migrated) Res.string.migrated else Res.string.ready_to_migrate),
                 modifier = Modifier.padding(4.dp),
             )

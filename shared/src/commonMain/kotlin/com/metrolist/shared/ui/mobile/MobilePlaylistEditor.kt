@@ -51,6 +51,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassTextButton
 
 internal class MobilePlaylistEditor(
     private val scope: CoroutineScope,
@@ -249,15 +250,13 @@ internal fun MobilePlaylistEditDialog(editor: MobilePlaylistEditor) {
                                 modifier = Modifier.size(72.dp).clip(RoundedCornerShape(12.dp)),
                             )
                             Column {
-                                TextButton(onClick = editor::chooseCover, enabled = !editor.busy, shapes = ButtonDefaults.shapes()) {
+                                GlassTextButton(onClick = editor::chooseCover, enabled = !editor.busy) {
                                     Text(stringResource(Res.string.choose_from_library))
                                 }
                                 if (editor.coverBytes != null || (!editor.removeCover && !playlist.customThumbnail.isNullOrBlank())) {
-                                    TextButton(
+                                    GlassTextButton(
                                         onClick = editor::removeCustomCover,
-                                        enabled = !editor.busy,
-                                        shapes = ButtonDefaults.shapes(),
-                                    ) {
+                                        enabled = !editor.busy) {
                                         Text(stringResource(Res.string.remove_custom_image))
                                     }
                                 }
@@ -289,18 +288,14 @@ internal fun MobilePlaylistEditDialog(editor: MobilePlaylistEditor) {
             }
         },
         confirmButton = {
-            TextButton(
+            GlassTextButton(
                 enabled = !editor.busy && (editor.deleting || !editor.canEditMetadata || editor.name.text.isNotBlank()),
-                onClick = { editor.confirm() },
-                shapes = ButtonDefaults.shapes(),
-            ) { Text(stringResource(if (editor.deleting) Res.string.delete else Res.string.save)) }
+                onClick = { editor.confirm() }) { Text(stringResource(if (editor.deleting) Res.string.delete else Res.string.save)) }
         },
         dismissButton = {
-            TextButton(
+            GlassTextButton(
                 enabled = !editor.busy,
-                onClick = editor::dismiss,
-                shapes = ButtonDefaults.shapes(),
-            ) { Text(stringResource(Res.string.cancel)) }
+                onClick = editor::dismiss) { Text(stringResource(Res.string.cancel)) }
         },
     )
     if (editor.choosingCoverMethod) {

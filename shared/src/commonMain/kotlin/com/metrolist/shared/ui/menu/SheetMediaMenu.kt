@@ -56,6 +56,7 @@ import com.metrolist.shared.ui.icons.SongStatusIcons
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.artistArtworkShape
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassIconButton
 
 /** A media item's menu in a modal bottom sheet. */
 @Composable
@@ -252,11 +253,9 @@ fun ExpressiveMediaMenuHeader(
                         }
 
                         action.isPrimary -> {
-                            FilledIconButton(
+                            GlassIconButton(
                                 onClick = action.onClick,
-                                modifier = Modifier.size(56.dp).tvFocusHighlight(RoundedCornerShape(16.dp)),
-                                shapes = IconButtonDefaults.shapes(shape = RoundedCornerShape(16.dp)),
-                            ) {
+                                modifier = Modifier.size(56.dp).tvFocusHighlight(RoundedCornerShape(16.dp))) {
                                 if (action.isLoading) {
                                     ContainedLoadingIndicator(Modifier.size(32.dp), label = action.contentDescription)
                                 } else {

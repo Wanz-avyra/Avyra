@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.tv.tvFocusHighlight
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 /**
  * Modern subpage header: a slim floating row with a circular back button, a bold title
@@ -83,7 +84,7 @@ fun SubpageHeader(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                        IosTabIcons.ChevronLeft,
                         contentDescription = backContentDescription,
                         modifier = Modifier.size(22.dp),
                         tint =

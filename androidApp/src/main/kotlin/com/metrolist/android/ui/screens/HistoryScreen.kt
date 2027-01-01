@@ -41,6 +41,7 @@ import com.metrolist.shared.utils.formatHistoryMonth
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun HistoryScreen(
@@ -145,7 +146,7 @@ fun HistoryScreen(
                         menuEntry = null
                         editEntry = entry
                     },
-                    PlayerMenuAction(MetrolistIcons.Outlined.Delete, stringResource(Res.string.remove_from_history)) {
+                    PlayerMenuAction(IosTabIcons.Trash, stringResource(Res.string.remove_from_history)) {
                         menuEntry = null
                         deleteEntry = entry
                     },

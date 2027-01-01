@@ -105,6 +105,8 @@ import com.metrolist.shared.youtube.benchmark.PlaybackBenchmarkSample
 import com.metrolist.shared.youtube.benchmark.PlaybackBenchmarkStatus
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -470,7 +472,7 @@ private fun BenchmarkPresetCard(
                             )
                         }
                         if (active) {
-                            Icon(MetrolistIcons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Icon(IosTabIcons.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         }
                     }
                 }
@@ -488,7 +490,7 @@ private fun BenchmarkPresetCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Icon(MetrolistIcons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                    Icon(IosTabIcons.Trash, contentDescription = null, tint = MaterialTheme.colorScheme.error)
                     Text(clearLabel, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.error)
                 }
             }
@@ -579,23 +581,16 @@ private fun BenchmarkRunCard(
                 )
             }
             if (running) {
-                FilledTonalButton(
+                GlassButton(
                     onClick = onAction,
-                    colors =
-                        ButtonDefaults.filledTonalButtonColors(
-                            containerColor = MaterialTheme.colorScheme.errorContainer,
-                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                        ),
-                    modifier = Modifier.fillMaxWidth(),
-                    shapes = ButtonDefaults.shapes(),
-                ) {
-                    Icon(MetrolistIcons.Default.Close, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                    modifier = Modifier.fillMaxWidth()) {
+                    Icon(IosTabIcons.XMark, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                     Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                     Text(actionLabel)
                 }
             } else {
-                Button(onClick = onAction, modifier = Modifier.fillMaxWidth(), shapes = ButtonDefaults.shapes()) {
-                    Icon(MetrolistIcons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                GlassButton(onClick = onAction, modifier = Modifier.fillMaxWidth()) {
+                    Icon(IosTabIcons.PlayFill, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                     Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                     Text(actionLabel)
                 }
@@ -631,7 +626,7 @@ private fun BenchmarkResultRow(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                if (passed) MetrolistIcons.Default.Check else MetrolistIcons.Default.Close,
+                if (passed) IosTabIcons.Check else IosTabIcons.XMark,
                 contentDescription = null,
                 tint = badgeContent,
                 modifier = Modifier.size(18.dp),

@@ -115,6 +115,8 @@ import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import org.koin.core.parameter.parametersOf
 import java.util.IdentityHashMap
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -288,12 +290,10 @@ fun AlbumScreen(
                     onBack = onBackClick,
                     backContentDescription = stringResource(Res.string.back),
                     actions = {
-                        IconButton(
+                        GlassIconButton(
                             modifier = Modifier.tvFocusHighlight(CircleShape).navigationPopupSource().background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
-                            onClick = { showMenu = true },
-                            shapes = IconButtonDefaults.shapes(),
-                        ) {
-                            Icon(MetrolistIcons.Default.MoreVert, contentDescription = stringResource(Res.string.more_actions))
+                            onClick = { showMenu = true }) {
+                            Icon(IosTabIcons.Ellipsis, contentDescription = stringResource(Res.string.more_actions))
                         }
                     },
                 )
@@ -391,12 +391,10 @@ fun AlbumScreen(
                                         val key = occurrenceKey(song)
                                         Checkbox(checked = selection.isSelected(key), onCheckedChange = { selection.toggle(key) })
                                     } else {
-                                        IconButton(
+                                        GlassIconButton(
                                             modifier = Modifier.navigationPopupSource(),
-                                            onClick = { selectedMenuSong = song },
-                                            shapes = IconButtonDefaults.shapes(),
-                                        ) {
-                                            Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.more_options))
+                                            onClick = { selectedMenuSong = song }) {
+                                            Icon(IosTabIcons.Ellipsis, stringResource(Res.string.more_options))
                                         }
                                     }
                                 }

@@ -83,6 +83,8 @@ import com.metrolist.shared.ui.theme.Aureon
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import java.util.Calendar
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 /**
  * Dedicated Obsidian Liquid Glass page showcasing all 5 ranked realistic streak flames,
@@ -160,15 +162,14 @@ fun StreakRanksScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    IconButton(
+                    GlassIconButton(
                         onClick = onNavigateBack,
                         modifier =
                             Modifier
                                 .size(42.dp)
-                                .liquidGlass(CircleShape, tintAlpha = 0.55f),
-                    ) {
+                                .liquidGlass(CircleShape, tintAlpha = 0.55f)) {
                         Icon(
-                            imageVector = MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                            imageVector = IosTabIcons.ChevronLeft,
                             contentDescription = stringResource(Res.string.back),
                             tint = Color.White,
                         )
@@ -642,7 +643,7 @@ private fun StreakRankRowCard(
                 ) {
                     if (isUnlocked && !isCurrent) {
                         Icon(
-                            imageVector = MetrolistIcons.Filled.Check,
+                            imageVector = IosTabIcons.Check,
                             contentDescription = null,
                             tint = tier.color,
                             modifier = Modifier.size(13.dp),

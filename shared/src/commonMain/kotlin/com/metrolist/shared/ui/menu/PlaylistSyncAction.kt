@@ -29,6 +29,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import org.koin.mp.KoinPlatform
+import com.metrolist.shared.ui.components.GlassTextButton
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -47,7 +48,7 @@ internal fun rememberPlaylistSyncAction(
             title = { Text(label) },
             text = { Text(stringResource(Res.string.error_occurred)) },
             confirmButton = {
-                TextButton(onClick = { failed = false }, shapes = ButtonDefaults.shapes()) {
+                GlassTextButton(onClick = { failed = false }) {
                     Text(stringResource(Res.string.ok))
                 }
             },

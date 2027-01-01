@@ -204,6 +204,8 @@ import com.metrolist.shared.viewmodels.PlayerViewModel
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.max
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 // Header, metadata, actions, playback controls, fixed bottom row and outer padding.
 private val TabletPlayerChromeHeight = 574.dp
@@ -836,32 +838,15 @@ private fun LandscapePlayerCollapseButton(
     modifier: Modifier = Modifier,
 ) {
     val useLightClassicColors = isClassic && Settings.shared.monochromePlayerControls && isLightPlayerAppTheme()
-    FilledIconButton(
+    GlassIconButton(
         onClick = onClick,
-        shapes = IconButtonDefaults.shapes(shape = CircleShape),
-        colors =
-            IconButtonDefaults.filledIconButtonColors(
-                containerColor =
-                    if (isClassic) {
-                        classicPlayerControlContainerColor()
-                    } else {
-                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                    },
-                contentColor =
-                    if (isClassic) {
-                        classicPlayerControlContentColor()
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                    },
-            ),
         modifier =
             modifier
                 .size(buttonSize)
                 .tvFocusHighlight(CircleShape)
-                .then(if (useLightClassicColors) Modifier else Modifier.playerControlBlend()),
-    ) {
+                .then(if (useLightClassicColors) Modifier else Modifier.playerControlBlend())) {
         Icon(
-            imageVector = MetrolistIcons.Default.Close,
+            imageVector = IosTabIcons.XMark,
             contentDescription = stringResource(Res.string.close),
             modifier = Modifier.size(24.dp),
         )
@@ -877,26 +862,8 @@ private fun LandscapePlayerCastButton(
     modifier: Modifier = Modifier,
 ) {
     val useLightClassicColors = isClassic && Settings.shared.monochromePlayerControls && isLightPlayerAppTheme()
-    FilledIconButton(
+    GlassIconButton(
         onClick = onClick,
-        shapes = IconButtonDefaults.shapes(shape = CircleShape),
-        colors =
-            IconButtonDefaults.filledIconButtonColors(
-                containerColor =
-                    when {
-                        isCasting -> playerAccentContainerColor()
-                        isClassic -> classicPlayerControlContainerColor()
-                        usesAdaptiveMonochromePlayerControls() -> playerInactiveControlContainerColor()
-                        else -> MaterialTheme.colorScheme.surfaceVariant
-                    },
-                contentColor =
-                    when {
-                        isCasting -> playerOnAccentContentColor()
-                        isClassic -> classicPlayerControlContentColor()
-                        usesAdaptiveMonochromePlayerControls() -> playerControlContentColor()
-                        else -> MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-            ),
         modifier =
             modifier
                 .size(buttonSize)
@@ -908,8 +875,7 @@ private fun LandscapePlayerCastButton(
                             isClassic -> classicPlayerControlContentColor()
                             else -> MaterialTheme.colorScheme.primary
                         },
-                ).then(if (useLightClassicColors) Modifier else Modifier.playerControlBlend()),
-    ) {
+                ).then(if (useLightClassicColors) Modifier else Modifier.playerControlBlend())) {
         Icon(
             imageVector = if (isCasting) MetrolistIcons.Filled.Cast else MetrolistIcons.Outlined.Cast,
             contentDescription = stringResource(Res.string.cast),
@@ -1099,26 +1065,19 @@ internal fun LandscapePlayerContent(
         val isVintage = playerType == PlayerType.VINTAGE
 
         val overflowButton: @Composable () -> Unit = {
-            FilledIconButton(
+            GlassIconButton(
                 onClick = {
                     hapticManager.perform(HapticEvent.PRESS)
                     onShowPlayerMenu()
                 },
-                shapes = IconButtonDefaults.shapes(shape = CircleShape),
-                colors =
-                    IconButtonDefaults.filledIconButtonColors(
-                        containerColor = playerInactiveControlContainerColor(),
-                        contentColor = playerControlContentColor(),
-                    ),
                 modifier =
                     Modifier
                         .size(if (compactHeight) 36.dp else 40.dp)
                         .tvFocusHighlight(CircleShape, bringIntoView = false)
                         .navigationPopupSource()
-                        .playerControlBlend(),
-            ) {
+                        .playerControlBlend()) {
                 Icon(
-                    MetrolistIcons.Default.MoreVert,
+                    IosTabIcons.Ellipsis,
                     contentDescription = stringResource(Res.string.more_options),
                     modifier = Modifier.size(20.dp),
                 )
@@ -1391,18 +1350,12 @@ internal fun LandscapePlayerContent(
                 Column(modifier = Modifier.fillMaxSize()) {
                     // Overlay layouts keep the fullscreen toggle beside the title or on the cover.
                     if (canExpandLyrics && uiState.isLyricsVisible && !overlayControls) {
-                        FilledIconButton(
+                        GlassIconButton(
                             onClick = {
                                 hapticManager.perform(HapticEvent.PRESS)
                                 viewModel.setLyricsExpanded(!lyricsExpanded)
                             },
-                            modifier = Modifier.align(Alignment.End).playerControlBlend(),
-                            colors =
-                                IconButtonDefaults.filledIconButtonColors(
-                                    containerColor = Color.Transparent,
-                                    contentColor = textBackgroundColor,
-                                ),
-                        ) {
+                            modifier = Modifier.align(Alignment.End).playerControlBlend()) {
                             Icon(
                                 if (lyricsExpanded) MetrolistIcons.Default.FullscreenExit else MetrolistIcons.Default.Fullscreen,
                                 contentDescription = stringResource(if (lyricsExpanded) Res.string.collapse else Res.string.expand),
@@ -2041,23 +1994,16 @@ private fun LyricsHeaderButton(
     onClick: () -> Unit,
 ) {
     val hapticManager = rememberMetrolistHaptics()
-    FilledIconButton(
+    GlassIconButton(
         onClick = {
             hapticManager.perform(HapticEvent.PRESS)
             onClick()
         },
-        shapes = IconButtonDefaults.shapes(shape = CircleShape),
-        colors =
-            IconButtonDefaults.filledIconButtonColors(
-                containerColor = playerInactiveControlContainerColor(),
-                contentColor = playerControlContentColor(),
-            ),
         modifier =
             Modifier
                 .size(40.dp)
                 .focusedPlayerBorder(CircleShape, color = MaterialTheme.colorScheme.onSecondaryContainer, borderWidth = 3.dp)
-                .playerControlBlend(),
-    ) {
+                .playerControlBlend()) {
         Icon(icon, contentDescription = contentDescription, modifier = Modifier.size(24.dp))
     }
 }

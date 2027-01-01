@@ -78,6 +78,7 @@ import com.metrolist.shared.utils.semitonesToPlaybackPitch
 import com.metrolist.shared.utils.stepTempoPitchValue
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun TempoPitchControls(
@@ -117,17 +118,15 @@ fun TempoPitchControls(
                 )
             },
             confirmButton = {
-                TextButton(
+                GlassTextButton(
                     enabled = presetName.text.isNotBlank(),
                     onClick = {
                         Settings.shared.saveTempoPitchPreset(presetName.text.toString(), speed, pitch)
                         savingPreset = false
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(stringResource(Res.string.save)) }
+                    }) { Text(stringResource(Res.string.save)) }
             },
             dismissButton = {
-                TextButton(onClick = { savingPreset = false }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) }
+                GlassTextButton(onClick = { savingPreset = false }) { Text(stringResource(Res.string.cancel)) }
             },
         )
     }
@@ -136,16 +135,14 @@ fun TempoPitchControls(
             onDismissRequest = { deletingPresetId = null },
             text = { Text(stringResource(Res.string.tempo_pitch_delete_preset, preset.name)) },
             confirmButton = {
-                TextButton(onClick = {
+                GlassTextButton(onClick = {
                     Settings.shared.deleteTempoPitchPreset(preset.id)
                     deletingPresetId = null
-                }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.delete)) }
+                }) { Text(stringResource(Res.string.delete)) }
             },
             dismissButton = {
-                TextButton(
-                    onClick = { deletingPresetId = null },
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(stringResource(Res.string.cancel)) }
+                GlassTextButton(
+                    onClick = { deletingPresetId = null }) { Text(stringResource(Res.string.cancel)) }
             },
         )
     }
@@ -173,24 +170,20 @@ fun TempoPitchControls(
                 onValueChange = { onPitchChange(semitonesToPlaybackPitch(it)) },
             )
         }
-        TextButton(modifier = Modifier.navigationPopupSource(), onClick = {
+        GlassTextButton(modifier = Modifier.navigationPopupSource(), onClick = {
             presetName.setTextAndPlaceCursorAtEnd("")
             savingPreset = true
-        }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.tempo_pitch_save_preset)) }
+        }) { Text(stringResource(Res.string.tempo_pitch_save_preset)) }
         if (presets.isNotEmpty()) {
             Text(stringResource(Res.string.tempo_pitch_presets))
             presets.forEach { preset ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(
+                    GlassTextButton(
                         onClick = { preset.apply(speedEnabled, varispeed, onSpeedChange, onPitchChange) },
                         enabled = preset.canApply(speedEnabled, varispeed, onPitchChange != null),
-                        modifier = Modifier.weight(1f),
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text(preset.name) }
-                    TextButton(
-                        onClick = { deletingPresetId = preset.id },
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text(stringResource(Res.string.delete)) }
+                        modifier = Modifier.weight(1f)) { Text(preset.name) }
+                    GlassTextButton(
+                        onClick = { deletingPresetId = preset.id }) { Text(stringResource(Res.string.delete)) }
                 }
             }
         }
@@ -199,15 +192,13 @@ fun TempoPitchControls(
             horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TextButton(
+            GlassTextButton(
                 onClick = {
                     if (speedEnabled) applySpeed(1f)
                     if (!varispeed) onPitchChange?.invoke(1f)
-                },
-                shapes = ButtonDefaults.shapes(),
-            ) { Text(stringResource(Res.string.reset)) }
+                }) { Text(stringResource(Res.string.reset)) }
             Spacer(Modifier.width(8.dp))
-            Button(onClick = onDone, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.done)) }
+            GlassButton(onClick = onDone) { Text(stringResource(Res.string.done)) }
         }
     }
 }
@@ -230,22 +221,18 @@ private fun TempoPitchSlider(
     var editing by rememberSaveable { mutableStateOf(false) }
     Text(label)
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        TextButton(onClick = { editing = true }, enabled = enabled, shapes = ButtonDefaults.shapes()) { Text(valueText) }
+        GlassTextButton(onClick = { editing = true }, enabled = enabled) { Text(valueText) }
         Spacer(Modifier.weight(1f))
-        TextButton(
+        GlassTextButton(
             onClick = { onValueChange(defaultValue) },
-            enabled = enabled && value != defaultValue,
-            shapes = ButtonDefaults.shapes(),
-        ) {
+            enabled = enabled && value != defaultValue) {
             Text(stringResource(Res.string.reset))
         }
     }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(
+        GlassIconButton(
             onClick = { onValueChange(stepTempoPitchValue(value, -0.05f, range)) },
-            enabled = enabled && value > range.start,
-            shapes = IconButtonDefaults.shapes(),
-        ) {
+            enabled = enabled && value > range.start) {
             Icon(MetrolistIcons.Filled.Remove, stringResource(Res.string.tempo_pitch_decrease, label))
         }
         val sliderState = rememberSliderState(value = value.coerceIn(range), trackRange = range, steps = steps)
@@ -267,12 +254,10 @@ private fun TempoPitchSlider(
                     SliderDefaults.colors(activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent)
                 },
         )
-        IconButton(
+        GlassIconButton(
             onClick = { onValueChange(stepTempoPitchValue(value, 0.05f, range)) },
-            enabled = enabled && value < range.endInclusive,
-            shapes = IconButtonDefaults.shapes(),
-        ) {
-            Icon(MetrolistIcons.Filled.Add, stringResource(Res.string.tempo_pitch_increase, label))
+            enabled = enabled && value < range.endInclusive) {
+            Icon(IosTabIcons.Plus, stringResource(Res.string.tempo_pitch_increase, label))
         }
     }
     if (editing && enabled) {
@@ -318,14 +303,12 @@ private fun TempoPitchSlider(
                 LaunchedEffect(Unit) { focusRequester.requestFocus() }
             },
             confirmButton = {
-                TextButton(
+                GlassTextButton(
                     onClick = confirm,
-                    enabled = parsed != null,
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(stringResource(Res.string.done)) }
+                    enabled = parsed != null) { Text(stringResource(Res.string.done)) }
             },
             dismissButton = {
-                TextButton(onClick = { editing = false }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) }
+                GlassTextButton(onClick = { editing = false }) { Text(stringResource(Res.string.cancel)) }
             },
         )
     }

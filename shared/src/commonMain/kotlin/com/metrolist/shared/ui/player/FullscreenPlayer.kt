@@ -134,6 +134,8 @@ import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun FullscreenPlayerContent(
@@ -462,13 +464,11 @@ private fun FullscreenControlsOverlay(
                             .fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    IconButton(
+                    GlassIconButton(
                         onClick = onToggleFullscreen,
-                        modifier = Modifier.size(48.dp),
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
+                        modifier = Modifier.size(48.dp)) {
                         Icon(
-                            imageVector = MetrolistIcons.Rounded.KeyboardArrowDown,
+                            imageVector = IosTabIcons.ChevronDown,
                             contentDescription = stringResource(Res.string.close),
                             tint = Color.White,
                             modifier = Modifier.size(32.dp),
@@ -540,11 +540,9 @@ private fun FullscreenControlsOverlay(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             modifier = Modifier.padding(bottom = 4.dp),
                         ) {
-                            IconButton(
+                            GlassIconButton(
                                 onClick = onToggleFullscreen,
-                                modifier = Modifier.size(40.dp, 32.dp),
-                                shapes = IconButtonDefaults.shapes(),
-                            ) {
+                                modifier = Modifier.size(40.dp, 32.dp)) {
                                 Icon(
                                     imageVector = MetrolistIcons.Default.FullscreenExit,
                                     contentDescription = stringResource(Res.string.exit_fullscreen),
@@ -617,13 +615,11 @@ private fun FullscreenControlsOverlay(
                             )
                         }
 
-                        IconButton(
+                        GlassIconButton(
                             onClick = onShowPlayerMenu,
-                            modifier = Modifier.size(40.dp).navigationPopupSource(),
-                            shapes = IconButtonDefaults.shapes(),
-                        ) {
+                            modifier = Modifier.size(40.dp).navigationPopupSource()) {
                             Icon(
-                                MetrolistIcons.Default.MoreVert,
+                                IosTabIcons.Ellipsis,
                                 contentDescription = stringResource(Res.string.more_options),
                                 tint = Color.White,
                                 modifier = Modifier.size(24.dp),

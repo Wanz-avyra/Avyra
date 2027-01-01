@@ -70,6 +70,10 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun LyricsSearchDialog(
@@ -103,7 +107,7 @@ fun LyricsSearchDialog(
         onDismissRequest = onDismiss,
         // The online actions share one row, so each button draws its own focus outline.
         outlineActions = onSearchOnline == null,
-        icon = { Icon(MetrolistIcons.Default.Search, contentDescription = null) },
+        icon = { Icon(IosTabIcons.Magnifier, contentDescription = null) },
         title = { Text(stringResource(Res.string.search_lyrics)) },
         text = {
             Column(
@@ -134,19 +138,17 @@ fun LyricsSearchDialog(
                     onSearch = submitSearch,
                 )
             } else {
-                Button(
+                GlassButton(
                     onClick = submitSearch,
                     enabled = title.text.isNotBlank(),
-                    shapes = ButtonDefaults.shapes(),
-                    modifier = Modifier.tvFocusHighlight(),
-                ) {
+                    modifier = Modifier.tvFocusHighlight()) {
                     Text(stringResource(Res.string.search))
                 }
             }
         },
         dismissButton =
             if (onSearchOnline == null) {
-                { OutlinedButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) } }
+                { GlassTextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } }
             } else {
                 null
             },
@@ -223,15 +225,13 @@ private fun LyricsSearchOnlineActions(
                     shapes = IconButtonDefaults.shapes(),
                     modifier = Modifier.size(ButtonDefaults.MinHeight).tvFocusHighlight(CircleShape),
                 ) {
-                    Icon(MetrolistIcons.Outlined.Close, contentDescription = cancelLabel)
+                    Icon(IosTabIcons.XMark, contentDescription = cancelLabel)
                 }
             } else {
-                OutlinedButton(
+                GlassTextButton(
                     onClick = onCancel,
-                    shapes = ButtonDefaults.shapes(),
                     contentPadding = LyricsSearchActionPadding,
-                    modifier = Modifier.tvFocusHighlight(CircleShape),
-                ) {
+                    modifier = Modifier.tvFocusHighlight(CircleShape)) {
                     Text(cancelLabel, maxLines = 1)
                 }
             }
@@ -252,14 +252,12 @@ private fun LyricsSearchOnlineActions(
                                 } else {
                                     ButtonGroupDefaults.connectedTrailingButtonShapes()
                                 }.withStaticCorners()
-                            Button(
+                            GlassButton(
                                 onClick = callbacks[index],
                                 enabled = enabled,
                                 interactionSource = interactionSource,
-                                shapes = ButtonDefaults.shapes(shape = shapes.shape, pressedShape = shapes.pressedShape),
                                 contentPadding = LyricsSearchActionPadding,
-                                modifier = Modifier.animateWidth(interactionSource, 12.dp).tvFocusHighlight(shapes.shape),
-                            ) {
+                                modifier = Modifier.animateWidth(interactionSource, 12.dp).tvFocusHighlight(shapes.shape)) {
                                 Text(label, maxLines = 1)
                             }
                         },
@@ -287,8 +285,8 @@ private fun LyricsSearchTextField(
         state = state,
         label = { Text(label) },
         trailingIcon = {
-            IconButton(onClick = state::clearText, shapes = IconButtonDefaults.shapes()) {
-                Icon(MetrolistIcons.Default.Clear, stringResource(Res.string.clear))
+            GlassIconButton(onClick = state::clearText) {
+                Icon(IosTabIcons.XMarkCircleFill, stringResource(Res.string.clear))
             }
         },
         lineLimits = TextFieldLineLimits.SingleLine,

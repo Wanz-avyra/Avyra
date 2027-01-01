@@ -46,7 +46,7 @@ fun GroupedListItem(
     Box(modifier.padding(bottom = if (index < count - 1) 3.dp else 0.dp)) {
         Surface(
             // Glass rows share the tint without a rim or per-row blur, which keeps scrolling light.
-            modifier = Modifier.fillMaxWidth().clip(itemShape).background(MaterialTheme.colorScheme.surfaceContainerHigh, itemShape),
+            modifier = Modifier.fillMaxWidth().obsidianGlassCard(shape = itemShape),
             shape = itemShape,
             color = colors.container.copy(alpha = if (isSelected) 0.55f else 0f),
             content = content,

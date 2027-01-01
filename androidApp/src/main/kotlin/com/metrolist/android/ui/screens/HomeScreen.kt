@@ -132,6 +132,7 @@ import com.metrolist.android.ui.screens.settings.BirthdayCountdownChip
 import com.metrolist.android.ui.screens.settings.daysUntilBirthday
 import com.metrolist.android.ui.screens.settings.isBirthdayToday
 import com.metrolist.android.ui.screens.settings.birthdayDisplayName
+import com.metrolist.shared.ui.components.GlassTextButton
 
 private val AlwaysEnabledHomeItem: (YTItem) -> Boolean = { true }
 
@@ -432,7 +433,7 @@ fun HomeScreen(
                                     uiState.error?.localizedYouTubeRequestError(Res.string.home_load_failed)
                                         ?: stringResource(Res.string.home_load_failed),
                                 )
-                                TextButton(onClick = { viewModel.shared.refresh {} }, shapes = ButtonDefaults.shapes()) {
+                                GlassTextButton(onClick = { viewModel.shared.refresh {} }) {
                                     Text(stringResource(Res.string.try_again))
                                 }
                             }

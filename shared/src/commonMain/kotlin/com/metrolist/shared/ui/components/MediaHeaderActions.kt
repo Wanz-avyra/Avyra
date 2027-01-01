@@ -82,6 +82,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun InlineSearchRow(
@@ -136,7 +137,7 @@ fun InlineSearchRow(
                             modifier = Modifier.focusRequester(searchButtonFocus).tvFocusHighlight(CircleShape),
                             shapes = IconButtonDefaults.shapes(),
                         ) {
-                            Icon(MetrolistIcons.Default.Search, placeholder)
+                            Icon(IosTabIcons.Magnifier, placeholder)
                         }
                     }
                 }
@@ -284,7 +285,7 @@ fun CompactSearchBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                imageVector = MetrolistIcons.Default.Search,
+                imageVector = IosTabIcons.Magnifier,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(18.dp),
@@ -326,26 +327,22 @@ fun CompactSearchBar(
                 )
             }
             if (query.isNotEmpty()) {
-                IconButton(
+                GlassIconButton(
                     onClick = { onQueryChange("") },
-                    modifier = Modifier.size(24.dp).pointerHoverIcon(PointerIcon.Hand),
-                    shapes = IconButtonDefaults.shapes(),
-                ) {
+                    modifier = Modifier.size(24.dp).pointerHoverIcon(PointerIcon.Hand)) {
                     Icon(
-                        imageVector = MetrolistIcons.Default.Clear,
+                        imageVector = IosTabIcons.XMarkCircleFill,
                         contentDescription = stringResource(Res.string.clear_search),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(16.dp),
                     )
                 }
             } else if (onClose != null) {
-                IconButton(
+                GlassIconButton(
                     onClick = onClose,
-                    modifier = Modifier.size(24.dp).pointerHoverIcon(PointerIcon.Hand),
-                    shapes = IconButtonDefaults.shapes(),
-                ) {
+                    modifier = Modifier.size(24.dp).pointerHoverIcon(PointerIcon.Hand)) {
                     Icon(
-                        imageVector = MetrolistIcons.Default.Close,
+                        imageVector = IosTabIcons.XMarkCircleFill,
                         contentDescription = stringResource(Res.string.clear_search),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(16.dp),

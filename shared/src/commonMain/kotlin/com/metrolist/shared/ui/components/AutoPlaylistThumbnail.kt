@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import org.jetbrains.compose.resources.painterResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 const val AUTO_PLAYLIST_ICON_PREFIX = "auto_playlist_icon_"
 const val AUTO_PLAYLIST_ICON_LIKED = "auto_playlist_icon_liked"
@@ -61,7 +62,7 @@ private fun autoPlaylistIconStyle(iconIdentifier: String?): Triple<ImageVector, 
     return when (iconIdentifier) {
         AUTO_PLAYLIST_ICON_LIKED -> {
             Triple(
-                MetrolistIcons.Outlined.FavoriteBorder,
+                IosTabIcons.Heart,
                 colorScheme.onSecondaryContainer,
                 colorScheme.secondaryContainer,
             )

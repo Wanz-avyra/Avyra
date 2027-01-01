@@ -196,6 +196,8 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 private val queueHorizontalInset = 12.dp
 private val queueItemGap = 4.dp
@@ -453,7 +455,7 @@ fun QueueScreen(
                     .firstOrNull { it.entryKey in state.selectedEntryKeys }
                     ?.takeIf { canControlPlayback }
                     ?.let { track ->
-                        PlayerMenuAction(MetrolistIcons.Rounded.PlayArrow, stringResource(Res.string.play)) {
+                        PlayerMenuAction(IosTabIcons.PlayFill, stringResource(Res.string.play)) {
                             onEvent(QueueEvent.PlayTrack(track.entryKey))
                         }
                     },
@@ -464,11 +466,11 @@ fun QueueScreen(
                     onEvent(QueueEvent.DownloadSelected)
                 },
                 PlayerMenuAction(
-                    MetrolistIcons.Outlined.Delete,
+                    IosTabIcons.Trash,
                     stringResource(Res.string.delete),
                     enabled = canControlPlayback && allTracks.any { it.canRemove && it.entryKey in state.selectedEntryKeys },
                 ) { onEvent(QueueEvent.DeleteSelected) },
-                PlayerMenuAction(MetrolistIcons.Rounded.FavoriteBorder, stringResource(Res.string.action_like)) {
+                PlayerMenuAction(IosTabIcons.Heart, stringResource(Res.string.action_like)) {
                     onEvent(QueueEvent.LikeSelected)
                 },
             )
@@ -579,15 +581,13 @@ fun QueueScreen(
                     actions = {
                         headerActions()
                         if (isTv) {
-                            IconButton(
+                            GlassIconButton(
                                 onClick = {
                                     tvMenuEntryKey = null
                                     tvMenuOpen = true
                                 },
-                                modifier = Modifier.tvFocusHighlight(CircleShape).navigationPopupSource(),
-                                shapes = IconButtonDefaults.shapes(),
-                            ) {
-                                Icon(MetrolistIcons.Rounded.MoreVert, stringResource(Res.string.more_options))
+                                modifier = Modifier.tvFocusHighlight(CircleShape).navigationPopupSource()) {
+                                Icon(IosTabIcons.Ellipsis, stringResource(Res.string.more_options))
                             }
                         }
                     },
@@ -936,7 +936,7 @@ fun QueueScreen(
                 isShuffleOn = state.isShuffleOn,
                 repeatMode = state.repeatMode,
                 collapseIcon =
-                    if (isDesktopPanel) MetrolistIcons.AutoMirrored.Filled.KeyboardArrowRight else MetrolistIcons.Rounded.KeyboardArrowDown,
+                    if (isDesktopPanel) IosTabIcons.ChevronRight else IosTabIcons.ChevronDown,
                 selectionActions = queueSelectionActions.takeIf { hasSelection },
                 onEvent = onEvent,
                 modifier =
@@ -999,55 +999,47 @@ private fun QueueBottomToolbar(
             ) {
                 if (selectionActions != null) {
                     selectionActions.take(3).forEach { action ->
-                        IconButton(
+                        GlassIconButton(
                             onClick = {
                                 hapticManager.perform(HapticEvent.PRESS)
                                 action.onClick()
                             },
                             enabled = action.enabled,
-                            modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape, scale = 1f).navigationPopupSource(),
-                            shapes = IconButtonDefaults.shapes(),
-                        ) {
+                            modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape, scale = 1f).navigationPopupSource()) {
                             Icon(action.icon, contentDescription = action.title, tint = MaterialTheme.colorScheme.onSurface)
                         }
                     }
                 } else {
-                    IconButton(
+                    GlassIconButton(
                         onClick = {
                             hapticManager.perform(HapticEvent.PRESS)
                             onEvent(QueueEvent.ToggleSleepTimer)
                         },
-                        modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape, scale = 1f),
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
+                        modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape, scale = 1f)) {
                         Icon(
                             imageVector = MetrolistIcons.Outlined.Bedtime,
                             contentDescription = sleepTimerContentDescription(sleepTimerState),
                             tint = MaterialTheme.colorScheme.onSurface,
                         )
                     }
-                    IconButton(
+                    GlassIconButton(
                         onClick = {
                             hapticManager.perform(HapticEvent.PRESS)
                             onEvent(QueueEvent.ToggleShuffle)
                         },
-                        modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape, scale = 1f),
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
+                        modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape, scale = 1f)) {
                         Icon(
                             imageVector = MetrolistIcons.Rounded.Shuffle,
                             contentDescription = stringResource(Res.string.shuffle),
                             tint = if (isShuffleOn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                         )
                     }
-                    IconButton(
+                    GlassIconButton(
                         onClick = {
                             hapticManager.perform(HapticEvent.PRESS)
                             onEvent(QueueEvent.CycleRepeat)
                         },
-                        modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape, scale = 1f),
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
+                        modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape, scale = 1f)) {
                         Icon(
                             imageVector = if (repeatMode == 1) MetrolistIcons.Rounded.RepeatOne else MetrolistIcons.Rounded.Repeat,
                             contentDescription =
@@ -1082,7 +1074,7 @@ private fun QueueBottomToolbar(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            imageVector = MetrolistIcons.Default.MoreVert,
+                            imageVector = IosTabIcons.Ellipsis,
                             contentDescription = stringResource(Res.string.more_options),
                             modifier = Modifier.size(24.dp),
                         )
@@ -1218,13 +1210,11 @@ private fun PlaylistHeader(
                         shape = RoundedCornerShape(100.dp),
                         color = Color.Transparent,
                     ) {
-                        IconButton(
+                        GlassIconButton(
                             onClick = onClearSelection,
-                            modifier = Modifier.size(48.dp),
-                            shapes = IconButtonDefaults.shapes(),
-                        ) {
+                            modifier = Modifier.size(48.dp)) {
                             Icon(
-                                imageVector = MetrolistIcons.Filled.Close,
+                                imageVector = IosTabIcons.XMark,
                                 contentDescription = stringResource(Res.string.clear_selection),
                                 tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(24.dp),
@@ -1327,7 +1317,7 @@ private fun QueueTrackSwipeToDismissBox(
             ) {
                 if (direction != SwipeToDismissBoxValue.Settled) {
                     Icon(
-                        imageVector = MetrolistIcons.Outlined.Delete,
+                        imageVector = IosTabIcons.Trash,
                         contentDescription = stringResource(Res.string.delete),
                         tint = iconColor,
                         modifier =
@@ -1594,17 +1584,15 @@ private fun TrackItem(
                     Checkbox(checked = isSelected, onCheckedChange = null)
                 }
             } else {
-                IconButton(
+                GlassIconButton(
                     onClick = {
                         Logger.d("Haptics", "Trigger QueueScreen track menu click index=$trackIndex")
                         hapticManager.perform(HapticEvent.PRESS)
                         onEvent(QueueEvent.OpenTrackMenu(track.entryKey, contextMenu.offset))
                     },
-                    modifier = Modifier.size(40.dp).navigationPopupSource(),
-                    shapes = IconButtonDefaults.shapes(),
-                ) {
+                    modifier = Modifier.size(40.dp).navigationPopupSource()) {
                     Icon(
-                        imageVector = MetrolistIcons.Rounded.MoreVert,
+                        imageVector = IosTabIcons.Ellipsis,
                         contentDescription = stringResource(Res.string.more_options),
                         tint = if (isActive || isSelected || isMoving) contentColor else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp),

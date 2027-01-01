@@ -99,6 +99,7 @@ import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import com.metrolist.shared.ui.utils.ScrollReveal
+import com.metrolist.shared.ui.components.GlassTextButton
 
 @Composable
 fun AndroidAutoScreen(onNavigateBack: () -> Unit) {
@@ -334,11 +335,9 @@ private fun PinnedPlaylistDialog(
                 )
                 if (loadFailed) {
                     Text(stringResource(Res.string.android_auto_playlists_load_failed), color = MaterialTheme.colorScheme.error)
-                    TextButton(
+                    GlassTextButton(
                         onClick = onRetry,
-                        enabled = !loading,
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text(stringResource(Res.string.retry)) }
+                        enabled = !loading) { Text(stringResource(Res.string.retry)) }
                 }
                 if (loading) {
                     LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
@@ -407,20 +406,16 @@ private fun PinnedPlaylistDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            GlassTextButton(
                 onClick = onSave,
-                modifier = Modifier.tvFocusHighlight(RoundedCornerShape(100.dp)),
-                shapes = ButtonDefaults.shapes(),
-            ) {
+                modifier = Modifier.tvFocusHighlight(RoundedCornerShape(100.dp))) {
                 Text(stringResource(Res.string.save))
             }
         },
         dismissButton = {
-            TextButton(
+            GlassTextButton(
                 onClick = onDismiss,
-                modifier = Modifier.tvFocusHighlight(RoundedCornerShape(100.dp)),
-                shapes = ButtonDefaults.shapes(),
-            ) {
+                modifier = Modifier.tvFocusHighlight(RoundedCornerShape(100.dp))) {
                 Text(stringResource(Res.string.cancel))
             }
         },

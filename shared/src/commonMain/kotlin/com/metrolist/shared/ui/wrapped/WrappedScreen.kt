@@ -227,6 +227,9 @@ import kotlin.math.roundToInt
 import kotlin.time.Clock
 import kotlin.time.Instant
 import com.metrolist.shared.ui.utils.ScrollReveal
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 internal enum class WrappedChapter {
     COVER,
@@ -424,8 +427,8 @@ fun WrappedScreen(
             if (loadFailed || result == null || result.totals.playCount == 0) {
                 Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
                     if (showBackButton || desktopLayout) {
-                        IconButton(onClick = onBack, modifier = Modifier.padding(8.dp)) {
-                            Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
+                        GlassIconButton(onClick = onBack, modifier = Modifier.padding(8.dp)) {
+                            Icon(IosTabIcons.ChevronLeft, stringResource(Res.string.back))
                         }
                     }
                     when {
@@ -769,8 +772,8 @@ private fun WrappedReport(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    IconButton(onClick = onBack) {
-                        Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
+                    GlassIconButton(onClick = onBack) {
+                        Icon(IosTabIcons.ChevronLeft, stringResource(Res.string.back))
                     }
                     Text(
                         stringResource(Res.string.wrapped),
@@ -780,17 +783,15 @@ private fun WrappedReport(
                         overflow = TextOverflow.Ellipsis,
                     )
                     WrappedSoundtrackButton(soundtrack, foreground, MaterialTheme.colorScheme.surface)
-                    FilledTonalButton(onClick = { sharing = true }, shapes = ButtonDefaults.shapes()) {
+                    GlassButton(onClick = { sharing = true }) {
                         Icon(MetrolistIcons.Outlined.Share, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(Res.string.wrapped_share_summary))
                     }
                     if (onExportVideo != null) {
-                        FilledTonalButton(
+                        GlassButton(
                             onClick = ::exportVideo,
-                            enabled = !exportingVideo,
-                            shapes = ButtonDefaults.shapes(),
-                        ) {
+                            enabled = !exportingVideo) {
                             Text(
                                 text =
                                     if (exportingVideo) {
@@ -955,18 +956,16 @@ private fun WrappedReport(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (showBackButton) {
-                    IconButton(onClick = onBack) {
-                        Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
+                    GlassIconButton(onClick = onBack) {
+                        Icon(IosTabIcons.ChevronLeft, stringResource(Res.string.back))
                     }
                 }
                 WrappedChapterRail(chapters.size, pager.currentPage, { progress.value }, Modifier.weight(1f)) { moveTo(it) }
                 WrappedSoundtrackButton(soundtrack, foreground, palette.background)
                 if (onExportVideo != null) {
-                    FilledTonalButton(
+                    GlassButton(
                         onClick = ::exportVideo,
-                        enabled = !exportingVideo,
-                        shapes = ButtonDefaults.shapes(),
-                    ) {
+                        enabled = !exportingVideo) {
                         Text(
                             text =
                                 if (exportingVideo) {
@@ -1945,12 +1944,9 @@ private fun WrappedSummary(
         visible,
         motionEnabled,
     )
-    Button(
+    GlassButton(
         onClick = onShare,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
-        shapes = ButtonDefaults.shapes(),
-        colors = ButtonDefaults.buttonColors(containerColor = palette.ink, contentColor = palette.background),
-    ) {
+        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
         Icon(MetrolistIcons.Outlined.Share, null)
         Spacer(Modifier.width(10.dp))
         Text(stringResource(Res.string.wrapped_share_summary), style = wrappedLabelStyle(), maxLines = 1)

@@ -122,6 +122,9 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.TimeSource
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 internal fun MobileAlbumScreen(
@@ -171,7 +174,7 @@ internal fun MobileAlbumScreen(
                 verticalArrangement = Arrangement.Center,
             ) {
                 Text(loadError ?: errorText)
-                Button(onClick = loader::load, modifier = Modifier.padding(top = 12.dp), shapes = ButtonDefaults.shapes()) {
+                GlassButton(onClick = loader::load, modifier = Modifier.padding(top = 12.dp)) {
                     Text(stringResource(Res.string.retry))
                 }
             }
@@ -203,7 +206,7 @@ internal fun MobileAlbumScreen(
                 header =
                     if (loader.failed) {
                         {
-                            Button(onClick = loader::load, modifier = Modifier.padding(16.dp), shapes = ButtonDefaults.shapes()) {
+                            GlassButton(onClick = loader::load, modifier = Modifier.padding(16.dp)) {
                                 Text(stringResource(Res.string.retry))
                             }
                         }
@@ -268,12 +271,10 @@ internal fun MobileAlbumScreen(
                             val key = occurrenceKey(song)
                             Checkbox(checked = selection.isSelected(key), onCheckedChange = { selection.toggle(key) })
                         } else {
-                            IconButton(
+                            GlassIconButton(
                                 modifier = Modifier.navigationPopupSource(),
-                                onClick = { onSongMenu(song) },
-                                shapes = IconButtonDefaults.shapes(),
-                            ) {
-                                Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.more_options))
+                                onClick = { onSongMenu(song) }) {
+                                Icon(IosTabIcons.Ellipsis, stringResource(Res.string.more_options))
                             }
                         }
                     }
@@ -327,7 +328,7 @@ internal fun MobileArtistScreen(
             verticalArrangement = Arrangement.Center,
         ) {
             Text(loadError ?: errorText)
-            Button(onClick = loader::load, modifier = Modifier.padding(top = 12.dp), shapes = ButtonDefaults.shapes()) {
+            GlassButton(onClick = loader::load, modifier = Modifier.padding(top = 12.dp)) {
                 Text(stringResource(Res.string.retry))
             }
         }
@@ -624,7 +625,7 @@ internal fun MobilePlaylistScreen(
                 verticalArrangement = Arrangement.Center,
             ) {
                 Text(loadError ?: errorText)
-                Button(onClick = { reloadKey++ }, modifier = Modifier.padding(top = 12.dp), shapes = ButtonDefaults.shapes()) {
+                GlassButton(onClick = { reloadKey++ }, modifier = Modifier.padding(top = 12.dp)) {
                     Text(stringResource(Res.string.retry))
                 }
             }
@@ -835,7 +836,7 @@ internal fun MobilePlaylistScreen(
                 paginationContent = {
                     if (page?.hasMore == true) {
                         if (pageFailed) {
-                            Button(
+                            GlassButton(
                                 onClick = {
                                     pageFailed = false
                                     scope.launch {
@@ -847,9 +848,7 @@ internal fun MobilePlaylistScreen(
                                             pageFailed = true
                                         }
                                     }
-                                },
-                                shapes = ButtonDefaults.shapes(),
-                            ) {
+                                }) {
                                 Text(stringResource(Res.string.retry))
                             }
                         } else {
@@ -948,13 +947,11 @@ internal fun MobilePlaylistScreen(
                             val occurrenceKey = displayedRows[index].second
                             Checkbox(checked = selection.isSelected(occurrenceKey), onCheckedChange = { selection.toggle(occurrenceKey) })
                         } else {
-                            IconButton(
+                            GlassIconButton(
                                 modifier = Modifier.navigationPopupSource(),
                                 onClick = { onSongMenu(song) },
-                                enabled = !reorderMode,
-                                shapes = IconButtonDefaults.shapes(),
-                            ) {
-                                Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.more_options))
+                                enabled = !reorderMode) {
+                                Icon(IosTabIcons.Ellipsis, stringResource(Res.string.more_options))
                             }
                         }
                     }

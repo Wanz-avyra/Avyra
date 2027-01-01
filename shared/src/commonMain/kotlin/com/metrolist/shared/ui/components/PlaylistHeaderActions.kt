@@ -41,6 +41,7 @@ import com.metrolist.shared.generated.resources.remove_from_favorites
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun PlaylistHeaderActions(
@@ -64,7 +65,7 @@ fun PlaylistHeaderActions(
             Spacer(Modifier.weight(1f))
         }
         if (onFavorite != null) {
-            IconButton(
+            GlassIconButton(
                 onClick = onFavorite,
                 modifier =
                     Modifier
@@ -76,11 +77,9 @@ fun PlaylistHeaderActions(
                             } else {
                                 Modifier.liquidGlass(CircleShape, tintAlpha = 0.35f)
                             },
-                        ).tvFocusHighlight(CircleShape),
-                shapes = IconButtonDefaults.shapes(),
-            ) {
+                        ).tvFocusHighlight(CircleShape)) {
                 Icon(
-                    if (isFavorite) MetrolistIcons.Filled.Favorite else MetrolistIcons.Default.FavoriteBorder,
+                    if (isFavorite) IosTabIcons.HeartFill else IosTabIcons.Heart,
                     stringResource(if (isFavorite) Res.string.remove_from_favorites else Res.string.add_to_favorites),
                     Modifier.size(20.dp),
                     tint =
@@ -117,7 +116,7 @@ internal fun HeaderPlaybackButtons(
     ) {
         order.forEach { isPlay ->
             val label = if (isPlay) playLabel else shuffleLabel
-            val icon = if (isPlay) MetrolistIcons.Default.PlayArrow else MetrolistIcons.Rounded.Shuffle
+            val icon = if (isPlay) IosTabIcons.PlayFill else MetrolistIcons.Rounded.Shuffle
             val callback = if (isPlay) onPlayAll else onShuffle
             val filled = isPlay || !tonalShuffle
             val buttonModifier =

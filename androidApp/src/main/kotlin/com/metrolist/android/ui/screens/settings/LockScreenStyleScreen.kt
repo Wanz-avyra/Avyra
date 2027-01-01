@@ -106,6 +106,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 import org.koin.core.context.GlobalContext
+import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 /** Internal destinations of the lock-screen style settings flow. */
 private sealed interface LockStyleNav {
@@ -641,7 +643,7 @@ internal fun LockOptionDialog(
                         )
                         if (index == selectedIndex) {
                             Icon(
-                                imageVector = MetrolistIcons.Filled.Check,
+                                imageVector = IosTabIcons.Check,
                                 contentDescription = null,
                                 tint = Color.White,
                                 modifier = Modifier.size(20.dp),
@@ -652,7 +654,7 @@ internal fun LockOptionDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
+            GlassTextButton(onClick = onDismiss) {
                 Text(text = "Tutup", color = Color.White)
             }
         },
@@ -715,7 +717,7 @@ internal fun LockFontPickerScreen(
                             )
                             if (option.id == currentId) {
                                 Icon(
-                                    imageVector = MetrolistIcons.Filled.Check,
+                                    imageVector = IosTabIcons.Check,
                                     contentDescription = null,
                                     tint = Color.White,
                                     modifier = Modifier.size(20.dp),
@@ -904,7 +906,7 @@ private fun LockStylePickerScreen(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = MetrolistIcons.Filled.Add,
+                    imageVector = IosTabIcons.Plus,
                     contentDescription = null,
                     tint = Color.White,
                     modifier = Modifier.size(26.dp),
@@ -950,7 +952,7 @@ private fun LockStylePickerScreen(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = MetrolistIcons.Outlined.Refresh,
+                    imageVector = IosTabIcons.ArrowClockwise,
                     contentDescription = null,
                     tint = Color.White,
                     modifier = Modifier.size(24.dp),

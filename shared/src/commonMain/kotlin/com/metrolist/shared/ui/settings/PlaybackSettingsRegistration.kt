@@ -27,6 +27,7 @@ import com.metrolist.shared.utils.semitonesToPlaybackPitch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSettingsHost) {
@@ -55,7 +56,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
         id = SettingsPageId.PLAYER,
         title = stringResource(Res.string.player_settings_title),
         subtitle = stringResource(Res.string.settings_player_audio_description),
-        icon = MetrolistIcons.Outlined.PlayArrow,
+        icon = IosTabIcons.PlayFill,
         tone = SettingsTone.ROSE,
     ) {
         group("cast", stringResource(Res.string.settings_cast_title)) {
@@ -102,7 +103,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 title = stringResource(Res.string.sponsorblock_podcasts),
                 description = stringResource(Res.string.sponsorblock_podcasts_description),
                 checked = settings.sponsorBlockEnabled,
-                icon = MetrolistIcons.Filled.SkipNext,
+                icon = IosTabIcons.SkipNextFill,
             ) { settings.sponsorBlockEnabled = it }
             switch(
                 id = "skipSilence",
@@ -126,7 +127,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                         },
                     checked = settings.skipSilenceInstant,
                     enabled = settings.skipSilence,
-                    icon = MetrolistIcons.Filled.PlayArrow,
+                    icon = IosTabIcons.PlayFill,
                 ) {
                     settings.skipSilenceInstant = it
                     host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
@@ -137,7 +138,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 title = stringResource(Res.string.keep_paused_on_song_change),
                 description = stringResource(Res.string.keep_paused_on_song_change_description),
                 checked = settings.keepPausedOnSongChange,
-                icon = MetrolistIcons.Filled.Pause,
+                icon = IosTabIcons.PauseFill,
             ) { settings.keepPausedOnSongChange = it }
             if (host.platform == SettingsPlatform.ANDROID) {
                 switch(
@@ -153,7 +154,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 title = stringResource(Res.string.auto_skip_next_on_error),
                 description = stringResource(Res.string.auto_skip_next_on_error_desc),
                 checked = settings.autoSkipNextOnError,
-                icon = MetrolistIcons.Filled.SkipNext,
+                icon = IosTabIcons.SkipNextFill,
             ) { settings.autoSkipNextOnError = it }
             inlineSlider(
                 id = "seekDuration",
@@ -216,7 +217,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     range = 0.5f..2f,
                     steps = 29,
                     enabled = host.playbackSpeedEnabled,
-                    icon = MetrolistIcons.Filled.PlayArrow,
+                    icon = IosTabIcons.PlayFill,
                 ) { value ->
                     val rounded = (value * 20).roundToInt() / 20f
                     settings.playbackSpeed = rounded
@@ -456,7 +457,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                         title = stringResource(Res.string.replace_system_previous_with_like),
                         description = stringResource(Res.string.replace_system_previous_with_like_desc),
                         checked = settings.replaceSystemPreviousWithLike,
-                        icon = MetrolistIcons.Filled.Favorite,
+                        icon = IosTabIcons.HeartFill,
                     ) { settings.replaceSystemPreviousWithLike = it }
                 }
                 switch(
@@ -471,7 +472,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     title = stringResource(Res.string.pause_music_when_media_is_muted),
                     description = stringResource(Res.string.pause_music_when_media_is_muted_desc),
                     checked = settings.pauseOnMute,
-                    icon = MetrolistIcons.Filled.Pause,
+                    icon = IosTabIcons.PauseFill,
                 ) { settings.pauseOnMute = it }
                 val choices =
                     listOf(

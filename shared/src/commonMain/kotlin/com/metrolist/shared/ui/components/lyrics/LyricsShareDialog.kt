@@ -122,6 +122,8 @@ import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.components.GlassTextButton
 
 @Composable
 fun LyricsShareDialog(
@@ -424,11 +426,9 @@ fun LyricsShareDialog(
                                     onValueChange = { style = style.copy(contentScale = it) },
                                     enabled = !busy,
                                 )
-                                TextButton(
+                                GlassTextButton(
                                     enabled = !busy,
-                                    onClick = { style = style.copy(textScale = 1f, contentScale = 1f) },
-                                    shapes = ButtonDefaults.shapes(),
-                                ) {
+                                    onClick = { style = style.copy(textScale = 1f, contentScale = 1f) }) {
                                     Text(stringResource(Res.string.lyrics_share_auto_fit))
                                 }
                             }
@@ -523,20 +523,16 @@ fun LyricsShareDialog(
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    TextButton(
+                    GlassTextButton(
                         enabled = !busy,
-                        onClick = onDismiss,
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text(stringResource(Res.string.cancel)) }
-                    Button(
+                        onClick = onDismiss) { Text(stringResource(Res.string.cancel)) }
+                    GlassButton(
                         enabled = !busy,
                         onClick = {
                             onShareText(shareText)
                             onDismiss()
-                        },
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text(stringResource(Res.string.share_as_text)) }
-                    Button(
+                        }) { Text(stringResource(Res.string.share_as_text)) }
+                    GlassButton(
                         enabled = bitmap != null && !busy,
                         onClick = {
                             busy = true
@@ -581,18 +577,14 @@ fun LyricsShareDialog(
                                     busy = false
                                 }
                             }
-                        },
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text(if (storyMode && !useStoryLayout) stringResource(Res.string.share) else exportLabel) }
+                        }) { Text(if (storyMode && !useStoryLayout) stringResource(Res.string.share) else exportLabel) }
                     if (onExportVideo != null) {
-                        Button(
+                        GlassButton(
                             enabled = !busy,
                             onClick = {
                                 studioError = null
                                 showVideoStudio = true
-                            },
-                            shapes = ButtonDefaults.shapes(),
-                        ) { Text("Studio Video Lirik") }
+                            }) { Text("Studio Video Lirik") }
                     }
                 }
             }

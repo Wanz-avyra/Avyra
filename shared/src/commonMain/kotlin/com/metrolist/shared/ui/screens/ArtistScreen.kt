@@ -200,6 +200,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun ArtistScreen(
@@ -326,15 +330,15 @@ private fun ArtistScreenLayout(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(errorMessage, color = MaterialTheme.colorScheme.error, modifier = Modifier.weight(1f))
-                TextButton(onClick = onRefresh, enabled = !isLoading, shapes = ButtonDefaults.shapes()) {
+                GlassTextButton(onClick = onRefresh, enabled = !isLoading) {
                     Text(stringResource(Res.string.retry))
                 }
             }
         }
         if (!hasContent && !isLoading && onBackClick != null) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBackClick, shapes = IconButtonDefaults.shapes()) {
-                    Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
+                GlassIconButton(onClick = onBackClick) {
+                    Icon(IosTabIcons.ChevronLeft, stringResource(Res.string.back))
                 }
             }
         }
@@ -348,7 +352,7 @@ private fun ArtistScreenLayout(
                     ) {
                         Text(stringResource(Res.string.error_occurred), color = MaterialTheme.colorScheme.error)
                         Text(errorMessage?.takeIf(String::isNotBlank) ?: stringResource(Res.string.error_unknown))
-                        Button(onClick = onRefresh, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.retry)) }
+                        GlassButton(onClick = onRefresh) { Text(stringResource(Res.string.retry)) }
                     }
                 }
 
@@ -689,13 +693,11 @@ private fun ArtistScreenContent(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 if (onBackClick != null) {
-                    IconButton(
+                    GlassIconButton(
                         onClick = onBackClick,
-                        modifier = buttonModifier.size(48.dp).clip(CircleShape).background(chipBackground, CircleShape),
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
+                        modifier = buttonModifier.size(48.dp).clip(CircleShape).background(chipBackground, CircleShape)) {
                         Icon(
-                            MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                            IosTabIcons.ChevronLeft,
                             stringResource(Res.string.back),
                             tint = iconColor,
                             modifier = Modifier.size(22.dp),
@@ -725,13 +727,11 @@ private fun ArtistScreenContent(
                     Spacer(Modifier.weight(1f))
                 }
                 if (onRefreshClick != null) {
-                    IconButton(
+                    GlassIconButton(
                         onClick = onRefreshClick,
-                        modifier = buttonModifier.size(48.dp).clip(CircleShape).background(chipBackground, CircleShape),
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
+                        modifier = buttonModifier.size(48.dp).clip(CircleShape).background(chipBackground, CircleShape)) {
                         Icon(
-                            MetrolistIcons.Outlined.Refresh,
+                            IosTabIcons.ArrowClockwise,
                             stringResource(Res.string.artist_refresh),
                             tint = iconColor,
                             modifier = Modifier.size(22.dp),
@@ -739,13 +739,11 @@ private fun ArtistScreenContent(
                     }
                 }
                 if (barMenuClick != null) {
-                    IconButton(
+                    GlassIconButton(
                         onClick = barMenuClick,
-                        modifier = buttonModifier.navigationPopupSource().size(48.dp).clip(CircleShape).background(chipBackground, CircleShape),
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
+                        modifier = buttonModifier.navigationPopupSource().size(48.dp).clip(CircleShape).background(chipBackground, CircleShape)) {
                         Icon(
-                            MetrolistIcons.Default.MoreVert,
+                            IosTabIcons.Ellipsis,
                             stringResource(Res.string.artist_actions),
                             tint = iconColor,
                             modifier = Modifier.size(22.dp),
@@ -1181,7 +1179,7 @@ private fun ArtistHeader(
                             containerColor = pillContainer,
                             contentColor = pillContent,
                         )
-                    val subscribeIcon = if (isSubscribed) MetrolistIcons.Filled.Check else MetrolistIcons.Filled.Add
+                    val subscribeIcon = if (isSubscribed) IosTabIcons.Check else IosTabIcons.Plus
 
                     if (useCompactControls) {
                         // Phones get one row that always fits: the labeled actions share the free width
@@ -1193,51 +1191,39 @@ private fun ArtistHeader(
                         ) {
                             if (showSubscribe) {
                                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                                    FilledTonalButton(
+                                    GlassTextButton(
                                         onClick = onSubscribeClick,
                                         enabled = actionsEnabled,
                                         modifier = Modifier.fillMaxWidth().height(pillHeight),
-                                        contentPadding = pillPadding,
-                                        shapes = leadingShapes,
-                                        colors = subscribeColors,
-                                    ) {
+                                        contentPadding = pillPadding) {
                                         ArtistPillLabel(subscribeIcon, subscribeLabel, FontWeight.SemiBold, fitWidth = true)
                                     }
                                     SubscribeConfetti(subscribeSuccessCount, Modifier.matchParentSize())
                                 }
                             }
-                            Button(
+                            GlassButton(
                                 onClick = onPlayAllClick,
                                 enabled = actionsEnabled,
                                 modifier = Modifier.weight(1f).height(pillHeight),
-                                contentPadding = pillPadding,
-                                shapes = playShapes,
-                                colors = playColors,
-                            ) {
-                                ArtistPillLabel(MetrolistIcons.Filled.PlayArrow, playLabel, FontWeight.Bold, fitWidth = true)
+                                contentPadding = pillPadding) {
+                                ArtistPillLabel(IosTabIcons.PlayFill, playLabel, FontWeight.Bold, fitWidth = true)
                             }
-                            FilledTonalButton(
+                            GlassButton(
                                 onClick = onShuffleClick,
                                 enabled = actionsEnabled,
                                 modifier = Modifier.size(pillHeight),
-                                contentPadding = PaddingValues(0.dp),
-                                shapes = middleShapes,
-                                colors = pillColors,
-                            ) {
+                                contentPadding = PaddingValues(0.dp)) {
                                 Icon(
                                     imageVector = MetrolistIcons.Rounded.Shuffle,
                                     contentDescription = shuffleLabel,
                                     modifier = Modifier.size(24.dp),
                                 )
                             }
-                            FilledTonalButton(
+                            GlassButton(
                                 onClick = onMixClick,
                                 enabled = actionsEnabled,
                                 modifier = Modifier.size(pillHeight),
-                                contentPadding = PaddingValues(0.dp),
-                                shapes = trailingShapes,
-                                colors = pillColors,
-                            ) {
+                                contentPadding = PaddingValues(0.dp)) {
                                 Icon(
                                     imageVector = MetrolistIcons.Outlined.Radio,
                                     contentDescription = radioLabel,
@@ -1257,15 +1243,12 @@ private fun ArtistHeader(
                                     buttonGroupContent = {
                                         val interactionSource = remember { MutableInteractionSource() }
                                         Box(contentAlignment = Alignment.Center) {
-                                            FilledTonalButton(
+                                            GlassTextButton(
                                                 onClick = onSubscribeClick,
                                                 enabled = actionsEnabled,
                                                 interactionSource = interactionSource,
                                                 modifier = Modifier.animateWidth(interactionSource).height(pillHeight),
-                                                contentPadding = pillPadding,
-                                                shapes = leadingShapes,
-                                                colors = subscribeColors,
-                                            ) {
+                                                contentPadding = pillPadding) {
                                                 ArtistPillLabel(subscribeIcon, subscribeLabel, FontWeight.SemiBold)
                                             }
                                             SubscribeConfetti(subscribeSuccessCount, Modifier.matchParentSize())
@@ -1284,16 +1267,13 @@ private fun ArtistHeader(
                             customItem(
                                 buttonGroupContent = {
                                     val interactionSource = remember { MutableInteractionSource() }
-                                    Button(
+                                    GlassButton(
                                         onClick = onPlayAllClick,
                                         enabled = actionsEnabled,
                                         interactionSource = interactionSource,
                                         modifier = Modifier.animateWidth(interactionSource).height(pillHeight),
-                                        contentPadding = pillPadding,
-                                        shapes = playShapes,
-                                        colors = playColors,
-                                    ) {
-                                        ArtistPillLabel(MetrolistIcons.Filled.PlayArrow, playLabel, FontWeight.Bold)
+                                        contentPadding = pillPadding) {
+                                        ArtistPillLabel(IosTabIcons.PlayFill, playLabel, FontWeight.Bold)
                                     }
                                 },
                                 menuContent = {
@@ -1308,15 +1288,12 @@ private fun ArtistHeader(
                             customItem(
                                 buttonGroupContent = {
                                     val interactionSource = remember { MutableInteractionSource() }
-                                    FilledTonalButton(
+                                    GlassButton(
                                         onClick = onShuffleClick,
                                         enabled = actionsEnabled,
                                         interactionSource = interactionSource,
                                         modifier = Modifier.animateWidth(interactionSource).height(pillHeight),
-                                        contentPadding = pillPadding,
-                                        shapes = middleShapes,
-                                        colors = pillColors,
-                                    ) {
+                                        contentPadding = pillPadding) {
                                         ArtistPillLabel(MetrolistIcons.Rounded.Shuffle, shuffleLabel, FontWeight.SemiBold)
                                     }
                                 },
@@ -1332,15 +1309,12 @@ private fun ArtistHeader(
                             customItem(
                                 buttonGroupContent = {
                                     val interactionSource = remember { MutableInteractionSource() }
-                                    FilledTonalButton(
+                                    GlassButton(
                                         onClick = onMixClick,
                                         enabled = actionsEnabled,
                                         interactionSource = interactionSource,
                                         modifier = Modifier.animateWidth(interactionSource).height(pillHeight),
-                                        contentPadding = pillPadding,
-                                        shapes = trailingShapes,
-                                        colors = pillColors,
-                                    ) {
+                                        contentPadding = pillPadding) {
                                         ArtistPillLabel(MetrolistIcons.Outlined.Radio, radioLabel, FontWeight.SemiBold)
                                     }
                                 },
@@ -1369,7 +1343,7 @@ private fun ArtistHeader(
                             ),
                     ) {
                         Icon(
-                            imageVector = MetrolistIcons.Default.MoreVert,
+                            imageVector = IosTabIcons.Ellipsis,
                             contentDescription = stringResource(Res.string.artist_actions),
                             modifier = Modifier.size(20.dp),
                         )
@@ -1544,13 +1518,11 @@ private fun ArtistUnblockButton(
     horizontalPadding: Dp,
     enabled: Boolean = true,
 ) {
-    FilledTonalButton(
+    GlassButton(
         onClick = onClick,
         enabled = enabled,
         modifier = Modifier.height(48.dp),
-        contentPadding = PaddingValues(horizontal = horizontalPadding),
-        shapes = ButtonDefaults.shapes(),
-    ) {
+        contentPadding = PaddingValues(horizontal = horizontalPadding)) {
         Icon(MetrolistIcons.Filled.Remove, null, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(8.dp))
         Text(stringResource(Res.string.unblock), fontWeight = FontWeight.Bold, maxLines = 1)
@@ -1648,8 +1620,8 @@ private fun ArtistSectionContent(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         if (onPlayItem != null) {
-                            Button(onClick = { onPlayItem(release) }, shapes = ButtonDefaults.shapes()) {
-                                Icon(MetrolistIcons.Filled.PlayArrow, null, modifier = Modifier.size(20.dp))
+                            GlassButton(onClick = { onPlayItem(release) }) {
+                                Icon(IosTabIcons.PlayFill, null, modifier = Modifier.size(20.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text(stringResource(Res.string.play))
                             }
@@ -1952,7 +1924,7 @@ private fun ArtistWideSpotlightSection(
                                     shape = CircleShape,
                                 ) {
                                     Icon(
-                                        imageVector = MetrolistIcons.Filled.PlayArrow,
+                                        imageVector = IosTabIcons.PlayFill,
                                         contentDescription = stringResource(Res.string.play),
                                         modifier = Modifier.size(18.dp),
                                     )
@@ -2106,13 +2078,11 @@ private fun ArtistCompactSongColumn(
                             }
                         }
                         if (onLikeSong != null) {
-                            IconButton(
+                            GlassIconButton(
                                 onClick = { onLikeSong(song) },
-                                modifier = Modifier.size(34.dp),
-                                shapes = IconButtonDefaults.shapes(),
-                            ) {
+                                modifier = Modifier.size(34.dp)) {
                                 Icon(
-                                    imageVector = if (isLiked) MetrolistIcons.Filled.Favorite else MetrolistIcons.Outlined.FavoriteBorder,
+                                    imageVector = if (isLiked) IosTabIcons.HeartFill else IosTabIcons.Heart,
                                     contentDescription = stringResource(if (isLiked) Res.string.unlike else Res.string.action_like),
                                     tint =
                                         if (isCurrent) {
@@ -2126,13 +2096,11 @@ private fun ArtistCompactSongColumn(
                                 )
                             }
                         }
-                        IconButton(
+                        GlassIconButton(
                             onClick = { onSongMenu(song) },
-                            modifier = Modifier.size(34.dp).navigationPopupSource(),
-                            shapes = IconButtonDefaults.shapes(),
-                        ) {
+                            modifier = Modifier.size(34.dp).navigationPopupSource()) {
                             Icon(
-                                imageVector = MetrolistIcons.Default.MoreVert,
+                                imageVector = IosTabIcons.Ellipsis,
                                 contentDescription = stringResource(Res.string.artist_actions),
                                 tint = colors.subtitle,
                                 modifier = Modifier.size(18.dp),
@@ -2286,9 +2254,9 @@ private fun ArtistSongListItem(
             overflow = TextOverflow.Ellipsis,
         )
         if (onLikeClick != null) {
-            IconButton(onClick = onLikeClick, modifier = Modifier.size(48.dp), shapes = IconButtonDefaults.shapes()) {
+            GlassIconButton(onClick = onLikeClick, modifier = Modifier.size(48.dp)) {
                 Icon(
-                    imageVector = if (isLiked) MetrolistIcons.Filled.Favorite else MetrolistIcons.Outlined.FavoriteBorder,
+                    imageVector = if (isLiked) IosTabIcons.HeartFill else IosTabIcons.Heart,
                     contentDescription = stringResource(if (isLiked) Res.string.unlike else Res.string.action_like),
                     tint =
                         if (isCurrent) {
@@ -2302,9 +2270,9 @@ private fun ArtistSongListItem(
                 )
             }
         }
-        IconButton(onClick = onMenuClick, modifier = Modifier.size(48.dp).navigationPopupSource(), shapes = IconButtonDefaults.shapes()) {
+        GlassIconButton(onClick = onMenuClick, modifier = Modifier.size(48.dp).navigationPopupSource()) {
             Icon(
-                MetrolistIcons.Default.MoreVert,
+                IosTabIcons.Ellipsis,
                 stringResource(Res.string.artist_actions),
                 tint = subtitleColor,
             )
@@ -2365,7 +2333,7 @@ private fun ArtistAboutCard(
                     ) {
                         ArtistAboutCardText(artist, description, descriptionLines, Modifier.weight(1f))
                         Icon(
-                            MetrolistIcons.AutoMirrored.Filled.ArrowForward,
+                            IosTabIcons.ChevronRight,
                             contentDescription = null,
                             modifier = Modifier.padding(bottom = 2.dp).size(28.dp),
                             tint = MaterialTheme.colorScheme.onSurface,

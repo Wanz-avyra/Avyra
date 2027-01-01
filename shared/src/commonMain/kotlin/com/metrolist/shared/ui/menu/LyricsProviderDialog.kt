@@ -80,6 +80,8 @@ import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.formatDuration
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun LyricsProviderDialog(
@@ -104,8 +106,8 @@ fun LyricsProviderDialog(
                     style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.weight(1f),
                 )
-                IconButton(onClick = dismiss, shapes = IconButtonDefaults.shapes()) {
-                    Icon(MetrolistIcons.Default.Close, stringResource(Res.string.close))
+                GlassIconButton(onClick = dismiss) {
+                    Icon(IosTabIcons.XMark, stringResource(Res.string.close))
                 }
             }
         },
@@ -247,14 +249,11 @@ private fun ExpandButton(
     onClick: () -> Unit,
 ) {
     val state = stringResource(if (expanded) Res.string.expanded else Res.string.collapsed)
-    IconButton(
+    GlassIconButton(
         onClick = onClick,
-        shapes = IconButtonDefaults.shapes(),
-        colors = IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        modifier = Modifier.tvFocusHighlight().semantics { stateDescription = state },
-    ) {
+        modifier = Modifier.tvFocusHighlight().semantics { stateDescription = state }) {
         Icon(
-            if (expanded) MetrolistIcons.Outlined.KeyboardArrowUp else MetrolistIcons.Outlined.KeyboardArrowDown,
+            if (expanded) IosTabIcons.ChevronUp else IosTabIcons.ChevronDown,
             stringResource(if (expanded) Res.string.collapse else Res.string.expand),
         )
     }

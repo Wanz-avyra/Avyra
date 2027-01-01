@@ -80,15 +80,16 @@ import com.metrolist.shared.ui.components.obsidianGlassCard
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.UUID
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 private val ComicAccent = Color(0xFFF59E0B)
 private val ComicAccentAlt = Color(0xFFEF4444)
 private val ComicBg = Color(0xFF070609)
 
 private enum class ComicTab(val label: String, val icon: ImageVector) {
-    HOME("Beranda", MetrolistIcons.Filled.Home),
+    HOME("Beranda", IosTabIcons.HouseFill),
     EXPLORE("Jelajah", MetrolistIcons.Filled.Bookmark),
-    LIBRARY("Koleksi", MetrolistIcons.Filled.Favorite),
+    LIBRARY("Koleksi", IosTabIcons.HeartFill),
 }
 
 private sealed class ComicOverlay {
@@ -554,7 +555,7 @@ private fun ComicTopBar(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-            ComicGlassIcon(MetrolistIcons.Filled.Close, "Tutup pencarian", onToggleSearch)
+            ComicGlassIcon(IosTabIcons.XMark, "Tutup pencarian", onToggleSearch)
         } else {
             Column(modifier = Modifier.weight(1f)) {
                 Row(
@@ -591,7 +592,7 @@ private fun ComicTopBar(
                 )
             }
             ComicGlassIcon(MetrolistIcons.Filled.MusicNote, "Mode Musik", onSwitchToMusic)
-            ComicGlassIcon(MetrolistIcons.Filled.Search, "Cari Komik", onToggleSearch)
+            ComicGlassIcon(IosTabIcons.Magnifier, "Cari Komik", onToggleSearch)
         }
     }
 }
@@ -892,7 +893,7 @@ private fun ComicHeroCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Icon(MetrolistIcons.Filled.PlayArrow, null, tint = Color.White, modifier = Modifier.size(18.dp))
+                    Icon(IosTabIcons.PlayFill, null, tint = Color.White, modifier = Modifier.size(18.dp))
                     Text("Baca", color = Color.White, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                 }
             }
@@ -1191,7 +1192,7 @@ private fun ComicLibraryTab(
                             Text("${h.readChapters.size} chapter dibaca", color = Color.White.copy(alpha = 0.50f), fontSize = 11.sp)
                         }
                         Icon(
-                            imageVector = MetrolistIcons.Filled.Delete,
+                            imageVector = IosTabIcons.Trash,
                             contentDescription = "Hapus riwayat",
                             tint = Color.White.copy(alpha = 0.50f),
                             modifier = Modifier.size(32.dp).clip(CircleShape).clickable { onRemoveHistory(h.comicSlug) }.padding(6.dp),
@@ -1286,11 +1287,11 @@ private fun ComicDetailPage(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                ComicGlassIcon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, "Kembali", onBack)
+                ComicGlassIcon(IosTabIcons.ChevronLeft, "Kembali", onBack)
                 val d = detail
                 if (d != null) {
                     ComicGlassIcon(
-                        icon = if (isBookmarked) MetrolistIcons.Filled.Favorite else MetrolistIcons.Filled.FavoriteBorder,
+                        icon = if (isBookmarked) IosTabIcons.HeartFill else IosTabIcons.Heart,
                         desc = "Favorit",
                         onClick = { onToggleBookmark(d) },
                     )
@@ -1370,7 +1371,7 @@ private fun ComicDetailPage(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.Center,
                                 ) {
-                                    Icon(MetrolistIcons.Filled.PlayArrow, null, tint = Color.White, modifier = Modifier.size(22.dp))
+                                    Icon(IosTabIcons.PlayFill, null, tint = Color.White, modifier = Modifier.size(22.dp))
                                     Spacer(Modifier.width(6.dp))
                                     Text(
                                         text =
@@ -1452,7 +1453,7 @@ private fun ComicDetailPage(
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Icon(
-                                        imageVector = if (read) MetrolistIcons.Filled.Check else MetrolistIcons.Filled.PlayArrow,
+                                        imageVector = if (read) IosTabIcons.Check else IosTabIcons.PlayFill,
                                         contentDescription = null,
                                         tint = if (read) Color.Black else Color.White,
                                         modifier = Modifier.size(16.dp),
@@ -1628,7 +1629,7 @@ private fun ComicReaderPage(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                ComicGlassIcon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, "Kembali", onBack)
+                ComicGlassIcon(IosTabIcons.ChevronLeft, "Kembali", onBack)
                 Column(modifier = Modifier.weight(1f)) {
                     Text(overlay.comicTitle, color = Color.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(

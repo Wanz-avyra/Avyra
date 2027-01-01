@@ -183,6 +183,9 @@ import com.metrolist.shared.viewmodels.searchPresentation
 import com.valentinilk.shimmer.shimmer
 import kotlinx.coroutines.flow.distinctUntilChanged
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 data class SearchContentText(
     val search: String,
@@ -553,12 +556,10 @@ private fun SearchEmptyState(
                                         modifier = Modifier.weight(1f),
                                         color = MaterialTheme.colorScheme.onSurface,
                                     )
-                                    IconButton(
-                                        onClick = { onHistoryItemInsert(historyItem) },
-                                        shapes = IconButtonDefaults.shapes(),
-                                    ) {
+                                    GlassIconButton(
+                                        onClick = { onHistoryItemInsert(historyItem) }) {
                                         Icon(
-                                            imageVector = MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                                            imageVector = IosTabIcons.ChevronLeft,
                                             contentDescription = text.useSearchText,
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.size(22.dp).rotate(45f),
@@ -619,9 +620,9 @@ private fun RecentSectionTitle(
                 label = progressLabel,
             )
         } else {
-            IconButton(onClick = onClearClick, shapes = IconButtonDefaults.shapes()) {
+            GlassIconButton(onClick = onClearClick) {
                 Icon(
-                    imageVector = MetrolistIcons.Default.Close,
+                    imageVector = IosTabIcons.XMark,
                     contentDescription = text.clearSection(title),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -651,12 +652,12 @@ private fun ConfirmDeleteDialog(
         title = { Text(title) },
         text = { Text(text) },
         confirmButton = {
-            TextButton(onClick = onConfirm, modifier = Modifier.tvFocusHighlight(CircleShape), shapes = ButtonDefaults.shapes()) {
+            GlassTextButton(onClick = onConfirm, modifier = Modifier.tvFocusHighlight(CircleShape)) {
                 Text(textData.delete)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.tvFocusHighlight(CircleShape), shapes = ButtonDefaults.shapes()) {
+            GlassTextButton(onClick = onDismiss, modifier = Modifier.tvFocusHighlight(CircleShape)) {
                 Text(textData.cancel)
             }
         },
@@ -878,7 +879,7 @@ private fun SearchSuggestionRow(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        MetrolistIcons.Outlined.Search,
+                        IosTabIcons.Magnifier,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier.size(18.dp),
@@ -893,12 +894,10 @@ private fun SearchSuggestionRow(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
-            IconButton(
-                onClick = onInsertClick,
-                shapes = IconButtonDefaults.shapes(),
-            ) {
+            GlassIconButton(
+                onClick = onInsertClick) {
                 Icon(
-                    imageVector = MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                    imageVector = IosTabIcons.ChevronLeft,
                     contentDescription = text.useSuggestion,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(22.dp).rotate(45f),
@@ -1140,7 +1139,7 @@ private fun SearchResultsList(
                         searchError?.localizedYouTubeRequestError(Res.string.search_online_failed)
                             ?: stringResource(Res.string.youtube_request_failed),
                     )
-                    TextButton(onClick = { onFilterSelected(selectedFilter) }, shapes = ButtonDefaults.shapes()) {
+                    GlassTextButton(onClick = { onFilterSelected(selectedFilter) }) {
                         Text(stringResource(Res.string.retry))
                     }
                 }
@@ -1197,7 +1196,7 @@ private fun SearchResultsList(
                 item(key = "filtered_results_retry") {
                     Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(stringResource(Res.string.search_load_more_failed))
-                        TextButton(onClick = onRetryLoadMore, shapes = ButtonDefaults.shapes()) {
+                        GlassTextButton(onClick = onRetryLoadMore) {
                             Text(stringResource(Res.string.retry))
                         }
                     }
@@ -1544,12 +1543,10 @@ private fun TopResultCard(
                                     )
                                 }
                                 Spacer(Modifier.weight(1f))
-                                IconButton(
+                                GlassIconButton(
                                     modifier = Modifier.navigationPopupSource(),
-                                    onClick = { onItemLongClick(mainItem) },
-                                    shapes = IconButtonDefaults.shapes(),
-                                ) {
-                                    Icon(MetrolistIcons.Default.MoreVert, contentDescription = stringResource(Res.string.more_options))
+                                    onClick = { onItemLongClick(mainItem) }) {
+                                    Icon(IosTabIcons.Ellipsis, contentDescription = stringResource(Res.string.more_options))
                                 }
                             }
                             if (relatedItems.isNotEmpty()) {
@@ -1707,7 +1704,7 @@ private fun TopResultCard(
                                                     verticalAlignment = Alignment.CenterVertically,
                                                     horizontalArrangement = Arrangement.Center,
                                                 ) {
-                                                    Icon(MetrolistIcons.Default.PlayArrow, null, modifier = Modifier.size(20.dp))
+                                                    Icon(IosTabIcons.PlayFill, null, modifier = Modifier.size(20.dp))
                                                     Spacer(Modifier.width(8.dp))
                                                     Text(
                                                         text.play,
@@ -1751,12 +1748,10 @@ private fun TopResultCard(
                                         }
                                     }
 
-                                    IconButton(
+                                    GlassIconButton(
                                         modifier = Modifier.navigationPopupSource(),
-                                        onClick = { onItemLongClick(mainItem) },
-                                        shapes = IconButtonDefaults.shapes(),
-                                    ) {
-                                        Icon(MetrolistIcons.Default.MoreVert, contentDescription = stringResource(Res.string.more_options))
+                                        onClick = { onItemLongClick(mainItem) }) {
+                                        Icon(IosTabIcons.Ellipsis, contentDescription = stringResource(Res.string.more_options))
                                     }
                                 }
                             }
@@ -1780,7 +1775,7 @@ private fun TopResultCard(
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.Center,
                                         ) {
-                                            Icon(MetrolistIcons.Default.PlayArrow, null, modifier = Modifier.size(18.dp))
+                                            Icon(IosTabIcons.PlayFill, null, modifier = Modifier.size(18.dp))
                                             Spacer(Modifier.width(8.dp))
                                             Text(text.play, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                                         }
@@ -1943,9 +1938,9 @@ private fun TopResultItem(
             }
         }
 
-        IconButton(modifier = Modifier.navigationPopupSource(), onClick = onMenuClick, shapes = IconButtonDefaults.shapes()) {
+        GlassIconButton(modifier = Modifier.navigationPopupSource(), onClick = onMenuClick) {
             Icon(
-                imageVector = MetrolistIcons.Default.MoreVert,
+                imageVector = IosTabIcons.Ellipsis,
                 contentDescription = stringResource(Res.string.more_options),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -2313,7 +2308,7 @@ private fun NoResultsFound(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        MetrolistIcons.Outlined.Search,
+                        IosTabIcons.Magnifier,
                         contentDescription = null,
                         modifier = Modifier.size(48.dp).rotate(45f),
                         tint = MaterialTheme.colorScheme.onSecondaryContainer,

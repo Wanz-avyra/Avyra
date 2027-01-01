@@ -135,6 +135,7 @@ import timber.log.Timber
 import java.io.File
 import kotlin.math.roundToInt
 import androidx.compose.ui.res.stringResource as androidStringResource
+import com.metrolist.shared.ui.components.GlassTextButton
 
 @OptIn(
     ExperimentalCoilApi::class,
@@ -481,7 +482,7 @@ fun StorageSettingsScreen(
             title = { Text(stringResource(Res.string.clear_music_video_cache)) },
             text = { Text(stringResource(Res.string.clear_music_video_cache_dialog)) },
             confirmButton = {
-                TextButton(
+                GlassTextButton(
                     onClick = {
                         launchStorageOperation {
                             withContext(Dispatchers.IO) {
@@ -490,9 +491,7 @@ fun StorageSettingsScreen(
                             refreshStorageSizes()
                         }
                         clearMusicVideoCacheDialog = false
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) {
+                    }) {
                     Text(
                         stringResource(Res.string.clear_music_video_cache),
                         color = MaterialTheme.colorScheme.error,
@@ -500,7 +499,7 @@ fun StorageSettingsScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { clearMusicVideoCacheDialog = false }, shapes = ButtonDefaults.shapes()) {
+                GlassTextButton(onClick = { clearMusicVideoCacheDialog = false }) {
                     Text(androidStringResource(android.R.string.cancel))
                 }
             },
@@ -525,7 +524,7 @@ fun StorageSettingsScreen(
                 )
             },
             confirmButton = {
-                TextButton(
+                GlassTextButton(
                     onClick = {
                         showCacheWarningDialog = false
                         coroutineScope.launch {
@@ -542,9 +541,7 @@ fun StorageSettingsScreen(
                                 isCalculatingSizes = false
                             }
                         }
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) {
+                    }) {
                     Text(
                         stringResource(Res.string.continue_action),
                         color = MaterialTheme.colorScheme.error,
@@ -552,13 +549,11 @@ fun StorageSettingsScreen(
                 }
             },
             dismissButton = {
-                TextButton(
+                GlassTextButton(
                     onClick = {
                         showCacheWarningDialog = false
                         cacheSliderRevision++
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) {
+                    }) {
                     Text(androidStringResource(android.R.string.cancel))
                 }
             },
@@ -605,10 +600,8 @@ fun StorageSettingsScreen(
             title = { Text(stringResource(Res.string.song_cache_directory)) },
             text = { SelectionContainer { Text(audioCacheManager.cacheDirectoryLabel()) } },
             confirmButton = {
-                TextButton(
-                    onClick = { showCacheDirectory = false },
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(stringResource(Res.string.close)) }
+                GlassTextButton(
+                    onClick = { showCacheDirectory = false }) { Text(stringResource(Res.string.close)) }
             },
         )
     }

@@ -176,6 +176,8 @@ import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.util.Date
 import com.metrolist.shared.settings.Settings as AppSettings
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.components.GlassTextButton
 
 @Composable
 fun UpdatesScreen(
@@ -599,32 +601,26 @@ fun UpdateDetailsScreen(
                     .heightIn(min = 56.dp)
             when {
                 current is AppUpdateState.Downloading -> {
-                    OutlinedButton(
+                    GlassTextButton(
                         onClick = AppUpdateManager::cancelDownload,
-                        modifier = buttonModifier,
-                        shapes = ButtonDefaults.shapes(),
-                    ) {
+                        modifier = buttonModifier) {
                         Text(stringResource(if (crashRecovery) Res.string.crash_cancel else Res.string.cancel))
                     }
                 }
 
                 current is AppUpdateState.Downloaded -> {
-                    Button(
+                    GlassButton(
                         enabled = !current.installing,
                         onClick = { install(current) },
-                        modifier = buttonModifier,
-                        shapes = ButtonDefaults.shapes(),
-                    ) {
+                        modifier = buttonModifier) {
                         Text(stringResource(if (crashRecovery) Res.string.crash_updates_install else Res.string.updates_install))
                     }
                 }
 
                 current is AppUpdateState.Available -> {
-                    Button(
+                    GlassButton(
                         onClick = { scope.launch { AppUpdateManager.download(context, current.release, crashRecovery) } },
-                        modifier = buttonModifier,
-                        shapes = ButtonDefaults.shapes(),
-                    ) {
+                        modifier = buttonModifier) {
                         Text(stringResource(if (crashRecovery) Res.string.crash_action_download else Res.string.action_download))
                     }
                 }
@@ -632,7 +628,7 @@ fun UpdateDetailsScreen(
                 current is AppUpdateState.Error -> {
                     Column(Modifier.background(MaterialTheme.colorScheme.surface)) {
                         if (release != null && current.failure == UpdateFailure.DIGEST) {
-                            OutlinedButton(
+                            GlassTextButton(
                                 onClick = {
                                     scope.launch {
                                         AppUpdateManager.download(
@@ -647,9 +643,7 @@ fun UpdateDetailsScreen(
                                     Modifier
                                         .fillMaxWidth()
                                         .padding(start = 16.dp, end = 16.dp, top = 12.dp)
-                                        .heightIn(min = 56.dp),
-                                shapes = ButtonDefaults.shapes(),
-                            ) {
+                                        .heightIn(min = 56.dp)) {
                                 Text(
                                     stringResource(
                                         if (crashRecovery) Res.string.crash_updates_force_install else Res.string.updates_force_install,
@@ -657,7 +651,7 @@ fun UpdateDetailsScreen(
                                 )
                             }
                         }
-                        Button(
+                        GlassButton(
                             onClick = {
                                 scope.launch {
                                     if (release == null || current.failure != UpdateFailure.DOWNLOAD) {
@@ -667,21 +661,17 @@ fun UpdateDetailsScreen(
                                     }
                                 }
                             },
-                            modifier = buttonModifier,
-                            shapes = ButtonDefaults.shapes(),
-                        ) {
+                            modifier = buttonModifier) {
                             Text(stringResource(if (crashRecovery) Res.string.crash_updates_retry else Res.string.updates_retry))
                         }
                     }
                 }
 
                 else -> {
-                    Button(
+                    GlassButton(
                         enabled = current !is AppUpdateState.Checking,
                         onClick = { scope.launch { AppUpdateManager.check(context, crashRecovery = crashRecovery) } },
-                        modifier = buttonModifier,
-                        shapes = ButtonDefaults.shapes(),
-                    ) {
+                        modifier = buttonModifier) {
                         Text(stringResource(if (crashRecovery) Res.string.crash_updates_check else Res.string.updates_check))
                     }
                 }

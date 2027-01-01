@@ -92,6 +92,8 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import com.metrolist.shared.ui.utils.ScrollReveal
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.components.GlassTextButton
 
 /**
  * Connects a Spotify account through the official web session and imports the chosen playlists.
@@ -230,12 +232,10 @@ fun SpotifyAccountScreen(onNavigateBack: () -> Unit) {
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         status?.let { Text(text = it, style = MaterialTheme.typography.bodySmall) }
-                        Button(
+                        GlassButton(
                             onClick = { importSelected() },
                             enabled = selected.isNotEmpty() && !busy,
-                            modifier = Modifier.fillMaxWidth(),
-                            shapes = ButtonDefaults.shapes(),
-                        ) {
+                            modifier = Modifier.fillMaxWidth()) {
                             Text(stringResource(Res.string.spotify_import_selected, selected.size))
                         }
                         Spacer(Modifier.height(bottomInset))
@@ -307,23 +307,19 @@ fun SpotifyAccountScreen(onNavigateBack: () -> Unit) {
                             )
                         }
                         if (authenticated) {
-                            OutlinedButton(
+                            GlassTextButton(
                                 onClick = {
                                     spotifyManager.logout()
                                     authenticated = false
                                     playlists = emptyList()
                                     selected = emptySet()
-                                },
-                                shapes = ButtonDefaults.shapes(),
-                            ) {
+                                }) {
                                 Text(stringResource(Res.string.spotify_disconnect))
                             }
                         } else {
-                            Button(
+                            GlassButton(
                                 onClick = { showLogin = true },
-                                enabled = !restoring,
-                                shapes = ButtonDefaults.shapes(),
-                            ) {
+                                enabled = !restoring) {
                                 Text(stringResource(Res.string.spotify_connect))
                             }
                         }

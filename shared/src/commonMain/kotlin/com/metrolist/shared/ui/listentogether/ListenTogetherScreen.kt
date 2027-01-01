@@ -295,6 +295,8 @@ import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.ShareUrls
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 private val ButtonRadius = RoundedCornerShape(100.dp)
 private val GroupShape = RoundedCornerShape(20.dp)
@@ -655,7 +657,7 @@ fun ListenTogetherServerScreen(
                 onClick = { showCustomServerDialog = true },
                 shape = ButtonRadius,
                 containerColor = Color.Transparent,
-                icon = { Icon(MetrolistIcons.Default.Add, contentDescription = null) },
+                icon = { Icon(IosTabIcons.Plus, contentDescription = null) },
                 text = { Text(stringResource(Res.string.listen_together_add_custom_server)) },
             )
         },
@@ -805,7 +807,7 @@ fun ListenTogetherBlockedUsersScreen(
                 onClick = { showBlockDialog = true },
                 shape = ButtonRadius,
                 containerColor = Color.Transparent,
-                icon = { Icon(MetrolistIcons.Default.Add, contentDescription = null) },
+                icon = { Icon(IosTabIcons.Plus, contentDescription = null) },
                 text = { Text(stringResource(Res.string.block)) },
             )
         },
@@ -825,7 +827,7 @@ fun ListenTogetherBlockedUsersScreen(
                         SettingsSubScreenItem(
                             title = username,
                             trailingContent = {
-                                IconButton(onClick = { manager.unblockUser(username) }, shapes = IconButtonDefaults.shapes()) {
+                                GlassIconButton(onClick = { manager.unblockUser(username) }) {
                                     Icon(MetrolistIcons.Rounded.LockOpen, contentDescription = stringResource(Res.string.unblock))
                                 }
                             },
@@ -882,7 +884,7 @@ fun ListenTogetherLogsScreen(
                 onClick = { manager.clearLogs() },
                 shape = ButtonRadius,
                 containerColor = Color.Transparent,
-                icon = { Icon(MetrolistIcons.Filled.Close, contentDescription = null) },
+                icon = { Icon(IosTabIcons.XMark, contentDescription = null) },
                 text = { Text(stringResource(Res.string.clear)) },
             )
         },
@@ -893,22 +895,18 @@ fun ListenTogetherLogsScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             onShareText?.let { shareText ->
-                Button(
+                GlassButton(
                     onClick = { shareText(logText) },
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                    shapes = ButtonDefaults.shapes(),
-                ) {
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                     Icon(MetrolistIcons.Outlined.Share, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(stringResource(Res.string.listen_together_share_logs))
                 }
             }
             val logsLabel = stringResource(Res.string.listen_together_logs)
-            IconButton(
+            GlassIconButton(
                 onClick = { onCopyText(logsLabel, logText) },
-                modifier = Modifier.size(48.dp),
-                shapes = IconButtonDefaults.shapes(),
-            ) {
+                modifier = Modifier.size(48.dp)) {
                 Icon(MetrolistIcons.Default.ContentCopy, contentDescription = stringResource(Res.string.copy_logs))
             }
         }
@@ -1197,7 +1195,7 @@ private fun ListenTogetherSteps() {
         )
         ListenTogetherStep(
             modifier = Modifier.weight(1f),
-            icon = MetrolistIcons.Filled.PlayArrow,
+            icon = IosTabIcons.PlayFill,
             label = stringResource(Res.string.listen_together_step_listen),
         )
     }
@@ -1362,12 +1360,10 @@ private fun UsernameRow(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                FilledTonalButton(
+                GlassButton(
                     onClick = onEdit,
                     modifier = Modifier.heightIn(min = ButtonDefaults.MinHeight).tvFocusHighlight(CircleShape),
-                    shapes = ButtonDefaults.shapes(),
-                    contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
-                ) {
+                    contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
                     Icon(
                         imageVector = MetrolistIcons.Outlined.Edit,
                         contentDescription = null,
@@ -1685,7 +1681,7 @@ private fun ListenTogetherRoomScreen(
                 val link = manager.roomLink(useParty = false) ?: ShareUrls.party(roomState.roomCode, false)
                 onCopyText(copyLinkLabel, link)
             }
-            IconButton(
+            GlassIconButton(
                 onClick = {
                     if (isShiftPressed) {
                         shareParty()
@@ -1693,7 +1689,6 @@ private fun ListenTogetherRoomScreen(
                         shareNormal()
                     }
                 },
-                shapes = IconButtonDefaults.shapes(),
                 modifier =
                     Modifier
                         .tvFocusHighlight(CircleShape)
@@ -1717,8 +1712,7 @@ private fun ListenTogetherRoomScreen(
                                     shareParty()
                                 },
                             )
-                        },
-            ) {
+                        }) {
                 Icon(MetrolistIcons.Outlined.Share, contentDescription = copyLinkLabel)
             }
         },
@@ -2098,7 +2092,7 @@ private fun SettingsNavigationCard(onClick: () -> Unit) {
                     },
                     trailingContent = {
                         Icon(
-                            imageVector = MetrolistIcons.AutoMirrored.Filled.KeyboardArrowRight,
+                            imageVector = IosTabIcons.ChevronRight,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -2431,7 +2425,7 @@ private fun PendingActionRow(
         PendingActionButton(
             enabled = enabled,
             onClick = onApprove,
-            icon = MetrolistIcons.Filled.Check,
+            icon = IosTabIcons.Check,
             contentDescription = stringResource(Res.string.approve),
             containerColor = MaterialTheme.colorScheme.secondaryContainer,
             contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -2440,7 +2434,7 @@ private fun PendingActionRow(
         PendingActionButton(
             enabled = enabled,
             onClick = onReject,
-            icon = MetrolistIcons.Filled.Close,
+            icon = IosTabIcons.XMark,
             contentDescription = stringResource(Res.string.reject),
             containerColor = MaterialTheme.colorScheme.errorContainer,
             contentColor = MaterialTheme.colorScheme.onErrorContainer,
@@ -2550,14 +2544,14 @@ private fun ServerRow(
             )
         }
         onEdit?.let {
-            IconButton(onClick = it, shapes = IconButtonDefaults.shapes()) {
+            GlassIconButton(onClick = it) {
                 Icon(MetrolistIcons.Default.Edit, contentDescription = stringResource(Res.string.listen_together_edit_server))
             }
         }
         onRemove?.let {
-            IconButton(onClick = it, shapes = IconButtonDefaults.shapes()) {
+            GlassIconButton(onClick = it) {
                 Icon(
-                    MetrolistIcons.Default.Delete,
+                    IosTabIcons.Trash,
                     contentDescription = stringResource(Res.string.remove_server),
                 )
             }
@@ -2616,7 +2610,7 @@ private fun ListenTogetherTextDialog(
                     horizontalArrangement = Arrangement.End,
                 ) {
                     GlassTextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) }
-                    Button(
+                    GlassButton(
                         onClick = {
                             val submitted = text.text.toString()
                             if (!isValid(submitted.trim())) {
@@ -2624,9 +2618,7 @@ private fun ListenTogetherTextDialog(
                             } else {
                                 onConfirm(submitted.trim())
                             }
-                        },
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text(confirmText) }
+                        }) { Text(confirmText) }
                 }
             }
         }

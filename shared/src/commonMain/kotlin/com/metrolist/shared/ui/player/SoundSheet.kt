@@ -78,6 +78,9 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.math.log
 import kotlin.math.pow
 import kotlin.math.roundToInt
+import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.obsidianGlassCard
 
 private val SoundAccent = Color(0xFFCDD39B)
 
@@ -228,7 +231,7 @@ internal fun SoundSheet(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Spacer(Modifier.weight(1f))
-                TextButton(onClick = ::resetAll) {
+                GlassTextButton(onClick = ::resetAll) {
                     Text(
                         text = stringResource(Res.string.sound_sheet_reset),
                         style = MaterialTheme.typography.labelLarge,
@@ -254,8 +257,7 @@ internal fun SoundSheet(
                     Row(
                         modifier =
                             Modifier
-                                .clip(RoundedCornerShape(50))
-                                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                                .obsidianGlassCard(shape = RoundedCornerShape(50))
                                 .clickable { styleMenuOpen = true }
                                 .padding(horizontal = 14.dp, vertical = 9.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -268,7 +270,7 @@ internal fun SoundSheet(
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                         Icon(
-                            MetrolistIcons.Outlined.KeyboardArrowDown,
+                            IosTabIcons.ChevronDown,
                             null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp),
@@ -368,8 +370,7 @@ internal fun SoundSheet(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(50))
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                        .obsidianGlassCard(shape = RoundedCornerShape(50))
                         .padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {

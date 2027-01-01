@@ -66,6 +66,7 @@ import com.metrolist.shared.ui.components.sliders.rememberPendingSeekPosition
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.utils.formatDuration
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassIconButton
 
 internal val DesktopMiniPlayerHeight = 112.dp
 
@@ -156,14 +157,14 @@ internal fun DesktopMiniPlayerContent(
             ) {
                 val volumeSliderState = rememberSliderState(value = volume)
                 volumeSliderState.value = volume
-                IconButton(onClick = player::toggleShuffle, enabled = !isGuest, shapes = IconButtonDefaults.shapes()) {
+                GlassIconButton(onClick = player::toggleShuffle, enabled = !isGuest) {
                     Icon(
                         MetrolistIcons.Rounded.Shuffle,
                         stringResource(Res.string.shuffle),
                         tint = if (shuffled) MaterialTheme.colorScheme.primary else secondaryContentColor,
                     )
                 }
-                IconButton(onClick = player::cycleRepeatMode, enabled = !isGuest, shapes = IconButtonDefaults.shapes()) {
+                GlassIconButton(onClick = player::cycleRepeatMode, enabled = !isGuest) {
                     Icon(
                         if (repeatMode == Player.REPEAT_MODE_ONE) MetrolistIcons.Rounded.RepeatOne else MetrolistIcons.Rounded.Repeat,
                         stringResource(

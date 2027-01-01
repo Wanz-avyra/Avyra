@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.PaddingValues
 import com.metrolist.shared.ui.theme.Aureon
 import androidx.compose.foundation.background
 
@@ -87,9 +88,12 @@ fun GlassButton(
     enabled: Boolean = true,
     shape: Shape = RoundedCornerShape(50),
     accent: Color = MaterialTheme.colorScheme.primary,
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    interactionSource: InteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
+    val ownInteractionSource = remember { MutableInteractionSource() }
+    val interactionSource = interactionSource ?: ownInteractionSource
     Button(
         onClick = onClick,
         modifier = modifier.glassPress(interactionSource).liquidGlass(shape = shape, tintAlpha = 0.55f, rim = false),
@@ -103,6 +107,7 @@ fun GlassButton(
                 disabledContainerColor = Color.White.copy(alpha = 0.05f),
                 disabledContentColor = Color.White.copy(alpha = 0.38f),
             ),
+        contentPadding = contentPadding,
         interactionSource = interactionSource,
         content = content,
     )
@@ -115,9 +120,12 @@ fun GlassTextButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     shape: Shape = RoundedCornerShape(50),
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    interactionSource: InteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
+    val ownInteractionSource = remember { MutableInteractionSource() }
+    val interactionSource = interactionSource ?: ownInteractionSource
     TextButton(
         onClick = onClick,
         modifier = modifier.glassPress(interactionSource).liquidGlass(shape = shape, tintAlpha = 0.35f, rim = false),
@@ -130,6 +138,7 @@ fun GlassTextButton(
                 contentColor = Color.White,
                 disabledContentColor = Color.White.copy(alpha = 0.4f),
             ),
+        contentPadding = contentPadding,
         interactionSource = interactionSource,
         content = content,
     )
@@ -141,9 +150,11 @@ fun GlassIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    interactionSource: InteractionSource? = null,
     content: @Composable () -> Unit,
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
+    val ownInteractionSource = remember { MutableInteractionSource() }
+    val interactionSource = interactionSource ?: ownInteractionSource
     IconButton(
         onClick = onClick,
         modifier = modifier.glassPress(interactionSource).liquidGlass(shape = RoundedCornerShape(50), tintAlpha = 0.45f),

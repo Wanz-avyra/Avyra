@@ -172,6 +172,8 @@ import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.Song
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 /** What Avy is doing right now; drives his expression, mouth, gaze and gestures. */
 enum class AiAssistantPersonaState {
@@ -908,7 +910,7 @@ private fun AiAssistantChatPage(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         AiGlassIconButton(
-                            icon = MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                            icon = IosTabIcons.ChevronLeft,
                             contentDescription = stringResource(Res.string.back),
                             onClick = onClose,
                         )
@@ -980,7 +982,7 @@ private fun AiAssistantChatPage(
                         }
                         if (messages.isNotEmpty()) {
                             AiGlassIconButton(
-                                icon = MetrolistIcons.Outlined.Delete,
+                                icon = IosTabIcons.Trash,
                                 contentDescription = stringResource(Res.string.ai_assistant_clear),
                                 onClick = onClear,
                             )
@@ -1165,7 +1167,7 @@ private fun AiAssistantChatPage(
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
-                                MetrolistIcons.Outlined.KeyboardArrowUp,
+                                IosTabIcons.ChevronUp,
                                 contentDescription = null,
                                 modifier = Modifier.size(26.dp),
                                 tint = if (canSend) Color(0xFF171208) else Color.White.copy(alpha = 0.35f),
@@ -1819,16 +1821,9 @@ private fun AiAssistantErrorCard(
             fontSize = 13.5.sp,
             lineHeight = 19.sp,
         )
-        Button(
+        GlassButton(
             onClick = onRetry,
-            shapes = ButtonDefaults.shapes(),
-            colors =
-                ButtonDefaults.buttonColors(
-                    containerColor = AiGold,
-                    contentColor = Color(0xFF171208),
-                ),
-            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
-        ) {
+            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp)) {
             Text(stringResource(Res.string.ai_assistant_retry), fontWeight = FontWeight.ExtraBold)
         }
     }
@@ -2968,7 +2963,7 @@ private fun AiRecommendedSongsCardList(
                         )
                     } else {
                         Icon(
-                            imageVector = if (isThisPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
+                            imageVector = if (isThisPlaying) IosTabIcons.PauseFill else IosTabIcons.PlayFill,
                             contentDescription = if (isThisPlaying) "Jeda" else "Putar",
                             tint = if (isThisPlaying) Color(0xFF14110A) else AiGoldBright,
                             modifier = Modifier.size(19.dp),

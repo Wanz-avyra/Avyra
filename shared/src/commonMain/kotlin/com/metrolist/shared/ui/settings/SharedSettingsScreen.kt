@@ -142,6 +142,8 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.math.absoluteValue
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun SharedSettingsScreen(
@@ -276,8 +278,8 @@ internal fun SharedSettingsRegistryScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             if (canNavigateBackFromSettings(pageStack, expanded = true)) {
-                                IconButton(onClick = ::closePage, modifier = Modifier.liquidGlass(CircleShape, tintAlpha = 0.35f), shapes = IconButtonDefaults.shapes()) {
-                                    Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
+                                GlassIconButton(onClick = ::closePage, modifier = Modifier.liquidGlass(CircleShape, tintAlpha = 0.35f)) {
+                                    Icon(IosTabIcons.ChevronLeft, stringResource(Res.string.back))
                                 }
                             }
                             AnimatedContent(
@@ -297,8 +299,8 @@ internal fun SharedSettingsRegistryScreen(
                             if (host.platform == SettingsPlatform.DESKTOP) {
                                 PlaylistImportProgressIndicator()
                             }
-                            IconButton(onClick = host.onClose, modifier = Modifier.liquidGlass(CircleShape, tintAlpha = 0.35f), shapes = IconButtonDefaults.shapes()) {
-                                Icon(MetrolistIcons.Default.Close, stringResource(Res.string.close))
+                            GlassIconButton(onClick = host.onClose, modifier = Modifier.liquidGlass(CircleShape, tintAlpha = 0.35f)) {
+                                Icon(IosTabIcons.XMark, stringResource(Res.string.close))
                             }
                         }
                         Surface(
@@ -425,7 +427,7 @@ private fun CompactSettingsHome(
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                            IosTabIcons.ChevronLeft,
                             stringResource(Res.string.back),
                             tint = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(20.dp),
@@ -443,8 +445,8 @@ private fun CompactSettingsHome(
                 }
                 if (host.platform == SettingsPlatform.DESKTOP) {
                     PlaylistImportProgressIndicator()
-                    IconButton(onClick = host.onClose, modifier = Modifier.liquidGlass(CircleShape, tintAlpha = 0.35f), shapes = IconButtonDefaults.shapes()) {
-                        Icon(MetrolistIcons.Default.Close, stringResource(Res.string.close))
+                    GlassIconButton(onClick = host.onClose, modifier = Modifier.liquidGlass(CircleShape, tintAlpha = 0.35f)) {
+                        Icon(IosTabIcons.XMark, stringResource(Res.string.close))
                     }
                 }
             }
@@ -1683,9 +1685,9 @@ private fun SettingsItemRow(
                         imageVector =
                             if (item.control == SettingsControl.CHOICE) {
                                 if (choiceMenuExpanded) {
-                                    MetrolistIcons.Outlined.KeyboardArrowUp
+                                    IosTabIcons.ChevronUp
                                 } else {
-                                    MetrolistIcons.Outlined.KeyboardArrowDown
+                                    IosTabIcons.ChevronDown
                                 }
                             } else {
                                 MetrolistIcons.Outlined.ChevronRight

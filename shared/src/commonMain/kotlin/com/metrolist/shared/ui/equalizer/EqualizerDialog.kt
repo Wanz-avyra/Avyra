@@ -81,6 +81,10 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.utils.toPolygonShape
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun EqualizerDialog(
@@ -170,8 +174,8 @@ private fun EqualizerProfileDialog(
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     }
-                    IconButton(onClick = onDismiss, shapes = IconButtonDefaults.shapes()) {
-                        Icon(MetrolistIcons.Default.Close, stringResource(Res.string.close))
+                    GlassIconButton(onClick = onDismiss) {
+                        Icon(IosTabIcons.XMark, stringResource(Res.string.close))
                     }
                 }
                 if (!isAudioProcessingAvailable) {
@@ -256,16 +260,16 @@ private fun EqualizerProfileDialog(
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    FilledTonalButton(onClick = { onOpenMetroEq(false) }, shapes = ButtonDefaults.shapes()) {
+                    GlassButton(onClick = { onOpenMetroEq(false) }) {
                         Text(stringResource(Res.string.metroeq))
                     }
                     onOpenSystemEqualizer?.let { open ->
-                        FilledTonalButton(onClick = open, shapes = ButtonDefaults.shapes()) {
+                        GlassButton(onClick = open) {
                             Text(stringResource(Res.string.system_equalizer))
                         }
                     }
                     Box {
-                        Button(onClick = { importing = true }, shapes = ButtonDefaults.shapes()) {
+                        GlassButton(onClick = { importing = true }) {
                             Text(stringResource(Res.string.import_profile))
                         }
                         DropdownMenu(expanded = importing, onDismissRequest = { importing = false }) {
@@ -299,16 +303,14 @@ private fun EqualizerProfileDialog(
             onDismissRequest = { deletingProfile = null },
             text = { Text(stringResource(Res.string.metroeq_delete_profile_confirm, profile.name)) },
             confirmButton = {
-                TextButton(
+                GlassTextButton(
                     onClick = {
                         EqualizerProfiles.delete(profile.id)
                         deletingProfile = null
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(stringResource(Res.string.delete)) }
+                    }) { Text(stringResource(Res.string.delete)) }
             },
             dismissButton = {
-                TextButton(onClick = { deletingProfile = null }, shapes = ButtonDefaults.shapes()) {
+                GlassTextButton(onClick = { deletingProfile = null }) {
                     Text(stringResource(Res.string.cancel))
                 }
             },
@@ -333,8 +335,8 @@ private fun EqualizerProfileRow(
         if (onEdit != null && onDelete != null) {
             Box {
                 var expanded by remember { mutableStateOf(false) }
-                IconButton(onClick = { expanded = true }, shapes = IconButtonDefaults.shapes()) {
-                    Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.more_options))
+                GlassIconButton(onClick = { expanded = true }) {
+                    Icon(IosTabIcons.Ellipsis, stringResource(Res.string.more_options))
                 }
                 DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                     Text(name, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), style = MaterialTheme.typography.labelLarge)
@@ -348,7 +350,7 @@ private fun EqualizerProfileRow(
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(Res.string.delete)) },
-                        leadingIcon = { Icon(MetrolistIcons.Outlined.Delete, null) },
+                        leadingIcon = { Icon(IosTabIcons.Trash, null) },
                         onClick = {
                             expanded = false
                             onDelete()
@@ -370,22 +372,20 @@ internal fun ConfirmEqualizerProfileChange(
         title = { Text(stringResource(Res.string.metroeq_unsaved_changes)) },
         text = { Text(stringResource(Res.string.metroeq_switch_profile_confirm)) },
         confirmButton = {
-            TextButton(
+            GlassTextButton(
                 onClick = {
                     EqualizerProfiles.activeProfile?.let { EqualizerProfiles.saveCurrent(it.name) }
                     onDismiss()
                     action()
-                },
-                shapes = ButtonDefaults.shapes(),
-            ) { Text(stringResource(Res.string.save)) }
+                }) { Text(stringResource(Res.string.save)) }
         },
         dismissButton = {
             Row {
-                TextButton(onClick = {
+                GlassTextButton(onClick = {
                     onDismiss()
                     action()
-                }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.metroeq_discard_changes)) }
-                TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) }
+                }) { Text(stringResource(Res.string.metroeq_discard_changes)) }
+                GlassTextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) }
             }
         },
     )

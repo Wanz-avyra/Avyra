@@ -48,6 +48,7 @@ import com.metrolist.shared.youtube.playback.previewText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -133,7 +134,7 @@ fun PlaybackEventLogSection(
                     ),
                 shapes = IconButtonDefaults.shapes(),
             ) {
-                Icon(MetrolistIcons.Default.Delete, contentDescription = stringResource(Res.string.clear))
+                Icon(IosTabIcons.Trash, contentDescription = stringResource(Res.string.clear))
             }
         }
         statusMessage?.let { Text(it, modifier = Modifier.padding(horizontal = 16.dp)) }

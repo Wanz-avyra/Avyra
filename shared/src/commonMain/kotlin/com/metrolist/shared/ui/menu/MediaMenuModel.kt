@@ -96,6 +96,8 @@ import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.monthlyAudienceText
 import com.metrolist.shared.utils.parseAudienceCount
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 enum class MediaDownloadState {
     NOT_DOWNLOADED,
@@ -151,10 +153,8 @@ fun artistNavigationMenuAction(
                 }
             },
             confirmButton = {
-                TextButton(
-                    onClick = { choosingArtist = false },
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(stringResource(Res.string.cancel)) }
+                GlassTextButton(
+                    onClick = { choosingArtist = false }) { Text(stringResource(Res.string.cancel)) }
             },
         )
     }
@@ -246,7 +246,7 @@ fun songMediaMenuModel(
         listOfNotNull(
             onLike?.let {
                 PlayerMenuAction(
-                    icon = if (isLiked) MetrolistIcons.Filled.Favorite else MetrolistIcons.Outlined.FavoriteBorder,
+                    icon = if (isLiked) IosTabIcons.HeartFill else IosTabIcons.Heart,
                     title = if (isLiked) unlikeLabel else likeLabel,
                     selected = isLiked,
                     onClick = it,
@@ -254,7 +254,7 @@ fun songMediaMenuModel(
             },
             onPlay?.let {
                 action(
-                    MetrolistIcons.Rounded.PlayArrow,
+                    IosTabIcons.PlayFill,
                     playLabel,
                     onDismiss,
                     it,
@@ -306,7 +306,7 @@ fun songMediaMenuModel(
                         },
                         onRemove?.let {
                             action(
-                                MetrolistIcons.Outlined.Delete,
+                                IosTabIcons.Trash,
                                 removeLabel ?: removeFromPlaylistLabel,
                                 onDismiss,
                                 it,
@@ -638,7 +638,7 @@ fun playlistMediaMenuModel(
                     },
                     onDelete?.takeIf { onFavorite == null || playlist.isLocal || playlist.isEditable }?.let {
                         action(
-                            MetrolistIcons.Outlined.Delete,
+                            IosTabIcons.Trash,
                             if (playlist.isLocal || playlist.isEditable) {
                                 deletePlaylistLabel
                             } else {
@@ -756,7 +756,7 @@ private fun collectionMediaMenuModel(
             listOfNotNull(
                 onPlay?.let {
                     action(
-                        MetrolistIcons.Filled.PlayArrow,
+                        IosTabIcons.PlayFill,
                         playLabel,
                         onDismiss,
                         it,
@@ -796,7 +796,7 @@ private fun primaryActions(
     val shuffleLabel = stringResource(Res.string.shuffle)
     val shareLabel = stringResource(Res.string.share)
     return listOfNotNull(
-        onPlay?.let { action(MetrolistIcons.Rounded.PlayArrow, playLabel, onDismiss, it) },
+        onPlay?.let { action(IosTabIcons.PlayFill, playLabel, onDismiss, it) },
         onShuffle?.let { action(MetrolistIcons.Rounded.Shuffle, shuffleLabel, onDismiss, it) },
         onShare?.let {
             action(
@@ -865,8 +865,8 @@ private fun pinMoveActions(
     val earlierLabel = stringResource(Res.string.speed_dial_move_earlier)
     val laterLabel = stringResource(Res.string.speed_dial_move_later)
     return listOfNotNull(
-        moves.earlier?.let { action(MetrolistIcons.AutoMirrored.Filled.ArrowBack, earlierLabel, onDismiss, it) },
-        moves.later?.let { action(MetrolistIcons.AutoMirrored.Filled.ArrowForward, laterLabel, onDismiss, it) },
+        moves.earlier?.let { action(IosTabIcons.ChevronLeft, earlierLabel, onDismiss, it) },
+        moves.later?.let { action(IosTabIcons.ChevronRight, laterLabel, onDismiss, it) },
     ).toTypedArray()
 }
 
@@ -972,7 +972,7 @@ private fun collectionLibraryAction(
     val label = stringResource(if (isFavorite) Res.string.remove_from_library else Res.string.action_like)
     return onFavorite?.let {
         action(
-            if (isFavorite) MetrolistIcons.Filled.Favorite else MetrolistIcons.Outlined.FavoriteBorder,
+            if (isFavorite) IosTabIcons.HeartFill else IosTabIcons.Heart,
             label,
             onDismiss,
             it,

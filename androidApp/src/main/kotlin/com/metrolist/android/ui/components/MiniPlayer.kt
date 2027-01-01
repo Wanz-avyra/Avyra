@@ -184,6 +184,7 @@ import kotlin.math.PI
 import kotlin.math.absoluteValue
 import kotlin.math.roundToInt
 import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.GlassIconButton
 
 private val MiniPlayerProgressDiameter = 48.dp
 
@@ -1270,11 +1271,9 @@ private fun VintageMiniPlayerContent(
             )
         }
 
-        IconButton(
+        GlassIconButton(
             onClick = onTogglePlayPause,
-            modifier = Modifier.testTag("mini_player_play").background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape).tvFocusHighlight(CircleShape, scale = 1f),
-            shapes = IconButtonDefaults.shapes(),
-        ) {
+            modifier = Modifier.testTag("mini_player_play").background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape).tvFocusHighlight(CircleShape, scale = 1f)) {
             if (isPlaybackLoading) {
                 val loadingText = stringResource(Res.string.loading)
                 LoadingIndicator(
@@ -1307,17 +1306,10 @@ private fun VintageMiniPlayerContent(
 
         Spacer(modifier = Modifier.width(8.dp))
 
-        IconButton(
+        GlassIconButton(
             onClick = onSkipNext,
             enabled = canSkipNext,
-            colors =
-                IconButtonDefaults.iconButtonColors(
-                    containerColor = Color.White.copy(alpha = 0.14f),
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                ),
-            modifier = Modifier.testTag("mini_player_skip_next").tvFocusHighlight(CircleShape, scale = 1f),
-            shapes = IconButtonDefaults.shapes(),
-        ) {
+            modifier = Modifier.testTag("mini_player_skip_next").tvFocusHighlight(CircleShape, scale = 1f)) {
             Icon(
                 imageVector = IosTabIcons.SkipNextFill,
                 contentDescription = stringResource(Res.string.next),

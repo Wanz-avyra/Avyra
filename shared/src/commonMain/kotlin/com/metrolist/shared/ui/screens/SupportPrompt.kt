@@ -41,6 +41,7 @@ import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.images.AsyncImage
 import org.jetbrains.compose.resources.stringResource
 import kotlin.random.Random
+import com.metrolist.shared.ui.components.GlassTextButton
 
 private val SupportedDeveloperHandles = listOf("nyxiereal", "mostafaalagamy", "l6t9", "adrielGGmotion")
 private val SupportPromptLaunchRange = 8..20
@@ -135,13 +136,11 @@ fun SupportPrompt() {
                 }
             },
             confirmButton = {
-                TextButton(
+                GlassTextButton(
                     onClick = {
                         Settings.shared.supportPromptDismissed = true
                         dismiss()
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) {
+                    }) {
                     Text(stringResource(Res.string.support_prompt_never_show))
                 }
             },

@@ -293,6 +293,8 @@ import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 private const val ARTWORK_TRACK_CHANGE_TIMEOUT_MS = 5_000L
 private const val ARTWORK_RESTART_POSITION_DELTA_MS = 1_000L
@@ -2392,17 +2394,11 @@ fun PlayerScreen(
                                                         }
                                                     }
 
-                                                    FilledIconButton(
+                                                    GlassIconButton(
                                                         onClick = {
                                                             hapticManager.perform(HapticEvent.PRESS)
                                                             onClose()
                                                         },
-                                                        shapes = IconButtonDefaults.shapes(shape = CircleShape),
-                                                        colors =
-                                                            IconButtonDefaults.filledIconButtonColors(
-                                                                containerColor = topActionContainerColor,
-                                                                contentColor = topActionContentColor,
-                                                            ),
                                                         modifier =
                                                             Modifier
                                                                 .align(Alignment.CenterStart)
@@ -2413,10 +2409,9 @@ fun PlayerScreen(
                                                                     } else {
                                                                         Modifier.playerControlBlend()
                                                                     },
-                                                                ),
-                                                    ) {
+                                                                )) {
                                                         Icon(
-                                                            imageVector = MetrolistIcons.Outlined.KeyboardArrowDown,
+                                                            imageVector = IosTabIcons.ChevronDown,
                                                             contentDescription = stringResource(Res.string.collapse),
                                                             modifier = Modifier.size(24.dp),
                                                         )
@@ -2430,29 +2425,11 @@ fun PlayerScreen(
                                                         if (!isTv && !isListenTogetherGuest && platform.supportsCasting &&
                                                             Settings.shared.isPlayerCastButtonVisible
                                                         ) {
-                                                            FilledIconButton(
+                                                            GlassIconButton(
                                                                 onClick = {
                                                                     hapticManager.perform(HapticEvent.PRESS)
                                                                     openCastDialog()
                                                                 },
-                                                                shapes = IconButtonDefaults.shapes(shape = CircleShape),
-                                                                colors =
-                                                                    IconButtonDefaults.filledIconButtonColors(
-                                                                        containerColor =
-                                                                            if (playerType != PlayerType.CLASSIC && castState.isConnected) {
-                                                                                playerAccentContainerColor().copy(
-                                                                                    alpha = topActionContainerColor.alpha,
-                                                                                )
-                                                                            } else {
-                                                                                topActionContainerColor
-                                                                            },
-                                                                        contentColor =
-                                                                            if (playerType != PlayerType.CLASSIC && castState.isConnected) {
-                                                                                playerOnAccentContentColor()
-                                                                            } else {
-                                                                                topActionContentColor
-                                                                            },
-                                                                    ),
                                                                 modifier =
                                                                     Modifier
                                                                         .size(36.dp)
@@ -2462,8 +2439,7 @@ fun PlayerScreen(
                                                                             } else {
                                                                                 Modifier.playerControlBlend()
                                                                             },
-                                                                        ),
-                                                            ) {
+                                                                        )) {
                                                                 Icon(
                                                                     imageVector =
                                                                         if (castState.isConnected) {

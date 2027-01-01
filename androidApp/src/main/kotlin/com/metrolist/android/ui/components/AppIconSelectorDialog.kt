@@ -69,6 +69,8 @@ import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.ui.components.Dialog
 import com.metrolist.shared.utils.isArabRegion
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.components.GlassTextButton
 
 internal fun getRegionFilteredAppIcons(context: Context): List<AppIcon> {
     val telephony = context.getSystemService(TelephonyManager::class.java)
@@ -312,15 +314,14 @@ fun AppIconSelectorDialog(
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    TextButton(onClick = onDismiss) {
+                    GlassTextButton(onClick = onDismiss) {
                         Text(stringResource(Res.string.cancel))
                     }
-                    Button(
+                    GlassButton(
                         onClick = {
                             if (hasExplicitSelection) onApply(selectedIcon)
                         },
-                        enabled = hasExplicitSelection,
-                    ) {
+                        enabled = hasExplicitSelection) {
                         Text(stringResource(Res.string.apply))
                     }
                 }

@@ -116,7 +116,7 @@ fun CastDeviceDialog(
                     modifier = Modifier.weight(1f, fill = false),
                 )
                 if (Settings.shared.castEnabled && onAddManualDevice != null) {
-                    TextButton(onClick = { showManualEntry = true }, modifier = Modifier.padding(horizontal = 16.dp)) {
+                    GlassTextButton(onClick = { showManualEntry = true }, modifier = Modifier.padding(horizontal = 16.dp)) {
                         Text(stringResource(Res.string.cast_add_device_url))
                     }
                 }
@@ -159,16 +159,15 @@ fun CastDeviceDialog(
                     )
                 },
                 confirmButton = {
-                    TextButton(
+                    GlassTextButton(
                         enabled = endpoint.text.isNotBlank(),
                         onClick = {
                             addDevice(endpoint.text.toString().trim())
                             showManualEntry = false
-                        },
-                    ) { Text(stringResource(Res.string.add)) }
+                        }) { Text(stringResource(Res.string.add)) }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showManualEntry = false }) { Text(stringResource(Res.string.cancel)) }
+                    GlassTextButton(onClick = { showManualEntry = false }) { Text(stringResource(Res.string.cancel)) }
                 },
             )
         }

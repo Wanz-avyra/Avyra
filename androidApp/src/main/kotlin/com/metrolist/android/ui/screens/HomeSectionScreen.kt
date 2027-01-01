@@ -62,6 +62,8 @@ import kotlinx.coroutines.flow.map
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun HomeSectionScreen(
@@ -201,20 +203,16 @@ internal fun HomeSectionActions(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Button(
+            GlassButton(
                 onClick = onPlayAll,
-                modifier = Modifier.weight(1f).tvFocusHighlight(),
-                shapes = ButtonDefaults.shapes(),
-            ) {
-                Icon(MetrolistIcons.Default.PlayArrow, contentDescription = null)
+                modifier = Modifier.weight(1f).tvFocusHighlight()) {
+                Icon(IosTabIcons.PlayFill, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(Res.string.play))
             }
-            FilledTonalButton(
+            GlassButton(
                 onClick = onShuffle,
-                modifier = Modifier.weight(1f).tvFocusHighlight(),
-                shapes = ButtonDefaults.shapes(),
-            ) {
+                modifier = Modifier.weight(1f).tvFocusHighlight()) {
                 Icon(MetrolistIcons.Rounded.Shuffle, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(Res.string.shuffle))

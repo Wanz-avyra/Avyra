@@ -67,6 +67,7 @@ import com.metrolist.shared.settings.LockScreenLyricsStyle
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.SegmentedToggle
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 private data class LockEditorSnapshot(
     val elements: List<LockCustomElement>,
@@ -404,7 +405,7 @@ fun LockScreenCustomEditorScreen(
                                 modifier = Modifier.weight(1f),
                             )
                             Icon(
-                                imageVector = MetrolistIcons.Filled.Add,
+                                imageVector = IosTabIcons.Plus,
                                 contentDescription = null,
                                 tint = Color.White,
                                 modifier = Modifier.size(20.dp),
@@ -517,7 +518,7 @@ fun LockScreenCustomEditorScreen(
                                             },
                                         )
                                         LockNudgeButton(
-                                            icon = MetrolistIcons.Outlined.KeyboardArrowUp,
+                                            icon = IosTabIcons.ChevronUp,
                                             onClick = {
                                                 mutateElement(selected.id) { element ->
                                                     element.copy(
@@ -529,7 +530,7 @@ fun LockScreenCustomEditorScreen(
                                             },
                                         )
                                         LockNudgeButton(
-                                            icon = MetrolistIcons.Outlined.KeyboardArrowDown,
+                                            icon = IosTabIcons.ChevronDown,
                                             onClick = {
                                                 mutateElement(selected.id) { element ->
                                                     element.copy(
@@ -620,7 +621,7 @@ fun LockScreenCustomEditorScreen(
                                         )
                                         if (index == backgroundType) {
                                             Icon(
-                                                imageVector = MetrolistIcons.Filled.Check,
+                                                imageVector = IosTabIcons.Check,
                                                 contentDescription = null,
                                                 tint = Color.White,
                                                 modifier = Modifier.size(20.dp),

@@ -68,6 +68,7 @@ import com.metrolist.shared.ui.settings.SharedSettingsHost
 import com.metrolist.shared.utils.isCrashReportingAvailable
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 internal fun OnboardingScreen(
@@ -174,12 +175,12 @@ internal fun OnboardingScreen(
                 when (page) {
                     OnboardingPage.WELCOME -> MetrolistIcons.Outlined.MusicNote
                     OnboardingPage.MIGRATION -> MetrolistIcons.Outlined.LibraryMusic
-                    OnboardingPage.MIGRATION_COMPLETE -> MetrolistIcons.Filled.Check
+                    OnboardingPage.MIGRATION_COMPLETE -> IosTabIcons.Check
                     OnboardingPage.CRASH_REPORTS -> MetrolistIcons.Outlined.Security
                     OnboardingPage.NOTIFICATIONS -> MetrolistIcons.Outlined.NotificationsNone
                     OnboardingPage.LANGUAGE_LYRICS -> MetrolistIcons.Outlined.Language
-                    OnboardingPage.PLAYBACK -> MetrolistIcons.Outlined.PlayArrow
-                    OnboardingPage.FINISH -> MetrolistIcons.Filled.Check
+                    OnboardingPage.PLAYBACK -> IosTabIcons.PlayFill
+                    OnboardingPage.FINISH -> IosTabIcons.Check
                 },
             step = index + 1,
             stepCount = pages.size,

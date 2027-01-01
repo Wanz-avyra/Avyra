@@ -115,6 +115,7 @@ import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 private val StudioBg = Color(0xFF050506)
 private val StudioSurface = Color(0xFF101013)
@@ -501,7 +502,7 @@ fun LyricVideoStudioDialog(
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            imageVector = MetrolistIcons.Filled.Close,
+                            imageVector = IosTabIcons.XMark,
                             contentDescription = "Tutup",
                             tint = Color.White,
                             modifier = Modifier.size(17.dp),
@@ -744,7 +745,7 @@ fun LyricVideoStudioDialog(
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(
-                                    imageVector = if (isPreviewPlaying) MetrolistIcons.Filled.PlayArrow else MetrolistIcons.Filled.Pause,
+                                    imageVector = if (isPreviewPlaying) IosTabIcons.PlayFill else IosTabIcons.PauseFill,
                                     contentDescription = null,
                                     tint = Color.White,
                                     modifier = Modifier.size(28.dp),
@@ -789,7 +790,7 @@ fun LyricVideoStudioDialog(
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            imageVector = if (isPreviewPlaying) MetrolistIcons.Filled.Pause else MetrolistIcons.Filled.PlayArrow,
+                            imageVector = if (isPreviewPlaying) IosTabIcons.PauseFill else IosTabIcons.PlayFill,
                             contentDescription = if (isPreviewPlaying) "Jeda" else "Putar",
                             tint = StudioOnAccent,
                             modifier = Modifier.size(20.dp),
@@ -1346,7 +1347,7 @@ private fun StudioStyleChipCard(
                     modifier = Modifier.size(16.dp).clip(CircleShape).background(StudioAccent),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(MetrolistIcons.Filled.Check, null, tint = StudioOnAccent, modifier = Modifier.size(10.dp))
+                    Icon(IosTabIcons.Check, null, tint = StudioOnAccent, modifier = Modifier.size(10.dp))
                 }
             }
         }

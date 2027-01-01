@@ -43,6 +43,7 @@ import com.metrolist.shared.viewmodels.DownloadPlaylistFilter
 import com.metrolist.shared.viewmodels.supportsDownloadPlaylistFilter
 import kotlinx.coroutines.flow.map
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun rememberDownloadPlaylistFilter(database: MusicDatabase): DownloadPlaylistFilter {
@@ -114,8 +115,8 @@ fun DownloadPlaylistFilterBar(
                     onClick = { filter.setExcluded(true) },
                     label = { Text(stringResource(Res.string.download_filter_not_in_playlist)) },
                 )
-                IconButton(onClick = filter::refresh, enabled = !state.loading, shapes = IconButtonDefaults.shapes()) {
-                    Icon(MetrolistIcons.Outlined.Refresh, stringResource(if (state.failed) Res.string.retry else Res.string.refresh))
+                GlassIconButton(onClick = filter::refresh, enabled = !state.loading) {
+                    Icon(IosTabIcons.ArrowClockwise, stringResource(if (state.failed) Res.string.retry else Res.string.refresh))
                 }
             }
         }

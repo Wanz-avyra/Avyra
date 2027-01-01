@@ -70,6 +70,8 @@ import meow.nyx.spotlib.PlaylistMeta
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.stringResource as androidStringResource
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.components.GlassTextButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -102,14 +104,12 @@ internal fun SpotifyPlaylistPickerSheet(
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
                 )
-                TextButton(
+                GlassTextButton(
                     onClick = {
                         onSelectionChange(
                             if (allSelected) emptySet() else playlists.mapTo(linkedSetOf(), PlaylistMeta::uri),
                         )
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) {
+                    }) {
                     Text(stringResource(if (allSelected) Res.string.clear else Res.string.select_all))
                 }
             }
@@ -183,11 +183,11 @@ internal fun SpotifyPlaylistPickerSheet(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
+            GlassTextButton(onClick = onDismiss) {
                 Text(androidStringResource(android.R.string.cancel))
             }
             Spacer(Modifier.weight(1f))
-            Button(onClick = onReview, enabled = selectedUris.isNotEmpty(), shapes = ButtonDefaults.shapes()) {
+            GlassButton(onClick = onReview, enabled = selectedUris.isNotEmpty()) {
                 Text(stringResource(Res.string.spotify_import_review, selectedUris.size))
             }
         }
@@ -334,11 +334,11 @@ internal fun SpotifyPlaylistPreviewSheet(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            TextButton(onClick = onBack, shapes = ButtonDefaults.shapes()) {
+            GlassTextButton(onClick = onBack) {
                 Text(stringResource(Res.string.back))
             }
             Spacer(Modifier.weight(1f))
-            Button(onClick = onContinue, shapes = ButtonDefaults.shapes()) {
+            GlassButton(onClick = onContinue) {
                 Text(stringResource(Res.string.continue_action))
             }
         }

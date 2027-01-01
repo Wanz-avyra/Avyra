@@ -40,6 +40,7 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.utils.artistArtworkShape
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun GenreCard(
@@ -173,7 +174,7 @@ fun SectionTitle(
             )
         } else if (onPlayAllClick != null) {
             SectionActionButton(
-                icon = MetrolistIcons.Default.PlayArrow,
+                icon = IosTabIcons.PlayFill,
                 contentDescription = playAllLabel,
                 onClick = onPlayAllClick,
                 isWide = isWide,

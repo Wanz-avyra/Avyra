@@ -202,6 +202,9 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 import kotlin.time.Clock
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 enum class StatisticsPeriod {
     WEEK,
@@ -352,10 +355,8 @@ fun StatisticsScreen(
                                 actions = {
                                     if (showWrapped) {
                                         onOpenWrapped?.let { open ->
-                                            FilledTonalButton(
-                                                onClick = open,
-                                                shapes = ButtonDefaults.shapes(),
-                                            ) {
+                                            GlassButton(
+                                                onClick = open) {
                                                 Text(stringResource(Res.string.wrapped))
                                             }
                                         }
@@ -417,16 +418,14 @@ fun StatisticsScreen(
                                                 style = MaterialTheme.typography.bodyMedium,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
-                                            Button(
+                                            GlassButton(
                                                 onClick = { onPlayTracks(true) },
                                                 enabled = !state.isLoading && state.errorMessage == null && state.tracks.isNotEmpty(),
                                                 modifier =
                                                     Modifier
                                                         .fillMaxWidth()
                                                         .height(ButtonDefaults.MediumContainerHeight)
-                                                        .tvFocusHighlight(CircleShape),
-                                                shapes = ButtonDefaults.shapes(),
-                                            ) {
+                                                        .tvFocusHighlight(CircleShape)) {
                                                 Icon(MetrolistIcons.Rounded.Shuffle, null)
                                                 Spacer(Modifier.width(8.dp))
                                                 Text(stringResource(Res.string.shuffle), style = MaterialTheme.typography.titleMedium)
@@ -530,8 +529,8 @@ fun StatisticsScreen(
 
 @Composable
 private fun BackButton(onBack: () -> Unit) {
-    IconButton(onClick = onBack, modifier = Modifier.liquidGlass(CircleShape, tintAlpha = 0.35f).tvFocusHighlight(CircleShape), shapes = IconButtonDefaults.shapes()) {
-        Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
+    GlassIconButton(onClick = onBack, modifier = Modifier.liquidGlass(CircleShape, tintAlpha = 0.35f).tvFocusHighlight(CircleShape)) {
+        Icon(IosTabIcons.ChevronLeft, stringResource(Res.string.back))
     }
 }
 
@@ -588,7 +587,7 @@ private fun PeriodButtons(
                         },
                     ),
                 )
-                Icon(MetrolistIcons.Outlined.KeyboardArrowDown, null)
+                Icon(IosTabIcons.ChevronDown, null)
             })
             DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                 StatisticsPeriodMode.entries.forEach { mode ->
@@ -878,8 +877,8 @@ fun StatisticsDetailScreen(
                             StatisticsSubtitle(item, MaterialTheme.typography.bodyMedium)
                         }
                         openMenu?.let { menu ->
-                            IconButton(onClick = { menu(item) }, enabled = !isLoading, shapes = IconButtonDefaults.shapes()) {
-                                Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.more_options_for, item.title))
+                            GlassIconButton(onClick = { menu(item) }, enabled = !isLoading) {
+                                Icon(IosTabIcons.Ellipsis, stringResource(Res.string.more_options_for, item.title))
                             }
                         }
                     }
@@ -1016,8 +1015,8 @@ private fun StatisticsCarousel(
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
-            FilledIconButton(onClick = onOpenDetail, shapes = IconButtonDefaults.shapes()) {
-                Icon(MetrolistIcons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(Res.string.see_all))
+            GlassIconButton(onClick = onOpenDetail) {
+                Icon(IosTabIcons.ChevronRight, stringResource(Res.string.see_all))
             }
         }
         if (items.isEmpty()) {

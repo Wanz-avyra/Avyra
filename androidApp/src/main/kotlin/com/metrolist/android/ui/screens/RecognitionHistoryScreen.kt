@@ -36,6 +36,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun RecognitionHistoryScreen(onNavigateBack: () -> Unit) {
@@ -61,9 +64,9 @@ fun RecognitionHistoryScreen(onNavigateBack: () -> Unit) {
         title = stringResource(Res.string.recognition_history),
         onNavigateBack = onNavigateBack,
         actions = {
-            IconButton(onClick = { confirmClearHistory = true }, enabled = history.isNotEmpty(), shapes = IconButtonDefaults.shapes()) {
+            GlassIconButton(onClick = { confirmClearHistory = true }, enabled = history.isNotEmpty()) {
                 Icon(
-                    imageVector = MetrolistIcons.Outlined.Delete,
+                    imageVector = IosTabIcons.Trash,
                     contentDescription = stringResource(Res.string.clear),
                 )
             }
@@ -91,18 +94,16 @@ fun RecognitionHistoryScreen(onNavigateBack: () -> Unit) {
             title = { Text(stringResource(Res.string.clear_recognition_history_question)) },
             text = { Text(stringResource(Res.string.clear_recognition_history_description)) },
             confirmButton = {
-                TextButton(
+                GlassTextButton(
                     onClick = {
                         confirmClearHistory = false
                         scope.launch(Dispatchers.IO) { database.dao().clearRecognitionHistory() }
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) {
+                    }) {
                     Text(stringResource(Res.string.clear), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { confirmClearHistory = false }, shapes = ButtonDefaults.shapes()) {
+                GlassTextButton(onClick = { confirmClearHistory = false }) {
                     Text(stringResource(Res.string.cancel))
                 }
             },

@@ -67,6 +67,7 @@ import com.metrolist.shared.ui.utils.carouselScroll
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.background
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 internal fun resolveCollectionFilterSort(
     sort: CollectionSort,
@@ -148,15 +149,15 @@ fun CollectionFilterBar(
                         placeholder = { Text(text.searchLabel, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         leadingIcon = {
                             Icon(
-                                imageVector = MetrolistIcons.Default.Search,
+                                imageVector = IosTabIcons.Magnifier,
                                 contentDescription = null,
                             )
                         },
                         trailingIcon = {
                             if (query.isNotEmpty()) {
-                                IconButton(onClick = { onQueryChange("") }, shapes = IconButtonDefaults.shapes()) {
+                                GlassIconButton(onClick = { onQueryChange("") }) {
                                     Icon(
-                                        imageVector = MetrolistIcons.Default.Clear,
+                                        imageVector = IosTabIcons.XMarkCircleFill,
                                         contentDescription = stringResource(Res.string.clear_search),
                                     )
                                 }
@@ -165,7 +166,7 @@ fun CollectionFilterBar(
                         colors = searchBarColors.inputFieldColors,
                     )
                 },
-                modifier = Modifier.fillMaxWidth().clip(SearchBarDefaults.inputFieldShape).background(MaterialTheme.colorScheme.surfaceContainerHigh, SearchBarDefaults.inputFieldShape),
+                modifier = Modifier.fillMaxWidth().obsidianGlassCard(shape = SearchBarDefaults.inputFieldShape),
                 color = searchBarColors.containerColor,
                 tonalElevation = 0.dp,
                 shadowElevation = 0.dp,
@@ -256,7 +257,7 @@ fun CollectionFilterBar(
                                 label = "Collection sort arrow",
                             )
                             Icon(
-                                imageVector = MetrolistIcons.Outlined.KeyboardArrowDown,
+                                imageVector = IosTabIcons.ChevronDown,
                                 contentDescription =
                                     stringResource(
                                         if (sortDirection ==
@@ -286,32 +287,16 @@ fun CollectionFilterBar(
                 )
             }
             if (canReorder) {
-                FilledTonalButton(
+                GlassButton(
                     onClick = { onReorderModeChange(!reorderMode) },
+                    accent = if (reorderMode) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary,
                     enabled = reorderMode || effectiveSort?.allowsReordering() == true,
-                    modifier = Modifier.tvFocusHighlight(CircleShape).semantics { selected = reorderMode },
-                    colors =
-                        ButtonDefaults.filledTonalButtonColors(
-                            containerColor =
-                                if (reorderMode) {
-                                    MaterialTheme.colorScheme.secondary
-                                } else {
-                                    MaterialTheme.colorScheme.secondaryContainer
-                                },
-                            contentColor =
-                                if (reorderMode) {
-                                    MaterialTheme.colorScheme.onSecondary
-                                } else {
-                                    MaterialTheme.colorScheme.onSecondaryContainer
-                                },
-                        ),
-                    shapes = ButtonDefaults.shapes(),
-                ) {
+                    modifier = Modifier.tvFocusHighlight(CircleShape).semantics { selected = reorderMode }) {
                     Text(if (reorderMode) text.lock else text.reorder, maxLines = 1, softWrap = false)
                 }
             }
             if (onClear != null) {
-                TextButton(onClick = onClear, modifier = Modifier.tvFocusHighlight(CircleShape), shapes = ButtonDefaults.shapes()) {
+                GlassTextButton(onClick = onClear, modifier = Modifier.tvFocusHighlight(CircleShape)) {
                     Text(
                         text = text.clear ?: "",
                         color = MaterialTheme.colorScheme.error,

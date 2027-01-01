@@ -139,6 +139,9 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -264,7 +267,7 @@ fun HistoryContent(
         if (error != null && !showFullScreenState) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(error, color = MaterialTheme.colorScheme.error, modifier = Modifier.weight(1f))
-                TextButton(onClick = onRefresh, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.retry)) }
+                GlassTextButton(onClick = onRefresh) { Text(stringResource(Res.string.retry)) }
             }
         }
         val historyBodyContent = @Composable {
@@ -276,7 +279,7 @@ fun HistoryContent(
                         verticalArrangement = Arrangement.Center,
                     ) {
                         Text(error, color = MaterialTheme.colorScheme.error)
-                        Button(onClick = onRefresh, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.retry)) }
+                        GlassButton(onClick = onRefresh) { Text(stringResource(Res.string.retry)) }
                     }
                 }
 
@@ -536,7 +539,7 @@ private fun EmptyHistory(onRefresh: (() -> Unit)?) {
         if (onRefresh != null) {
             Spacer(Modifier.height(MdSpacing.xs))
             FilledTonalIconButton(onClick = onRefresh, shapes = IconButtonDefaults.shapes()) {
-                Icon(MetrolistIcons.Outlined.Refresh, stringResource(Res.string.history_refresh))
+                Icon(IosTabIcons.ArrowClockwise, stringResource(Res.string.history_refresh))
             }
         }
     }
@@ -584,7 +587,7 @@ fun EditHistoryDialog(
             }
         },
         confirmButton = {
-            Button(
+            GlassButton(
                 onClick = {
                     if (title.text.isBlank()) {
                         showValidationErrors = true
@@ -598,11 +601,9 @@ fun EditHistoryDialog(
                                 .takeIf(String::isNotBlank),
                         )
                     }
-                },
-                shapes = ButtonDefaults.shapes(),
-            ) { Text(stringResource(Res.string.save)) }
+                }) { Text(stringResource(Res.string.save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) } },
+        dismissButton = { GlassTextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
     )
 }
 
@@ -624,13 +625,10 @@ fun DeleteHistoryDialog(
             }
         },
         confirmButton = {
-            Button(
-                onClick = { onDelete(alsoRemote) },
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                shapes = ButtonDefaults.shapes(),
-            ) { Text(stringResource(Res.string.delete)) }
+            GlassButton(
+                onClick = { onDelete(alsoRemote) }) { Text(stringResource(Res.string.delete)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) } },
+        dismissButton = { GlassTextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
     )
 }
 
@@ -652,13 +650,10 @@ private fun BulkDeleteHistoryDialog(
             }
         },
         confirmButton = {
-            Button(
-                onClick = { onDelete(alsoRemote) },
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                shapes = ButtonDefaults.shapes(),
-            ) { Text(stringResource(Res.string.delete)) }
+            GlassButton(
+                onClick = { onDelete(alsoRemote) }) { Text(stringResource(Res.string.delete)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) } },
+        dismissButton = { GlassTextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
     )
 }
 

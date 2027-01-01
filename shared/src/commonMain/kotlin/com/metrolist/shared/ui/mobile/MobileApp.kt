@@ -334,6 +334,8 @@ import org.koin.mp.KoinPlatform
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.components.GlassIconButton
 
 private data class MobileMenuSelection(
     val item: YTItem,
@@ -983,10 +985,8 @@ fun MobileApp(
                                 },
                                 actions = {
                                     if (Settings.shared.devtoolsUnlocked) {
-                                        IconButton(
-                                            onClick = { open(MobileRoute.Settings(initialPage = SettingsPageId.DEVTOOLS)) },
-                                            shapes = IconButtonDefaults.shapes(),
-                                        ) {
+                                        GlassIconButton(
+                                            onClick = { open(MobileRoute.Settings(initialPage = SettingsPageId.DEVTOOLS)) }) {
                                             Icon(
                                                 MetrolistIcons.Outlined.Settings,
                                                 contentDescription = stringResource(Res.string.devtools_title),
@@ -995,7 +995,7 @@ fun MobileApp(
                                         }
                                     }
                                     if (Settings.shared.listenTogetherEnabled) {
-                                        IconButton(onClick = { open(MobileRoute.ListenTogether()) }, shapes = IconButtonDefaults.shapes()) {
+                                        GlassIconButton(onClick = { open(MobileRoute.ListenTogether()) }) {
                                             Icon(
                                                 MetrolistIcons.Outlined.Group,
                                                 contentDescription = stringResource(Res.string.listen_together),
@@ -1004,11 +1004,9 @@ fun MobileApp(
                                         }
                                     }
                                     Box {
-                                        IconButton(
+                                        GlassIconButton(
                                             modifier = Modifier.navigationPopupSource(),
-                                            onClick = { showAccountMenu = true },
-                                            shapes = IconButtonDefaults.shapes(),
-                                        ) {
+                                            onClick = { showAccountMenu = true }) {
                                             Icon(
                                                 MetrolistIcons.Outlined.AccountCircle,
                                                 contentDescription = stringResource(Res.string.account),
@@ -1228,10 +1226,8 @@ fun MobileApp(
                                                                     )
                                                                         ?: text.homeUnavailable,
                                                                 )
-                                                                Button(
-                                                                    onClick = { homeViewModel.refresh {} },
-                                                                    shapes = ButtonDefaults.shapes(),
-                                                                ) { Text(text.tryAgain) }
+                                                                GlassButton(
+                                                                    onClick = { homeViewModel.refresh {} }) { Text(text.tryAgain) }
                                                             }
                                                         }
                                                     }

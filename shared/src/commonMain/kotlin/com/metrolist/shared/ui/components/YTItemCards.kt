@@ -139,6 +139,7 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun MetadataLink(
@@ -372,7 +373,7 @@ fun SongListItem(
             ) {
                 if (isCurrent && !hasArtwork) {
                     Icon(
-                        imageVector = if (isPlaying) MetrolistIcons.Rounded.PlayArrow else MetrolistIcons.Default.Pause,
+                        imageVector = if (isPlaying) IosTabIcons.PlayFill else IosTabIcons.PauseFill,
                         contentDescription = null,
                         tint = contentColor,
                         modifier = Modifier.size(20.dp),
@@ -470,9 +471,9 @@ fun SongListItem(
         if (trailingContent != null) {
             trailingContent()
         } else {
-            IconButton(modifier = Modifier.navigationPopupSource(), onClick = onShowMenu, shapes = IconButtonDefaults.shapes()) {
+            GlassIconButton(modifier = Modifier.navigationPopupSource(), onClick = onShowMenu) {
                 Icon(
-                    MetrolistIcons.Default.MoreVert,
+                    IosTabIcons.Ellipsis,
                     contentDescription = stringResource(Res.string.more_options),
                     tint = if (isCurrent) contentColor else LocalContentColor.current,
                 )
@@ -1020,9 +1021,9 @@ fun YTListItem(
         if (trailingContent != null) {
             trailingContent()
         } else if (onShowMenu != null) {
-            IconButton(modifier = Modifier.navigationPopupSource(), onClick = onShowMenu, shapes = IconButtonDefaults.shapes()) {
+            GlassIconButton(modifier = Modifier.navigationPopupSource(), onClick = onShowMenu) {
                 Icon(
-                    MetrolistIcons.Default.MoreVert,
+                    IosTabIcons.Ellipsis,
                     contentDescription = stringResource(Res.string.more_options),
                     tint = if (currentSong) contentColor else LocalContentColor.current,
                 )

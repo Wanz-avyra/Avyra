@@ -16,6 +16,7 @@ import com.metrolist.shared.ui.menu.loadMediaItemSongs
 import com.metrolist.shared.ui.menu.playlistMediaMenuModel
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun PlaylistMenu(
@@ -44,7 +45,7 @@ fun PlaylistMenu(
     val downloadManager: SongDownloadManager = koinInject()
     val stopDownload =
         if (!download.isDownloaded && downloadManager.isTrackingPlaylist(playlist.id)) {
-            PlayerMenuAction(MetrolistIcons.Default.Close, stringResource(Res.string.stop_downloading)) {
+            PlayerMenuAction(IosTabIcons.XMark, stringResource(Res.string.stop_downloading)) {
                 downloadManager.stopTrackingPlaylist(playlist.id)
                 onDismiss()
             }

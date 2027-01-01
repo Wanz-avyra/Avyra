@@ -28,6 +28,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.mp.KoinPlatform
+import com.metrolist.shared.ui.components.GlassTextButton
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -44,7 +45,7 @@ internal fun rememberAlbumSaveToAccountAction(albumId: String): PlayerMenuAction
             title = { Text(label) },
             text = { Text(stringResource(if (success) Res.string.album_saved_to_account else Res.string.error_occurred)) },
             confirmButton = {
-                TextButton(onClick = { succeeded = null }, shapes = ButtonDefaults.shapes()) {
+                GlassTextButton(onClick = { succeeded = null }) {
                     Text(stringResource(Res.string.ok))
                 }
             },

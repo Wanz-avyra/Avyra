@@ -56,6 +56,8 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -114,16 +116,14 @@ fun PlaylistImportProgressCard(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
-            IconButton(
+            GlassIconButton(
                 onClick = {
                     onDismiss?.invoke()
                     if (terminal) PlaylistImportStatusManager.dismiss(importInfo.id) else PlaylistImportStatusManager.cancel(importInfo.id)
                 },
-                modifier = Modifier.size(32.dp),
-                shapes = IconButtonDefaults.shapes(),
-            ) {
+                modifier = Modifier.size(32.dp)) {
                 Icon(
-                    MetrolistIcons.Filled.Close,
+                    IosTabIcons.XMark,
                     contentDescription = stringResource(if (terminal) Res.string.dismiss else Res.string.cancel),
                     modifier = Modifier.size(16.dp),
                 )
@@ -168,15 +168,13 @@ fun PlaylistImportProgressIndicator(modifier: Modifier = Modifier) {
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
-            IconButton(
+            GlassIconButton(
                 onClick = {
                     if (terminal) PlaylistImportStatusManager.dismiss(importInfo.id) else PlaylistImportStatusManager.cancel(importInfo.id)
                 },
-                modifier = Modifier.size(24.dp),
-                shapes = IconButtonDefaults.shapes(),
-            ) {
+                modifier = Modifier.size(24.dp)) {
                 Icon(
-                    MetrolistIcons.Filled.Close,
+                    IosTabIcons.XMark,
                     contentDescription = stringResource(if (terminal) Res.string.dismiss else Res.string.cancel),
                     modifier = Modifier.size(14.dp),
                 )

@@ -57,6 +57,7 @@ import com.metrolist.shared.ui.menu.trackPressPosition
 import com.metrolist.shared.ui.theme.MdSpacing
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 data class HistoryFilterBarText(
     val searchLabel: String,
@@ -121,15 +122,15 @@ fun HistoryFilterBar(
                         placeholder = { Text(text.searchLabel) },
                         leadingIcon = {
                             Icon(
-                                imageVector = MetrolistIcons.Default.Search,
+                                imageVector = IosTabIcons.Magnifier,
                                 contentDescription = null,
                             )
                         },
                         trailingIcon = {
                             if (query.isNotEmpty()) {
-                                IconButton(onClick = { onQueryChange("") }, shapes = IconButtonDefaults.shapes()) {
+                                GlassIconButton(onClick = { onQueryChange("") }) {
                                     Icon(
-                                        imageVector = MetrolistIcons.Default.Clear,
+                                        imageVector = IosTabIcons.XMarkCircleFill,
                                         contentDescription = stringResource(Res.string.clear_search),
                                     )
                                 }
@@ -217,7 +218,7 @@ fun HistoryFilterBar(
                                     label = "History sort arrow",
                                 )
                                 Icon(
-                                    imageVector = MetrolistIcons.Outlined.KeyboardArrowDown,
+                                    imageVector = IosTabIcons.ChevronDown,
                                     contentDescription =
                                         stringResource(
                                             if (sortDirection ==

@@ -91,6 +91,9 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 data class SharedIntegrationsHost(
     val platform: SettingsPlatform,
@@ -583,7 +586,7 @@ private fun buildIntegrationsRegistry(
                 title = { Text(stringResource(Res.string.account_logout_confirm)) },
                 text = { Text(stringResource(Res.string.discord_logout_message)) },
                 confirmButton = {
-                    TextButton(
+                    GlassTextButton(
                         onClick = {
                             confirmDiscordLogout = false
                             discordEditMode = false
@@ -592,12 +595,10 @@ private fun buildIntegrationsRegistry(
                             settings.discordName = ""
                             settings.discordAvatar = ""
                             onAccountsChanged()
-                        },
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text(stringResource(Res.string.discord_logout)) }
+                        }) { Text(stringResource(Res.string.discord_logout)) }
                 },
                 dismissButton = {
-                    TextButton(onClick = { confirmDiscordLogout = false }, shapes = ButtonDefaults.shapes()) {
+                    GlassTextButton(onClick = { confirmDiscordLogout = false }) {
                         Text(stringResource(Res.string.cancel))
                     }
                 },
@@ -1008,11 +1009,11 @@ private fun DiscordErrorPanel(
             Icon(MetrolistIcons.Outlined.Warning, null, tint = MaterialTheme.colorScheme.error)
             Spacer(Modifier.width(12.dp))
             Text(message, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.error)
-            IconButton(onClick = DiscordRpcManager::clearLastError, enabled = enabled, shapes = IconButtonDefaults.shapes()) {
-                Icon(MetrolistIcons.Default.Close, stringResource(Res.string.dismiss))
+            GlassIconButton(onClick = DiscordRpcManager::clearLastError, enabled = enabled) {
+                Icon(IosTabIcons.XMark, stringResource(Res.string.dismiss))
             }
         }
-        TextButton(onClick = { host.onCopyText(errorTitle, message) }, enabled = enabled, shapes = ButtonDefaults.shapes()) {
+        GlassTextButton(onClick = { host.onCopyText(errorTitle, message) }, enabled = enabled) {
             Icon(MetrolistIcons.Outlined.ContentCopy, null)
             Spacer(Modifier.width(8.dp))
             Text(stringResource(Res.string.copy))
@@ -1129,7 +1130,7 @@ private fun ScrobbleLoginDialog(
                     )
                 }
                 tokenUrl?.let { url ->
-                    TextButton(onClick = { onOpenUrl(url) }, shapes = ButtonDefaults.shapes()) {
+                    GlassTextButton(onClick = { onOpenUrl(url) }) {
                         Text(
                             stringResource(
                                 when (provider) {
@@ -1143,7 +1144,7 @@ private fun ScrobbleLoginDialog(
                         Icon(MetrolistIcons.AutoMirrored.Filled.OpenInNew, stringResource(Res.string.open_website))
                     }
                 }
-                TextButton(
+                GlassTextButton(
                     onClick = {
                         onOpenUrl(
                             when (provider) {
@@ -1153,9 +1154,7 @@ private fun ScrobbleLoginDialog(
                                 ScrobbleProvider.TEAL -> "https://bsky.app/"
                             },
                         )
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) {
+                    }) {
                     Text(stringResource(Res.string.scrobble_create_account))
                     Spacer(Modifier.width(8.dp))
                     Icon(MetrolistIcons.AutoMirrored.Filled.OpenInNew, stringResource(Res.string.open_website))
@@ -1164,7 +1163,7 @@ private fun ScrobbleLoginDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            GlassTextButton(
                 enabled = !connecting && credential.isNotBlank() && (!needsUsername || username.text.isNotBlank()),
                 onClick = {
                     connecting = true
@@ -1237,9 +1236,7 @@ private fun ScrobbleLoginDialog(
                         }
                         connecting = false
                     }
-                },
-                shapes = ButtonDefaults.shapes(),
-            ) {
+                }) {
                 if (connecting) {
                     LoadingIndicator(Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
@@ -1248,11 +1245,9 @@ private fun ScrobbleLoginDialog(
             }
         },
         dismissButton = {
-            TextButton(
+            GlassTextButton(
                 onClick = onDismiss,
-                enabled = !connecting,
-                shapes = ButtonDefaults.shapes(),
-            ) { Text(stringResource(Res.string.cancel)) }
+                enabled = !connecting) { Text(stringResource(Res.string.cancel)) }
         },
     )
 }

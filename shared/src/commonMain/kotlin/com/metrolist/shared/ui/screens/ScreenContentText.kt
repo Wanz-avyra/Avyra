@@ -124,6 +124,7 @@ import com.metrolist.shared.ui.components.PlaylistOrderControlsText
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun albumContentText() =
@@ -246,7 +247,7 @@ fun libraryAutoPlaylists(
                         "liked",
                         title,
                         subtitle,
-                        MetrolistIcons.Rounded.FavoriteBorder,
+                        IosTabIcons.Heart,
                         thumbnailUrl = coverUrls["liked"],
                     ),
                 )

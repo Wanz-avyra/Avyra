@@ -496,14 +496,12 @@ fun MiniPlayer(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        IconButton(
+                        GlassIconButton(
                             onClick = {
                                 haptics.toggle(!isPlaying)
                                 onTogglePlay()
                             },
-                            enabled = playbackEnabled,
-                            shapes = IconButtonDefaults.shapes(),
-                        ) {
+                            enabled = playbackEnabled) {
                             if (isLoading && active) {
                                 val loadingText = stringResource(Res.string.loading)
                                 LoadingIndicator(
@@ -519,16 +517,9 @@ fun MiniPlayer(
                             }
                         }
 
-                        IconButton(
+                        GlassIconButton(
                             onClick = onSkipNext,
-                            enabled = canSkipNext,
-                            colors =
-                                IconButtonDefaults.iconButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                ),
-                            shapes = IconButtonDefaults.shapes(),
-                        ) {
+                            enabled = canSkipNext) {
                             Icon(
                                 imageVector = IosTabIcons.SkipNextFill,
                                 contentDescription = stringResource(Res.string.next),

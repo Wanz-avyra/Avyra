@@ -242,6 +242,8 @@ import kotlin.time.Duration.Companion.milliseconds
 import androidx.compose.ui.res.stringResource as androidStringResource
 import com.metrolist.android.ui.component.DensityAwareDialog as Dialog
 import com.metrolist.shared.ui.utils.ScrollReveal
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.components.GlassTextButton
 
 enum class DestinationType {
     LOCAL,
@@ -807,7 +809,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 )
             },
             confirmButton = {
-                TextButton(
+                GlassTextButton(
                     enabled = warningSeconds == 0,
                     onClick = {
                         showBackupWarning = false
@@ -822,9 +824,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                         } else {
                             createBackupLauncher.launchSafely(context, fileName)
                         }
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) {
+                    }) {
                     Text(
                         if (warningSeconds == 0) {
                             stringResource(Res.string.action_backup)
@@ -835,9 +835,9 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 }
             },
             dismissButton = {
-                TextButton(onClick = {
+                GlassTextButton(onClick = {
                     showBackupWarning = false
-                }, shapes = ButtonDefaults.shapes()) { Text(androidStringResource(android.R.string.cancel)) }
+                }) { Text(androidStringResource(android.R.string.cancel)) }
             },
         )
     }
@@ -848,7 +848,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
             title = { Text(stringResource(Res.string.restore_confirm_title)) },
             text = { Text(stringResource(Res.string.restore_confirm_message)) },
             confirmButton = {
-                TextButton(
+                GlassTextButton(
                     onClick = {
                         restoreUri = null
                         scope.launch {
@@ -862,14 +862,12 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                                 restoreError = error.restoreMessage()
                             }
                         }
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) {
+                    }) {
                     Text(stringResource(Res.string.action_restore))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { restoreUri = null }, shapes = ButtonDefaults.shapes()) {
+                GlassTextButton(onClick = { restoreUri = null }) {
                     Text(androidStringResource(android.R.string.cancel))
                 }
             },
@@ -886,12 +884,11 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 } else {
                     LazyColumn {
                         items(automaticBackups, key = File::getName) { backup -> ScrollReveal {
-                            TextButton(
+                            GlassTextButton(
                                 onClick = {
                                     automaticBackupToRestore = backup
                                     showAutomaticBackupPicker = false
-                                },
-                            ) {
+                                }) {
                                 Text(backup.name)
                             }
                             }
@@ -900,17 +897,16 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 }
             },
             confirmButton = {
-                TextButton(
+                GlassTextButton(
                     onClick = {
                         showAutomaticBackupPicker = false
                         restoreLauncher.launchSafely(context, arrayOf("application/zip", "application/octet-stream", "*/*"))
-                    },
-                ) {
+                    }) {
                     Text(stringResource(Res.string.restore_backup))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showAutomaticBackupPicker = false }) {
+                GlassTextButton(onClick = { showAutomaticBackupPicker = false }) {
                     Text(androidStringResource(android.R.string.cancel))
                 }
             },
@@ -923,7 +919,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
             title = { Text(stringResource(Res.string.restore_confirm_title)) },
             text = { Text(stringResource(Res.string.restore_confirm_message)) },
             confirmButton = {
-                TextButton(
+                GlassTextButton(
                     onClick = {
                         automaticBackupToRestore = null
                         scope.launch {
@@ -935,13 +931,12 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                             isRestoring = false
                             result.exceptionOrNull()?.let { error -> restoreError = error.restoreMessage() }
                         }
-                    },
-                ) {
+                    }) {
                     Text(stringResource(Res.string.action_restore))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { automaticBackupToRestore = null }) {
+                GlassTextButton(onClick = { automaticBackupToRestore = null }) {
                     Text(androidStringResource(android.R.string.cancel))
                 }
             },
@@ -954,7 +949,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
             title = { Text(stringResource(Res.string.restore_failed)) },
             text = { Text(message) },
             confirmButton = {
-                TextButton(onClick = { restoreError = null }, shapes = ButtonDefaults.shapes()) {
+                GlassTextButton(onClick = { restoreError = null }) {
                     Text(androidStringResource(android.R.string.ok))
                 }
             },
@@ -1011,23 +1006,21 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                     )
                     if (clipboard?.hasPrimaryClip() == true) {
                         Spacer(modifier = Modifier.height(8.dp))
-                        TextButton(
+                        GlassTextButton(
                             onClick = {
                                 val item = clipboard.primaryClip?.getItemAt(0)
                                 val text = item?.text?.toString()
                                 if (!text.isNullOrBlank()) {
                                     inputDialogValue.setTextAndPlaceCursorAtEnd(text)
                                 }
-                            },
-                            shapes = ButtonDefaults.shapes(),
-                        ) {
+                            }) {
                             Text(androidStringResource(android.R.string.paste))
                         }
                     }
                 }
             },
             confirmButton = {
-                Button(
+                GlassButton(
                     modifier = Modifier.navigationPopupSource(),
                     enabled = inputDialogValue.text.isNotBlank(),
                     onClick = {
@@ -1036,19 +1029,15 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                         showInputDialog = false
                         returnToImportInput = { showInputDialog = true }
                         callback?.invoke(value)
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) {
+                    }) {
                     Text(stringResource(Res.string.import_action_start))
                 }
             },
             dismissButton = {
-                TextButton(
+                GlassTextButton(
                     onClick = {
                         showInputDialog = false
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) {
+                    }) {
                     Text(androidStringResource(android.R.string.cancel))
                 }
             },
@@ -1275,11 +1264,11 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    TextButton(onClick = onBack, modifier = Modifier.tvFocusHighlight(CircleShape), shapes = ButtonDefaults.shapes()) {
+                    GlassTextButton(onClick = onBack, modifier = Modifier.tvFocusHighlight(CircleShape)) {
                         Text(stringResource(Res.string.back))
                     }
                     Spacer(Modifier.weight(1f))
-                    Button(
+                    GlassButton(
                         modifier = Modifier.tvFocusHighlight(CircleShape),
                         enabled =
 
@@ -1307,9 +1296,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                                 }
                             showDestinationPicker = false
                             startUnifiedImport(data, destination)
-                        },
-                        shapes = ButtonDefaults.shapes(),
-                    ) {
+                        }) {
                         Text(stringResource(Res.string.import_action_start))
                     }
                 }
@@ -1348,13 +1335,11 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 }
             },
             confirmButton = {
-                Button(
+                GlassButton(
                     onClick = {
                         errorDetails = null
                         clearRetainedPreparationResult()
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) {
+                    }) {
                     Text(stringResource(Res.string.close))
                 }
             },
@@ -1376,29 +1361,25 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 )
             },
             confirmButton = {
-                TextButton(
+                GlassTextButton(
                     onClick = {
                         val dest = pendingDuplicateDestination ?: return@TextButton
                         val data = pendingImportData ?: return@TextButton
                         duplicateWarning = null
                         pendingDuplicateDestination = null
                         startUnifiedImport(data, dest, ignoreDuplicate = true)
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) {
+                    }) {
                     Text(stringResource(Res.string.import_duplicate_playlist_import_anyway))
                 }
             },
             dismissButton = {
-                TextButton(
+                GlassTextButton(
                     onClick = {
                         duplicateWarning = null
                         pendingDuplicateDestination = null
                         pendingImportData = null
                         clearRetainedPreparationResult()
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) {
+                    }) {
                     Text(stringResource(Res.string.import_duplicate_playlist_skip))
                 }
             },
@@ -1479,10 +1460,8 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
             title = { Text(stringResource(Res.string.import_error_details_title)) },
             text = { Text(warning) },
             confirmButton = {
-                TextButton(
-                    onClick = { spotifyLoadWarning = null },
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(stringResource(Res.string.close)) }
+                GlassTextButton(
+                    onClick = { spotifyLoadWarning = null }) { Text(stringResource(Res.string.close)) }
             },
         )
     }
@@ -1638,7 +1617,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                         }
                     }
                     items(preparation.playlists, key = { it.id }) { playlist -> ScrollReveal {
-                        TextButton(
+                        GlassTextButton(
                             modifier = Modifier.fillMaxWidth(),
                             onClick = {
                                 reportPreparationStartFailure(
@@ -1657,19 +1636,17 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                                         },
                                 )
                                 accountPlaylists = null
-                            },
-                            shapes = ButtonDefaults.shapes(),
-                        ) { Text(playlist.title) }
+                            }) { Text(playlist.title) }
                         }
                     }
                 }
             },
             confirmButton = {},
             dismissButton = {
-                TextButton(onClick = {
+                GlassTextButton(onClick = {
                     accountPlaylists = null
                     clearRetainedPreparationResult()
-                }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.close)) }
+                }) { Text(stringResource(Res.string.close)) }
             },
         )
     }

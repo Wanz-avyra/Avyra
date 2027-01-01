@@ -124,6 +124,8 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import com.metrolist.shared.ui.utils.ScrollReveal
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 internal enum class PodcastLibraryTab { EPISODES, CHANNELS, DOWNLOADED }
 
@@ -650,7 +652,7 @@ private fun DownloadSortHeader(
                             shapes = SplitButtonDefaults.trailingButtonShapesFor(SplitButtonDefaults.MediumContainerHeight),
                         ) {
                             Icon(
-                                if (descending) MetrolistIcons.Outlined.KeyboardArrowDown else MetrolistIcons.Outlined.KeyboardArrowUp,
+                                if (descending) IosTabIcons.ChevronDown else IosTabIcons.ChevronUp,
                                 contentDescription =
                                     stringResource(
                                         if (descending) {
@@ -708,7 +710,7 @@ private fun DownloadSortHeader(
                     shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(
-                        if (searchOpen) MetrolistIcons.Default.Close else MetrolistIcons.Default.Search,
+                        if (searchOpen) IosTabIcons.XMark else IosTabIcons.Magnifier,
                         contentDescription = stringResource(if (searchOpen) Res.string.close else Res.string.search),
                     )
                 }
@@ -781,12 +783,10 @@ private fun PodcastLibraryEpisodeRow(
                 EpisodePlayedIndicator(song.id, song.song.duration.toLong())
             }
             Box {
-                IconButton(
+                GlassIconButton(
                     modifier = Modifier.navigationPopupSource(),
-                    onClick = { expanded = true },
-                    shapes = IconButtonDefaults.shapes(),
-                ) {
-                    Icon(MetrolistIcons.Default.MoreVert, contentDescription = stringResource(Res.string.more_options))
+                    onClick = { expanded = true }) {
+                    Icon(IosTabIcons.Ellipsis, contentDescription = stringResource(Res.string.more_options))
                 }
                 DropdownMenuPopup(expanded = expanded, onDismissRequest = { expanded = false }) {
                     DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {

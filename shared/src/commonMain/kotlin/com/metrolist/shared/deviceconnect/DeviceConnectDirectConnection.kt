@@ -25,6 +25,7 @@ import com.metrolist.shared.generated.resources.device_connect_direct_failed
 import com.metrolist.shared.generated.resources.device_connect_direct_hint
 import com.metrolist.shared.generated.resources.device_connect_direct_title
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassTextButton
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -41,7 +42,7 @@ fun DeviceConnectDirectConnection(
             it.state == DeviceConnectManager.PeerState.CONNECTING || it.state == DeviceConnectManager.PeerState.HANDSHAKING
         }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        TextButton(onClick = { expanded = !expanded }, shapes = ButtonDefaults.shapes()) {
+        GlassTextButton(onClick = { expanded = !expanded }) {
             Text(stringResource(Res.string.device_connect_direct_title))
         }
         if (expanded) {
@@ -56,11 +57,9 @@ fun DeviceConnectDirectConnection(
                 isError = address.text.isNotBlank() && endpoint == null,
                 modifier = Modifier.fillMaxWidth(),
             )
-            TextButton(
+            GlassTextButton(
                 onClick = { onConnect(address.text.toString()) },
-                enabled = endpoint != null && !connecting && state.pairingRequests.isEmpty(),
-                shapes = ButtonDefaults.shapes(),
-            ) {
+                enabled = endpoint != null && !connecting && state.pairingRequests.isEmpty()) {
                 Text(stringResource(Res.string.connect))
             }
         }

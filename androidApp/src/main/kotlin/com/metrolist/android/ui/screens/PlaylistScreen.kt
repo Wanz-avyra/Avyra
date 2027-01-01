@@ -182,6 +182,8 @@ import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import org.koin.core.parameter.parametersOf
 import java.io.File
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @UnstableApi
@@ -742,12 +744,10 @@ fun PlaylistScreen(
                     onBack = onBackClick,
                     backContentDescription = stringResource(Res.string.back),
                     actions = {
-                        IconButton(
+                        GlassIconButton(
                             modifier = Modifier.tvFocusHighlight(CircleShape).navigationPopupSource().background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
-                            onClick = { showMenu = true },
-                            shapes = IconButtonDefaults.shapes(),
-                        ) {
-                            Icon(MetrolistIcons.Default.MoreVert, contentDescription = stringResource(Res.string.more))
+                            onClick = { showMenu = true }) {
+                            Icon(IosTabIcons.Ellipsis, contentDescription = stringResource(Res.string.more))
                         }
                     },
                 )
@@ -957,13 +957,11 @@ fun PlaylistScreen(
                             }
                         } else {
                             { song, _ ->
-                                IconButton(
+                                GlassIconButton(
                                     modifier = Modifier.navigationPopupSource(),
-                                    onClick = { selectedSongForMenu = song to playlistId },
-                                    shapes = IconButtonDefaults.shapes(),
-                                ) {
+                                    onClick = { selectedSongForMenu = song to playlistId }) {
                                     Icon(
-                                        MetrolistIcons.Default.MoreVert,
+                                        IosTabIcons.Ellipsis,
                                         contentDescription = stringResource(Res.string.more),
                                     )
                                 }

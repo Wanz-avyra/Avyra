@@ -62,6 +62,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 internal fun wrappedHomeCardPending(today: LocalDate): Boolean =
     today.month == Month.DECEMBER && Settings.shared.wrappedCardDismissedYear != today.year
@@ -242,7 +243,7 @@ private fun WrappedHomeCardContent(
                             .border(1.dp, content.copy(alpha = 0.38f), RoundedCornerShape(50)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(MetrolistIcons.AutoMirrored.Filled.ArrowForward, null, tint = content)
+                    Icon(IosTabIcons.ChevronRight, null, tint = content)
                 }
             }
         }

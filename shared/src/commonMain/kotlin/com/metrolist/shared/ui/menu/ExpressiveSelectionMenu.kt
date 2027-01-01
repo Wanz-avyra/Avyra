@@ -39,6 +39,7 @@ import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.tv.RequestTvFocus
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -108,7 +109,7 @@ fun <T> BoxScope.ExpressiveSelectionMenu(
                                 enabled = optionEnabled(option),
                                 selectedLeadingIcon = {
                                     Icon(
-                                        MetrolistIcons.Filled.Check,
+                                        IosTabIcons.Check,
                                         contentDescription = null,
                                         modifier = Modifier.size(MenuDefaults.LeadingIconSize),
                                     )

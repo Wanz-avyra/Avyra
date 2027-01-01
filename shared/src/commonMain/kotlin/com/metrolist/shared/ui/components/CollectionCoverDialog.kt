@@ -36,11 +36,11 @@ fun PlaylistCoverMethodDialog(
         title = { Text(stringResource(Res.string.edit_playlist_cover)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(MdSpacing.sm)) {
-                TextButton(onClick = { onSelect(false) }, shapes = ButtonDefaults.shapes()) {
+                GlassTextButton(onClick = { onSelect(false) }) {
                     Text(stringResource(Res.string.playlist_cover_local))
                 }
                 Text(stringResource(Res.string.playlist_cover_local_description))
-                TextButton(onClick = { onSelect(true) }, shapes = ButtonDefaults.shapes()) {
+                GlassTextButton(onClick = { onSelect(true) }) {
                     Text(stringResource(Res.string.playlist_cover_youtube))
                 }
                 Text(stringResource(Res.string.edit_playlist_cover_note))
@@ -48,7 +48,7 @@ fun PlaylistCoverMethodDialog(
         },
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
+            GlassTextButton(onClick = onDismiss) {
                 Text(stringResource(Res.string.cancel))
             }
         },
@@ -70,21 +70,17 @@ fun CollectionCoverDialog(
         title = { Text(stringResource(Res.string.edit_playlist_cover)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(MdSpacing.xs)) {
-                TextButton(
+                GlassTextButton(
                     onClick = onChoose,
                     enabled = !busy,
-                    modifier = Modifier.tvFocusHighlight(CircleShape),
-                    shapes = ButtonDefaults.shapes(),
-                ) {
+                    modifier = Modifier.tvFocusHighlight(CircleShape)) {
                     Text(stringResource(Res.string.choose_cover_image))
                 }
                 if (hasCover) {
-                    TextButton(
+                    GlassTextButton(
                         onClick = onRemove,
                         enabled = !busy,
-                        modifier = Modifier.tvFocusHighlight(CircleShape),
-                        shapes = ButtonDefaults.shapes(),
-                    ) {
+                        modifier = Modifier.tvFocusHighlight(CircleShape)) {
                         Text(stringResource(Res.string.remove_custom_image))
                     }
                 }
@@ -98,7 +94,7 @@ fun CollectionCoverDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss, enabled = !busy, shapes = ButtonDefaults.shapes()) {
+            GlassTextButton(onClick = onDismiss, enabled = !busy) {
                 Text(stringResource(Res.string.close))
             }
         },

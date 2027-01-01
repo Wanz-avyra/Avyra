@@ -50,6 +50,7 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import com.metrolist.shared.ui.components.GlassTextButton
 
 internal class MediaDownloadAction(
     val isDownloaded: Boolean,
@@ -205,20 +206,16 @@ internal fun rememberMediaDownloadAction(
                     title = { Text(pluralStringResource(Res.plurals.stored_remove_selected_title, ids.size, ids.size)) },
                     text = { Text(stringResource(Res.string.stored_remove_selected_message)) },
                     confirmButton = {
-                        TextButton(
+                        GlassTextButton(
                             onClick = {
                                 pendingRemovalIds = null
                                 remove(ids)
                                 onConfirmed()
-                            },
-                            shapes = ButtonDefaults.shapes(),
-                        ) { Text(stringResource(Res.string.remove)) }
+                            }) { Text(stringResource(Res.string.remove)) }
                     },
                     dismissButton = {
-                        TextButton(
-                            onClick = { pendingRemovalIds = null },
-                            shapes = ButtonDefaults.shapes(),
-                        ) { Text(stringResource(Res.string.cancel)) }
+                        GlassTextButton(
+                            onClick = { pendingRemovalIds = null }) { Text(stringResource(Res.string.cancel)) }
                     },
                 )
             }

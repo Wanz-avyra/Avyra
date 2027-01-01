@@ -19,6 +19,7 @@ import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun rememberMetrolistSettingsRegistry(
@@ -196,7 +197,7 @@ fun rememberMetrolistSettingsRegistry(
         SettingsPageId.BIRTHDAY,
         "Tanggal ulang tahun",
         "Atur tanggal, dapat ucapan di beranda",
-        MetrolistIcons.Filled.Favorite,
+        IosTabIcons.HeartFill,
         SettingsTone.ORANGE,
     )
     customPage(

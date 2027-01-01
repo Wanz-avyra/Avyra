@@ -17,6 +17,7 @@ import com.metrolist.shared.playlistimport.AmazonMusicPlaylistImporter
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassTextButton
 
 @Composable
 fun AmazonMusicMarketplacePicker(
@@ -29,15 +30,13 @@ fun AmazonMusicMarketplacePicker(
         text = {
             DragScrollableColumn {
                 items(AmazonMusicPlaylistImporter.marketplaceHosts.toList()) { host ->
-                    TextButton(
+                    GlassTextButton(
                         onClick = { onSelect(host) },
-                        modifier = Modifier.fillMaxWidth(),
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text(host) }
+                        modifier = Modifier.fillMaxWidth()) { Text(host) }
                 }
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) } },
+        dismissButton = { GlassTextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
     )
 }

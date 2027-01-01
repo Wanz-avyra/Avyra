@@ -33,6 +33,7 @@ import com.metrolist.shared.generated.resources.devtools_capability_unavailable
 import com.metrolist.shared.generated.resources.devtools_capability_untested
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -134,8 +135,8 @@ private fun CapabilitySupport.chipColors(): Pair<Color, Color> {
 
 private fun CapabilitySupport.icon(): ImageVector =
     when (this) {
-        CapabilitySupport.SUPPORTED -> MetrolistIcons.Filled.Check
+        CapabilitySupport.SUPPORTED -> IosTabIcons.Check
         CapabilitySupport.LIMITED -> MetrolistIcons.Filled.Warning
         CapabilitySupport.UNKNOWN -> MetrolistIcons.Filled.QuestionMark
-        CapabilitySupport.UNSUPPORTED -> MetrolistIcons.Filled.Close
+        CapabilitySupport.UNSUPPORTED -> IosTabIcons.XMark
     }

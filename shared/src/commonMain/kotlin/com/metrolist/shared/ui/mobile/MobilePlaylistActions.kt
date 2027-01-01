@@ -60,6 +60,7 @@ import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.rememberModalSheetState
 import kotlinx.coroutines.CancellationException
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassTextButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -214,24 +215,20 @@ internal fun MobilePlaylistActions(
                 }
             },
             confirmButton = {
-                TextButton(
+                GlassTextButton(
                     enabled = workflow.name.text.isNotBlank() && !workflow.busy,
                     onClick = {
                         workflow.createPlaylist()
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) {
+                    }) {
                     Text(stringResource(Res.string.save))
                 }
             },
             dismissButton = {
-                TextButton(
+                GlassTextButton(
                     onClick = {
                         workflow.dismissCreate()
                     },
-                    enabled = !workflow.busy,
-                    shapes = ButtonDefaults.shapes(),
-                ) {
+                    enabled = !workflow.busy) {
                     Text(stringResource(Res.string.cancel))
                 }
             },

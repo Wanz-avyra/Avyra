@@ -200,6 +200,8 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import com.metrolist.shared.ui.components.AvyraPageHeader
 import com.metrolist.shared.ui.utils.ScrollReveal
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 internal val LevelTitles =
     listOf(
@@ -381,12 +383,11 @@ fun ProfileScreen(
                     }
                 },
                 navigationIcon = {
-                    IconButton(
+                    GlassIconButton(
                         onClick = onNavigateBack,
-                        modifier = Modifier.liquidGlass(CircleShape, tintAlpha = 0.45f),
-                    ) {
+                        modifier = Modifier.liquidGlass(CircleShape, tintAlpha = 0.45f)) {
                         Icon(
-                            imageVector = MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                            imageVector = IosTabIcons.ChevronLeft,
                             contentDescription = stringResource(Res.string.back),
                         )
                     }
@@ -615,7 +616,7 @@ fun ProfileScreen(
                         }
                         Spacer(Modifier.width(14.dp))
                         Text(stringResource(Res.string.profile_donate), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = donateText, modifier = Modifier.weight(1f))
-                        Icon(MetrolistIcons.AutoMirrored.Filled.ArrowForward, null, tint = donateText, modifier = Modifier.size(22.dp))
+                        Icon(IosTabIcons.ChevronRight, null, tint = donateText, modifier = Modifier.size(22.dp))
                     }
                 }
             }
@@ -1436,7 +1437,7 @@ private fun WrappedProfileCard(
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            imageVector = MetrolistIcons.AutoMirrored.Filled.ArrowForward,
+                            imageVector = IosTabIcons.ChevronRight,
                             contentDescription = null,
                             tint = Color(0xFF2E331F),
                             modifier = Modifier.size(20.dp),
@@ -1931,13 +1932,11 @@ private fun MissionRow(
                 )
             }
             complete -> {
-                Button(
+                GlassButton(
                     onClick = {
                         if (ListeningTracker.claim(spec)) onClaimed(claimedText)
                     },
-                    shapes = ButtonDefaults.shapes(),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-                ) {
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)) {
                     Text(stringResource(Res.string.listener_mission_claim))
                 }
             }
@@ -2162,7 +2161,7 @@ private fun ProfileStatsCard(
                     modifier = Modifier.weight(1f),
                     value = formatProfileStatCount(plays),
                     label = stringResource(Res.string.profile_stats_plays),
-                    icon = MetrolistIcons.Outlined.PlayArrow,
+                    icon = IosTabIcons.PlayFill,
                 )
                 Box(Modifier.width(1.dp).height(34.dp).background(divider))
                 ProfileStatCell(

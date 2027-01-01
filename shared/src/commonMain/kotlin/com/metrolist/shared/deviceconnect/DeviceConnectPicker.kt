@@ -35,6 +35,7 @@ import com.metrolist.shared.generated.resources.reject
 import com.metrolist.shared.generated.resources.scrobble_connecting
 import com.metrolist.shared.ui.components.AlertDialog
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassTextButton
 
 @Composable
 fun DeviceConnectPairingHost(
@@ -142,12 +143,12 @@ fun DeviceConnectPairingDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onApprove, shapes = ButtonDefaults.shapes()) {
+            GlassTextButton(onClick = onApprove) {
                 Text(stringResource(Res.string.approve))
             }
         },
         dismissButton = {
-            TextButton(onClick = onReject, shapes = ButtonDefaults.shapes()) {
+            GlassTextButton(onClick = onReject) {
                 Text(stringResource(Res.string.reject))
             }
         },

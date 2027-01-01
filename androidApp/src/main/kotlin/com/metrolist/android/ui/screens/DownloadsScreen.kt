@@ -104,6 +104,7 @@ import org.koin.compose.koinInject
 import com.metrolist.shared.ui.utils.ScrollReveal
 import com.metrolist.shared.ui.components.GlassIconButton
 import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun DownloadsScreen(
@@ -140,17 +141,17 @@ fun DownloadsScreen(
         actions = {
             if (visible.any { it.state.isRunnable }) {
                 GlassIconButton(onClick = manager::pauseAll) {
-                    Icon(MetrolistIcons.Filled.Pause, stringResource(Res.string.download_pause_all))
+                    Icon(IosTabIcons.PauseFill, stringResource(Res.string.download_pause_all))
                 }
             }
             if (visible.any { it.state == DownloadQueueState.PAUSED }) {
                 GlassIconButton(onClick = manager::resumeAll) {
-                    Icon(MetrolistIcons.Filled.PlayArrow, stringResource(Res.string.download_resume_all))
+                    Icon(IosTabIcons.PlayFill, stringResource(Res.string.download_resume_all))
                 }
             }
             if (visible.isNotEmpty()) {
                 GlassIconButton(onClick = { showCancelAllDialog = true }) {
-                    Icon(MetrolistIcons.Default.Close, stringResource(Res.string.download_cancel_all))
+                    Icon(IosTabIcons.XMark, stringResource(Res.string.download_cancel_all))
                 }
             }
         },
@@ -486,24 +487,24 @@ private fun DownloadQueueRow(
         when (request.state) {
             DownloadQueueState.RUNNING, DownloadQueueState.QUEUED -> {
                 GlassIconButton(onClick = { manager.pause(songId) }) {
-                    Icon(MetrolistIcons.Filled.Pause, stringResource(Res.string.pause))
+                    Icon(IosTabIcons.PauseFill, stringResource(Res.string.pause))
                 }
             }
 
             DownloadQueueState.PAUSED -> {
                 GlassIconButton(onClick = { manager.resume(songId) }) {
-                    Icon(MetrolistIcons.Filled.PlayArrow, stringResource(Res.string.continue_action))
+                    Icon(IosTabIcons.PlayFill, stringResource(Res.string.continue_action))
                 }
             }
 
             else -> {
                 GlassIconButton(onClick = { manager.retryFailed(songId) }) {
-                    Icon(MetrolistIcons.Filled.Refresh, stringResource(Res.string.retry))
+                    Icon(IosTabIcons.ArrowClockwise, stringResource(Res.string.retry))
                 }
             }
         }
         GlassIconButton(onClick = { manager.cancel(request.song) }) {
-            Icon(MetrolistIcons.Default.Close, stringResource(Res.string.remove))
+            Icon(IosTabIcons.XMark, stringResource(Res.string.remove))
         }
     }
 }
@@ -573,7 +574,7 @@ private fun DownloadLibraryRow(
                 )
             }
             GlassIconButton(onClick = onPlay) {
-                Icon(MetrolistIcons.Filled.PlayArrow, contentDescription = null)
+                Icon(IosTabIcons.PlayFill, contentDescription = null)
             }
             GlassTextButton(onClick = onDelete) {
                 Text(stringResource(Res.string.remove))

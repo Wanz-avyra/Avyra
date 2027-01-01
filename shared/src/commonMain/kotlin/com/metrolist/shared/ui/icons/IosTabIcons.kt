@@ -107,6 +107,50 @@ object IosTabIcons {
         materialSymbol(
             name = "Ios.ChevronRight",
             pathData = "M360 -800 L700 -480 L360 -160 L270 -250 L520 -480 L270 -710 Z",
+            autoMirror = true,
+        )
+    }
+
+    val ChevronLeft: ImageVector by lazy {
+        materialSymbol(
+            name = "Ios.ChevronLeft",
+            pathData = "M600 -800 L260 -480 L600 -160 L690 -250 L440 -480 L690 -710 Z",
+            autoMirror = true,
+        )
+    }
+
+    val ChevronDown: ImageVector by lazy {
+        materialSymbol(
+            name = "Ios.ChevronDown",
+            pathData = "M150 -620 L480 -270 L810 -620 L895 -535 L480 -115 L65 -535 Z",
+        )
+    }
+
+    val ChevronUp: ImageVector by lazy {
+        materialSymbol(
+            name = "Ios.ChevronUp",
+            pathData = "M150 -340 L480 -690 L810 -340 L895 -425 L480 -845 L65 -425 Z",
+        )
+    }
+
+    val Trash: ImageVector by lazy {
+        materialSymbol(
+            name = "Ios.Trash",
+            pathData = "M405 -765 L555 -765 L555 -710 L405 -710 Z M215 -680 L745 -680 L745 -625 L215 -625 Z M285 -590 L675 -590 L645 -235 Q640 -185 590 -185 L370 -185 Q320 -185 315 -235 Z M380 -535 L395 -265 L435 -265 L420 -535 Z M460 -535 L460 -265 L500 -265 L500 -535 Z M540 -535 L525 -265 L565 -265 L580 -535 Z",
+        )
+    }
+
+    val XMarkCircleFill: ImageVector by lazy {
+        materialSymbol(
+            name = "Ios.XMarkCircleFill",
+            pathData = "M140 -480 A340 340 0 1 1 820 -480 A340 340 0 1 1 140 -480 Z M345 -610 L305 -570 L440 -435 L305 -300 L345 -260 L480 -395 L615 -260 L655 -300 L520 -435 L655 -570 L615 -610 L480 -475 Z",
+        )
+    }
+
+    val ArrowClockwise: ImageVector by lazy {
+        materialSymbol(
+            name = "Ios.ArrowClockwise",
+            pathData = "M560 -770 A290 290 0 1 1 300 -690 L352 -634 A200 200 0 1 0 532 -673 Z M545 -795 L800 -640 L575 -545 L520 -650 Z",
         )
     }
 

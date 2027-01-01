@@ -102,6 +102,8 @@ import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.ReorderableLazyListState
 import sh.calvin.reorderable.rememberReorderableLazyListState
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 data class PlaylistContentText(
     val play: String,
@@ -1045,13 +1047,11 @@ private fun PlaylistSuggestionItemRow(
                 trailingContent =
                     onAddSuggestion?.let { add ->
                         {
-                            IconButton(
+                            GlassIconButton(
                                 onClick = { add(song) },
-                                enabled = !isAddingSuggestion && !song.isUnavailable,
-                                shapes = IconButtonDefaults.shapes(),
-                            ) {
+                                enabled = !isAddingSuggestion && !song.isUnavailable) {
                                 Icon(
-                                    MetrolistIcons.Default.Add,
+                                    IosTabIcons.Plus,
                                     contentDescription = stringResource(Res.string.add_to_playlist),
                                     modifier = Modifier.size(20.dp),
                                 )

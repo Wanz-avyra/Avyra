@@ -62,6 +62,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.components.GlassTextButton
 
 @Composable
 internal fun StatisticsShareDialog(
@@ -210,14 +212,13 @@ internal fun StatisticsShareDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !busy, shapes = ButtonDefaults.shapes()) {
+            GlassTextButton(onClick = onDismiss, enabled = !busy) {
                 Text(stringResource(Res.string.cancel))
             }
         },
         confirmButton = {
-            Button(
+            GlassButton(
                 enabled = bitmap != null && !busy,
-                shapes = ButtonDefaults.shapes(),
                 onClick = {
                     val image = bitmap ?: return@Button
                     busy = true
@@ -233,8 +234,7 @@ internal fun StatisticsShareDialog(
                             busy = false
                         }
                     }
-                },
-            ) { Text(exportLabel) }
+                }) { Text(exportLabel) }
         },
     )
 }

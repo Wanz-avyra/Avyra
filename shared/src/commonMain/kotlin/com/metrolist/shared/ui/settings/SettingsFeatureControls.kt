@@ -96,6 +96,8 @@ import com.metrolist.shared.ui.theme.themeColorScheme
 import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableColumn
 import kotlin.math.roundToInt
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun settingsPageSubtitle(
@@ -150,23 +152,19 @@ internal fun CanvasContentOrderSetting(
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (sourceEnabled) 1f else 0.38f),
                     )
                 }
-                IconButton(
+                GlassIconButton(
                     onClick = {
                         move(source, availableSources[index - 1])
                     },
-                    enabled = sourceEnabled && index > 0,
-                    shapes = IconButtonDefaults.shapes(),
-                ) {
-                    Icon(MetrolistIcons.Outlined.KeyboardArrowUp, stringResource(Res.string.move_up))
+                    enabled = sourceEnabled && index > 0) {
+                    Icon(IosTabIcons.ChevronUp, stringResource(Res.string.move_up))
                 }
-                IconButton(
+                GlassIconButton(
                     onClick = {
                         move(source, availableSources[index + 1])
                     },
-                    enabled = sourceEnabled && index < availableSources.lastIndex,
-                    shapes = IconButtonDefaults.shapes(),
-                ) {
-                    Icon(MetrolistIcons.Outlined.KeyboardArrowDown, stringResource(Res.string.move_down))
+                    enabled = sourceEnabled && index < availableSources.lastIndex) {
+                    Icon(IosTabIcons.ChevronDown, stringResource(Res.string.move_down))
                 }
                 ExpressiveSwitch(
                     checked = source in enabledSources,
@@ -574,7 +572,7 @@ internal fun ThemeSeedColorSetting(
             prefix = { Text("#") },
             trailingIcon = {
                 if (isFullValidHex) {
-                    IconButton(
+                    GlassIconButton(
                         onClick = {
                             hex.text.toString().toLongOrNull(16)?.let { rgb ->
                                 val color = Color(color = 0xFF000000L or rgb)
@@ -582,11 +580,9 @@ internal fun ThemeSeedColorSetting(
                             }
                             focusManager.clearFocus()
                             keyboardController?.hide()
-                        },
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
+                        }) {
                         Icon(
-                            imageVector = MetrolistIcons.Filled.Check,
+                            imageVector = IosTabIcons.Check,
                             contentDescription = stringResource(Res.string.done),
                             tint = MaterialTheme.colorScheme.primary,
                         )

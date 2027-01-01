@@ -27,6 +27,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun MiniPlayerActions(
@@ -64,7 +65,7 @@ fun MiniPlayerActions(
         }
         if (settings.showMiniPlayerLikeButton && onLike != null) {
             MiniPlayerActionButton(
-                icon = if (isLiked) MetrolistIcons.Filled.Favorite else MetrolistIcons.Outlined.FavoriteBorder,
+                icon = if (isLiked) IosTabIcons.HeartFill else IosTabIcons.Heart,
                 label = stringResource(if (isLiked) Res.string.remove_from_favorites else Res.string.add_to_favorites),
                 onClick = onLike,
                 borderColor = borderColor,

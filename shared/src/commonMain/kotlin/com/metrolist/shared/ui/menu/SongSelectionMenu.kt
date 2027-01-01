@@ -21,6 +21,7 @@ import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 /**
  * Menu for a multi-selection of songs. Mirrors the Android `SelectionSongMenu` layout:
@@ -62,14 +63,14 @@ fun songSelectionMenuModel(
         listOfNotNull(
             onLikeAll?.let {
                 PlayerMenuAction(
-                    icon = if (allLiked) MetrolistIcons.Filled.Favorite else MetrolistIcons.Outlined.FavoriteBorder,
+                    icon = if (allLiked) IosTabIcons.HeartFill else IosTabIcons.Heart,
                     title = if (allLiked) dislikeAllLabel else likeAllLabel,
                     selected = allLiked,
                     onClick = it,
                 )
             },
             onPlay?.takeUnless { isGuest }?.let {
-                action(MetrolistIcons.Rounded.PlayArrow, playLabel, onDismiss, it, prominent = true)
+                action(IosTabIcons.PlayFill, playLabel, onDismiss, it, prominent = true)
             },
         )
 
@@ -89,7 +90,7 @@ fun songSelectionMenuModel(
             listOfNotNull(
                 downloadAction(downloadState, 0, false, onDismiss, onDownload),
                 onRemove?.let {
-                    action(MetrolistIcons.Outlined.Delete, removeLabel ?: removeFromPlaylistLabel, onDismiss, it)
+                    action(IosTabIcons.Trash, removeLabel ?: removeFromPlaylistLabel, onDismiss, it)
                 },
             ),
             additionalActions,
@@ -128,18 +129,18 @@ fun historySelectionMenuModel(
         title = pluralStringResource(Res.plurals.n_selected, count, count),
         subtitle = null,
         thumbnail = null,
-        fallbackIcon = MetrolistIcons.Outlined.Delete,
+        fallbackIcon = IosTabIcons.Trash,
         actionGroups =
             listOf(
                 listOfNotNull(
                     action(
-                        if (allDisplayedSelected) MetrolistIcons.Outlined.Close else MetrolistIcons.Filled.Check,
+                        if (allDisplayedSelected) IosTabIcons.XMark else IosTabIcons.Check,
                         toggleSelectionLabel,
                         onDismiss,
                         onToggleDisplayedSelection,
                     ),
-                    action(MetrolistIcons.Outlined.Close, cancelLabel, onDismiss, onCancel),
-                    if (count > 0) action(MetrolistIcons.Outlined.Delete, deleteLabel, onDismiss, onDelete) else null,
+                    action(IosTabIcons.XMark, cancelLabel, onDismiss, onCancel),
+                    if (count > 0) action(IosTabIcons.Trash, deleteLabel, onDismiss, onDelete) else null,
                 ),
             ),
     )

@@ -46,6 +46,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun PlayerConnectedButtonGroup(
@@ -277,7 +278,7 @@ fun PlayerConnectedButtonGroup(
                                             }
                                             if (isChecked) {
                                                 Icon(
-                                                    MetrolistIcons.Default.Check,
+                                                    IosTabIcons.Check,
                                                     contentDescription = stringResource(Res.string.active),
                                                     tint = activeColor,
                                                     modifier = Modifier.size(18.dp),

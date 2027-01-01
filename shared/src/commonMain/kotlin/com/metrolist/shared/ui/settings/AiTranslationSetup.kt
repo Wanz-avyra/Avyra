@@ -56,6 +56,8 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.mp.KoinPlatform
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.components.GlassTextButton
 
 internal fun lyricsSetupLanguage(
     configured: String,
@@ -139,14 +141,10 @@ internal fun AiTranslationSetup(
                     0 -> {
                         Text(stringResource(Res.string.ai_setup_account_description))
                         Text(stringResource(Res.string.ai_setup_limits, 20, 50, 10, 1000))
-                        Button(
-                            onClick = { tryOpenUrl("https://openrouter.ai/sign-up") { browserFailed = !it } },
-                            shapes = ButtonDefaults.shapes(),
-                        ) { Text(stringResource(Res.string.ai_setup_create_account)) }
-                        TextButton(
-                            onClick = { tryOpenUrl("https://openrouter.ai/docs/api_reference/limits") { browserFailed = !it } },
-                            shapes = ButtonDefaults.shapes(),
-                        ) { Text(stringResource(Res.string.ai_setup_view_limits)) }
+                        GlassButton(
+                            onClick = { tryOpenUrl("https://openrouter.ai/sign-up") { browserFailed = !it } }) { Text(stringResource(Res.string.ai_setup_create_account)) }
+                        GlassTextButton(
+                            onClick = { tryOpenUrl("https://openrouter.ai/docs/api_reference/limits") { browserFailed = !it } }) { Text(stringResource(Res.string.ai_setup_view_limits)) }
                         if (browserFailed) Text(stringResource(Res.string.ai_setup_browser_failed), color = MaterialTheme.colorScheme.error)
                     }
 
@@ -185,27 +183,21 @@ internal fun AiTranslationSetup(
                             Text(stringResource(reason.setupHintResource()))
                             when (reason) {
                                 LyricsTranslationFailure.DATA_POLICY -> {
-                                    TextButton(
-                                        onClick = { tryOpenUrl("https://openrouter.ai/settings/privacy") { browserFailed = !it } },
-                                        shapes = ButtonDefaults.shapes(),
-                                    ) { Text(stringResource(Res.string.ai_setup_privacy_settings)) }
+                                    GlassTextButton(
+                                        onClick = { tryOpenUrl("https://openrouter.ai/settings/privacy") { browserFailed = !it } }) { Text(stringResource(Res.string.ai_setup_privacy_settings)) }
                                 }
 
                                 LyricsTranslationFailure.AUTHENTICATION -> {
-                                    TextButton(
+                                    GlassTextButton(
                                         onClick = {
                                             settings.lyricsOpenRouterOAuthKey = ""
                                             step = 1
-                                        },
-                                        shapes = ButtonDefaults.shapes(),
-                                    ) { Text(stringResource(Res.string.ai_setup_sign_in_again)) }
+                                        }) { Text(stringResource(Res.string.ai_setup_sign_in_again)) }
                                 }
 
                                 LyricsTranslationFailure.CREDIT_LIMIT -> {
-                                    TextButton(
-                                        onClick = { tryOpenUrl("https://openrouter.ai/settings/keys") { browserFailed = !it } },
-                                        shapes = ButtonDefaults.shapes(),
-                                    ) { Text(stringResource(Res.string.ai_setup_key_limits)) }
+                                    GlassTextButton(
+                                        onClick = { tryOpenUrl("https://openrouter.ai/settings/keys") { browserFailed = !it } }) { Text(stringResource(Res.string.ai_setup_key_limits)) }
                                 }
 
                                 else -> {}
@@ -217,10 +209,10 @@ internal fun AiTranslationSetup(
         }
         if (step != 0 && browserFailed) Text(stringResource(Res.string.ai_setup_browser_failed), color = MaterialTheme.colorScheme.error)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            TextButton(onClick = { if (step > 0) step-- else onDone() }, enabled = !verifying, shapes = ButtonDefaults.shapes()) {
+            GlassTextButton(onClick = { if (step > 0) step-- else onDone() }, enabled = !verifying) {
                 Text(stringResource(if (step > 0) Res.string.back else Res.string.cancel))
             }
-            Button(
+            GlassButton(
                 onClick = {
                     if (step < 2) {
                         step++
@@ -254,9 +246,7 @@ internal fun AiTranslationSetup(
                             else -> {
                                 true
                             }
-                        },
-                shapes = ButtonDefaults.shapes(),
-            ) {
+                        }) {
                 Text(
                     stringResource(
                         if (step == 2 &&
