@@ -32,6 +32,8 @@ import com.metrolist.shared.ui.theme.Aureon
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.glass.GlassStyle
 import dev.chrisbanes.haze.glass.hazeGlass
+import dev.chrisbanes.haze.glass.OpticalSizePoint
+import dev.chrisbanes.haze.glass.OpticalSizeValue
 
 /**
  * Avyra Liquid Glass — clear glass with a real blurred, refracting backdrop.
@@ -59,7 +61,7 @@ fun Modifier.liquidGlass(
 ): Modifier {
     val hazeState = LocalFloatingNavigationHaze.current
     val accent = MaterialTheme.colorScheme.primary
-    val tint = Color.White.copy(alpha = (0.08f + tintAlpha * 0.45f).coerceIn(0.07f, 0.34f))
+    val tint = Color.White.copy(alpha = (0.14f + tintAlpha * 0.5f).coerceIn(0.24f, 0.44f))
     val glassStyle =
         remember(shape, tint, rim) {
             GlassStyle.regular
@@ -69,6 +71,22 @@ fun Modifier.liquidGlass(
                         else -> shape(RoundedCornerShape(50))
                     }
                     tint(tint)
+                    optics {
+                        copy(
+                            blurRadius =
+                                OpticalSizeValue.Responsive(
+                                    OpticalSizePoint(64.dp, 26.dp),
+                                    OpticalSizePoint(176.dp, 34.dp),
+                                    OpticalSizePoint(220.dp, 36.dp),
+                                ),
+                            depth =
+                                OpticalSizeValue.Responsive(
+                                    OpticalSizePoint(64.dp, 0.85f),
+                                    OpticalSizePoint(176.dp, 1f),
+                                    OpticalSizePoint(220.dp, 1f),
+                                ),
+                        )
+                    }
                     specularIntensity(if (rim) 0.85f else 0.45f)
                 }
         }
@@ -79,7 +97,13 @@ fun Modifier.liquidGlass(
     }
     val navigating = LocalNavigationBusy.current
     return this
-        .background(Color.White.copy(alpha = tint.alpha), shape)
+        .background(
+            Brush.verticalGradient(
+                0f to Aureon.GlassSurfaceElevated.copy(alpha = 0.52f),
+                1f to Color(0xFF07080D).copy(alpha = 0.60f),
+            ),
+            shape,
+        )
         .clip(shape)
         .border(
             width = 1.dp,
@@ -117,6 +141,22 @@ fun Modifier.obsidianGlassCard(
                         else -> shape(RoundedCornerShape(50))
                     }
                     tint(tint)
+                    optics {
+                        copy(
+                            blurRadius =
+                                OpticalSizeValue.Responsive(
+                                    OpticalSizePoint(64.dp, 26.dp),
+                                    OpticalSizePoint(176.dp, 34.dp),
+                                    OpticalSizePoint(220.dp, 36.dp),
+                                ),
+                            depth =
+                                OpticalSizeValue.Responsive(
+                                    OpticalSizePoint(64.dp, 0.85f),
+                                    OpticalSizePoint(176.dp, 1f),
+                                    OpticalSizePoint(220.dp, 1f),
+                                ),
+                        )
+                    }
                     specularIntensity(if (elevated) 0.95f else 0.80f)
                 }
         }

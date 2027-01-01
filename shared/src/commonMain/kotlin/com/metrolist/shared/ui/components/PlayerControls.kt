@@ -444,7 +444,7 @@ fun PlayerPrimaryControls(
                         .pointerHoverIcon(PointerIcon.Hand)
                         .tvFocusHighlight(sideShape, scale = 1f)
                         .playerControlBlend()
-                        .then(if (useGlassSideControls) Modifier.liquidGlass(shape = sideShape, tintAlpha = 0.45f) else Modifier)
+                        .then(if (useGlassSideControls) Modifier.liquidGlass(shape = sideShape, tintAlpha = 0.45f, blur = false) else Modifier)
                         .episodeLongPress(onSkipPrevious != null, forward = false, action = onLongSkipPrevious),
             ) {
                 Icon(MetrolistIcons.Rounded.SkipPrevious, previousText, modifier = Modifier.size(iconSize))
@@ -482,7 +482,7 @@ fun PlayerPrimaryControls(
                         .tvFocusHighlight(playShape, scale = 1f, color = centerButtonContentColor)
                         .then(
                             if (circularCenter && !usesAdaptiveMonochromePlayerControls()) {
-                                Modifier.liquidGlass(shape = playShape, tintAlpha = 0.3f)
+                                Modifier.liquidGlass(shape = playShape, tintAlpha = 0.3f, blur = false)
                             } else {
                                 Modifier
                             },
@@ -547,7 +547,7 @@ fun PlayerPrimaryControls(
                         .pointerHoverIcon(PointerIcon.Hand)
                         .tvFocusHighlight(sideShape, scale = 1f)
                         .playerControlBlend()
-                        .then(if (useGlassSideControls) Modifier.liquidGlass(shape = sideShape, tintAlpha = 0.45f) else Modifier)
+                        .then(if (useGlassSideControls) Modifier.liquidGlass(shape = sideShape, tintAlpha = 0.45f, blur = false) else Modifier)
                         .episodeLongPress(onSkipNext != null, forward = true, action = onLongSkipNext),
             ) {
                 Icon(MetrolistIcons.Rounded.SkipNext, nextText, modifier = Modifier.size(iconSize))
@@ -869,7 +869,7 @@ fun PlayerLikeShareButtons(
                             contentColor = adaptivePlayerControlContentColor(),
                             modifier =
                                 Modifier
-                                    .liquidGlass(RoundedCornerShape(50), tintAlpha = 0.45f)
+                                    .liquidGlass(RoundedCornerShape(50), tintAlpha = 0.45f, blur = false)
                                     .size(width = buttonWidth, height = groupHeight)
                                     .pointerInput(Unit) {
                                         awaitPointerEventScope {
