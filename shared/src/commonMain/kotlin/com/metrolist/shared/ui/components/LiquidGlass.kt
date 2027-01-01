@@ -13,6 +13,8 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.ContinuousRoundedCornerShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -58,7 +60,11 @@ fun Modifier.liquidGlass(
         remember(shape, tint, rim) {
             GlassStyle.clear
                 .then {
-                    shape(shape)
+                    when (val glassShape = shape) {
+                        is RoundedCornerShape -> shape(glassShape)
+                        is ContinuousRoundedCornerShape -> shape(glassShape)
+                        else -> shape(RoundedCornerShape(50))
+                    }
                     tint(tint)
                     specularIntensity(if (rim) 0.62f else 0.28f)
                 }
@@ -103,7 +109,11 @@ fun Modifier.obsidianGlassCard(
         remember(shape, tint, accent) {
             GlassStyle.clear
                 .then {
-                    shape(shape)
+                    when (val glassShape = shape) {
+                        is RoundedCornerShape -> shape(glassShape)
+                        is ContinuousRoundedCornerShape -> shape(glassShape)
+                        else -> shape(RoundedCornerShape(50))
+                    }
                     tint(tint)
                     specularIntensity(if (elevated) 0.68f else 0.55f)
                 }
