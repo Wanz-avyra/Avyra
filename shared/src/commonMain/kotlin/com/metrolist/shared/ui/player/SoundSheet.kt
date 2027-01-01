@@ -80,6 +80,7 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 import com.metrolist.shared.ui.components.GlassTextButton
 import com.metrolist.shared.ui.components.GlassSlider
+import com.metrolist.shared.ui.components.frostedSheetBackdrop
 import com.metrolist.shared.ui.icons.IosTabIcons
 import com.metrolist.shared.ui.components.obsidianGlassCard
 
