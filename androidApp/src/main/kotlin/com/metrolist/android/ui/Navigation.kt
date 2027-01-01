@@ -211,7 +211,7 @@ fun MetrolistNavigationScaffold(
         navigationVisible = navigationVisible,
         floatingNavigation = useFloatingNavigation,
         onFloatingNavigationOccupiedHeightChanged = onFloatingNavigationOccupiedHeightChanged,
-        floatingSeparateKey = null,
+        floatingSeparateKey = Screen.Search.takeIf { it in screens },
         navigationSuiteType = navigationSuiteType,
         navigationSuiteColors =
             NavigationSuiteDefaults.colors(

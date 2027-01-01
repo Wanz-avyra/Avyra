@@ -108,7 +108,7 @@ private val FloatingLensShape = RoundedCornerShape(percent = 50)
  * growth is applied in the lens layer (uniform scale, no layout), and it ramps in over the last stretch
  * of travel so sliding to the end reads as the pill settling into the corner.
  */
-private val EndCapScale = 1.18f
+private val EndCapScale = 1.06f
 
 /** How close to an end the lens has to be before it starts growing into the corner. */
 private val EndCapRamp = 26.dp
@@ -630,7 +630,7 @@ private fun <T> LiquidGlassNavigationPill(
                                 val endFill = endCapFill(currentX)
                                 val endPop = 1f + (EndCapScale - 1f) * endFill
                                 scaleX = endPop * (1f + 0.09f * z + 0.10f * overshoot) * (1f + stretch * 0.85f)
-                                scaleY = endPop * (1f + 0.17f * z + 0.22f * overshoot) * (1f - stretch * 0.30f)
+                                scaleY = (1f + (endPop - 1f) * 0.30f) * (1f + 0.17f * z + 0.22f * overshoot) * (1f - stretch * 0.30f)
                                 translationX = currentX - lensWidthPx / 2f
                                 clip = false
                             }.size(width = lensWidth, height = FloatingLensHeight)
@@ -726,20 +726,12 @@ private fun <T> FloatingNavigationItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
+        // Icon-only like the reference photo: no text labels under the icons.
         Icon(
             imageVector = if (selected) item.selectedIcon else item.icon,
             contentDescription = item.label,
             tint = contentColor,
-            modifier = Modifier.size(22.dp),
-        )
-        Spacer(Modifier.height(2.dp))
-        Text(
-            text = item.label,
-            color = contentColor.copy(alpha = if (selected) 1f else 0.62f),
-            style = MaterialTheme.typography.labelSmall,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
+            modifier = Modifier.size(26.dp),
         )
     }
 }
