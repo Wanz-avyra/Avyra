@@ -417,9 +417,12 @@ private fun <T> LiquidGlassNavigationPill(
         return maxOf(atRight, atLeft)
     }
 
-    // Zero-lag 120Hz liquid-glass lens:
+    // 120Hz liquid-glass lens with elastic morph:
     //  - During active drag, `dragLensX` is updated synchronously on the UI thread (ZERO coroutine
     //    allocations per touch frame) and read strictly inside `graphicsLayer` (pure GPU transform).
+    //  - The visible lens chases that target through `lensFollow`, a draw-phase follower: the lag
+    //    stretches the pill along the direction of travel and relaxes on release (plain holder, so
+    //    still zero recomposition). Springs are under-damped for the bouncy Liquid Glass settle.
     //  - `lensCenterAnim` is used ONLY for release snap and tap-to-slide spring transitions.
     //  - `rememberUpdatedState` keeps `pointerInput(Unit)` alive with zero gesture restarts.
     val scope = rememberCoroutineScope()
@@ -428,6 +431,10 @@ private fun <T> LiquidGlassNavigationPill(
     var dragLensX by remember { mutableFloatStateOf(-1f) }
     var isDragging by remember { mutableStateOf(false) }
     var dragHoverKey by remember { mutableStateOf<T?>(null) }
+    // Draw-phase elastic follower state: [0] = lagging lens centre (px, -1 = unset),
+    // [1] = current stretch amount (0..0.30 of lens width). Plain array on purpose:
+    // mutated/read only inside graphicsLayer + reflection draw, never snapshot state.
+    val lensFollow = remember { floatArrayOf(-1f, 0f) }
 
     val latestItems by rememberUpdatedState(items)
     val latestSelectedKey by rememberUpdatedState(selectedKey)
@@ -464,16 +471,16 @@ private fun <T> LiquidGlassNavigationPill(
             launch {
                 lensZoomAnim.animateTo(
                     targetValue = 0.55f,
-                    animationSpec = spring(dampingRatio = 0.74f, stiffness = Spring.StiffnessMedium),
+                    animationSpec = spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMedium),
                 )
                 lensZoomAnim.animateTo(
                     targetValue = 0f,
-                    animationSpec = spring(dampingRatio = 0.70f, stiffness = Spring.StiffnessMediumLow),
+                    animationSpec = spring(dampingRatio = 0.60f, stiffness = Spring.StiffnessMediumLow),
                 )
             }
             lensCenterAnim.animateTo(
                 targetValue = target,
-                animationSpec = spring(dampingRatio = 0.76f, stiffness = Spring.StiffnessMediumLow),
+                animationSpec = spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMediumLow),
             )
         }
     }
@@ -502,7 +509,7 @@ private fun <T> LiquidGlassNavigationPill(
                             scope.launch {
                                 lensZoomAnim.animateTo(
                                     targetValue = 1f,
-                                    animationSpec = spring(dampingRatio = 0.66f, stiffness = Spring.StiffnessMedium),
+                                    animationSpec = spring(dampingRatio = 0.60f, stiffness = Spring.StiffnessMedium),
                                 )
                             }
                         },
@@ -533,14 +540,14 @@ private fun <T> LiquidGlassNavigationPill(
                                 if (snapCentre != null) {
                                     lensCenterAnim.animateTo(
                                         targetValue = snapCentre,
-                                        animationSpec = spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow),
+                                        animationSpec = spring(dampingRatio = 0.60f, stiffness = Spring.StiffnessMediumLow),
                                     )
                                 }
                             }
                             scope.launch {
                                 lensZoomAnim.animateTo(
                                     targetValue = 0f,
-                                    animationSpec = spring(dampingRatio = 0.68f, stiffness = Spring.StiffnessMediumLow),
+                                    animationSpec = spring(dampingRatio = 0.58f, stiffness = Spring.StiffnessMediumLow),
                                 )
                             }
                         },
@@ -556,14 +563,14 @@ private fun <T> LiquidGlassNavigationPill(
                                 if (snapCentre != null) {
                                     lensCenterAnim.animateTo(
                                         targetValue = snapCentre,
-                                        animationSpec = spring(dampingRatio = 0.76f, stiffness = Spring.StiffnessMediumLow),
+                                        animationSpec = spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMediumLow),
                                     )
                                 }
                             }
                             scope.launch {
                                 lensZoomAnim.animateTo(
                                     targetValue = 0f,
-                                    animationSpec = spring(dampingRatio = 0.70f, stiffness = Spring.StiffnessMediumLow),
+                                    animationSpec = spring(dampingRatio = 0.60f, stiffness = Spring.StiffnessMediumLow),
                                 )
                             }
                         },
@@ -598,12 +605,27 @@ private fun <T> LiquidGlassNavigationPill(
                                         lensCenterAnim.value >= 0f -> lensCenterAnim.value
                                         else -> selectedTargetCentre ?: 0f
                                     }
-                                val currentX = clampLens(rawX)
+                                val targetX = clampLens(rawX)
+                                // Elastic follower: the visible lens chases the target with a
+                                // lag, and the lag stretches the pill along the direction of
+                                // travel (iOS Liquid Glass morph), relaxing as it catches up.
+                                if (lensFollow[0] < 0f) lensFollow[0] = targetX
+                                val followX = lensFollow[0] + (targetX - lensFollow[0]) * 0.42f
+                                lensFollow[0] = followX
+                                val currentX = clampLens(followX)
+                                val stretch =
+                                    if (lensWidthPx > 0f) {
+                                        (abs(targetX - followX) / lensWidthPx).coerceIn(0f, 0.30f)
+                                    } else {
+                                        0f
+                                    }
+                                lensFollow[1] = stretch
                                 val z = morphEase(lensZoomAnim.value)
+                                val overshoot = (lensZoomAnim.value - 1f).coerceIn(0f, 0.20f)
                                 val endFill = endCapFill(currentX)
                                 val endPop = 1f + (EndCapScale - 1f) * endFill
-                                scaleX = endPop * (1f + 0.07f * z)
-                                scaleY = endPop * (1f + 0.14f * z)
+                                scaleX = endPop * (1f + 0.09f * z + 0.10f * overshoot) * (1f + stretch * 0.85f)
+                                scaleY = endPop * (1f + 0.17f * z + 0.22f * overshoot) * (1f - stretch * 0.30f)
                                 translationX = currentX - lensWidthPx / 2f
                                 clip = false
                             }.size(width = lensWidth, height = FloatingLensHeight)
@@ -615,7 +637,7 @@ private fun <T> LiquidGlassNavigationPill(
                         modifier =
                             Modifier
                                 .matchParentSize()
-                                .lensGlassReflection { lensZoomAnim.value },
+                                .lensGlassReflection { lensZoomAnim.value + lensFollow[1] * 1.6f },
                     )
                 }
             }
