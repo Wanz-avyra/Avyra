@@ -62,6 +62,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.components.focusOutline
+import com.metrolist.shared.ui.components.liquidGlass
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -156,7 +157,7 @@ private fun Modifier.navigationGlassReflection(): Modifier =
     }
 
 /**
- * The second pill's glass: CLEAR pane with a physically plausible set of reflections.
+ * The second pill's glass reflections, layered over the Haze frosted-glass body.
  *
  * Modelled the way light actually behaves on a glass capsule instead of one flat diagonal band:
  *  - a soft elliptical gloss riding the upper-left of the curve (the "window" reflection),
@@ -177,7 +178,7 @@ private fun Modifier.lensGlassReflection(zoomT: () -> Float): Modifier =
         if (w <= 0f || h <= 0f) return@drawWithContent
         val t = morphEase(zoomT())
 
-        // Clear body: a whisper of white, a touch stronger near both edges.
+        // Soft vertical sheen over the frosted body, a touch stronger near both edges.
         drawRect(
             brush =
                 Brush.verticalGradient(
@@ -387,33 +388,11 @@ private fun <T> LiquidGlassNavigationPill(
     var wrapperWidth by remember { mutableFloatStateOf(0f) }
     val itemBounds = remember { mutableStateMapOf<T, Pair<Float, Float>>() }
     val density = LocalDensity.current
-    // The lens is the only glass element in the navbar: clear glass with a bright rim and a
-    // sheen at the top and bottom, sitting on the solid black tray. The base material stays static (deriving it during composition recomposed the whole
-    // pill every frame while pressing or dragging, which made slides feel choppy), but its light
-    // comes alive in the draw phase: position and the scale/zoom state are read inside graphicsLayer,
-    // so the reflection brightens while sliding with zero per-frame recomposition.
-    // The moving selection lens stays a light specular layer over the black tray:
-    // re-blurring a moving layer every frame would make drags heavy.
-    val accent = MaterialTheme.colorScheme.primary
-    val lensRim =
-        remember(accent) {
-            Brush.sweepGradient(
-                0f to Color.White.copy(alpha = 0.50f),
-                0.28f to accent.copy(alpha = 0.58f),
-                0.55f to Color.White.copy(alpha = 0.16f),
-                0.80f to Color.White.copy(alpha = 0.34f),
-                1f to Color.White.copy(alpha = 0.50f),
-            )
-        }
-    val lensBodyBrush =
-        remember(accent) {
-            Brush.verticalGradient(
-                0f to Color.White.copy(alpha = 0.18f),
-                0.6f to accent.copy(alpha = 0.12f),
-                1f to Color.White.copy(alpha = 0.06f),
-            )
-        }
-
+    // The lens is the only glass element in the navbar: real Liquid Glass (Haze regular —
+    // backdrop blur, frosted tint and specular rim) over the solid black tray, with the live
+    // reflection layer on top for the drag sheen. The style is remembered/static, so pressing
+    // and dragging only update the draw-phase graphicsLayer — no per-frame recomposition, and
+    // the reflections still brighten while sliding.
     val insetPx = with(density) { FloatingLensInset.toPx() }
     val horizontalPaddingPx = with(density) { FloatingBarHorizontalPadding.toPx() }
     // Items share the pill width equally, so the lens has one width for every item.
@@ -629,8 +608,7 @@ private fun <T> LiquidGlassNavigationPill(
                                 clip = false
                             }.size(width = lensWidth, height = FloatingLensHeight)
                             .clip(FloatingLensShape)
-                            .background(lensBodyBrush, FloatingLensShape)
-                            .border(1.3.dp, lensRim, FloatingLensShape),
+                            .liquidGlass(shape = FloatingLensShape, tintAlpha = 0.5f),
                 ) {
                     // Live liquid-glass reflection read in the draw phase only.
                     Box(
