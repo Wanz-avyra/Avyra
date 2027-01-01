@@ -324,7 +324,8 @@ fun Modifier.liquidGlassButton(
             shape = { glassShape },
             effects = {
                 vibrancy()
-                blur(2f.dp.toPx())
+                // Frosted/diffuse glass: heavier blur than the stock sample's clear 2dp.
+                blur(10f.dp.toPx())
                 lens(12f.dp.toPx(), 24f.dp.toPx())
             },
             onDrawSurface = { drawRect(surface) },

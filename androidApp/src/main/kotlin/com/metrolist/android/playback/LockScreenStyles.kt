@@ -82,6 +82,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.lock_screen_swipe_to_unlock
 import com.metrolist.shared.settings.LockScreenLyricsStyle
 import com.metrolist.shared.ui.components.liquidGlass
+import com.metrolist.shared.ui.components.liquidGlassButton
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -384,7 +385,7 @@ internal fun LockSeekProgress(
     }
 }
 
-/** prev / play-pause / next cluster. [circlePlay] draws the play button in a glass circle. */
+/** prev / play-pause / next cluster; every transport circle is frosted liquid glass. */
 @Composable
 internal fun LockTransport(
     state: LockStyleUiState,
@@ -398,7 +399,7 @@ internal fun LockTransport(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            modifier = Modifier.size((36f * state.uiScale).dp).clip(CircleShape).clickable(onClick = callbacks.onPrevious),
+            modifier = Modifier.size((36f * state.uiScale).dp).liquidGlassButton(shape = CircleShape, surface = Color.White.copy(alpha = 0.12f), tintAlpha = 0.45f).clickable(onClick = callbacks.onPrevious),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -413,9 +414,7 @@ internal fun LockTransport(
                 modifier =
                     Modifier
                         .size((52f * state.uiScale).dp)
-                        .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.14f))
-                        .border(1.dp, Color.White.copy(alpha = 0.35f), CircleShape)
+                        .liquidGlassButton(shape = CircleShape, surface = Color.White.copy(alpha = 0.18f), tintAlpha = 0.55f)
                         .clickable(onClick = callbacks.onPlayPause),
                 contentAlignment = Alignment.Center,
             ) {
@@ -428,7 +427,7 @@ internal fun LockTransport(
             }
         } else {
             Box(
-                modifier = Modifier.size((44f * state.uiScale).dp).clip(CircleShape).clickable(onClick = callbacks.onPlayPause),
+                modifier = Modifier.size((44f * state.uiScale).dp).liquidGlassButton(shape = CircleShape, surface = Color.White.copy(alpha = 0.14f), tintAlpha = 0.5f).clickable(onClick = callbacks.onPlayPause),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -440,7 +439,7 @@ internal fun LockTransport(
             }
         }
         Box(
-            modifier = Modifier.size((36f * state.uiScale).dp).clip(CircleShape).clickable(onClick = callbacks.onNext),
+            modifier = Modifier.size((36f * state.uiScale).dp).liquidGlassButton(shape = CircleShape, surface = Color.White.copy(alpha = 0.12f), tintAlpha = 0.45f).clickable(onClick = callbacks.onNext),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
