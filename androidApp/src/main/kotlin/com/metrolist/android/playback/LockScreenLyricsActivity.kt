@@ -535,7 +535,7 @@ private fun LockScreenLyricsRoot(onExit: () -> Unit) {
                         lyricOffsetMs = lyricOffsetMs,
                         isPlaying = isPlaying,
                         title = song?.title.orEmpty(),
-                        artist = song?.artists?.joinToString(", ").orEmpty(),
+                        artist = song?.artists?.joinToString(", ") { it.name }.orEmpty(),
                         artworkUri = artworkUri,
                         blurredBitmap = backgroundBitmap,
                         coverBitmap = coverBitmap,

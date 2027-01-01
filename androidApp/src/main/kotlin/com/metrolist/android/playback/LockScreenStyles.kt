@@ -8,6 +8,7 @@ package com.metrolist.android.playback
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -35,6 +36,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -44,10 +46,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -55,13 +60,18 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -445,6 +455,89 @@ internal fun LockTransport(
  * Multi-line lyric band with fixed measurement slots and a one-slot stepped glide — the same
  * technique as the Klasik style, parameterized so Raksasa can reuse it at giant sizes.
  */
+internal enum class LockLyricEntrance { RISE, SLIDE, FADE, ZOOM }
+
+/**
+ * The active lyric line with the flowing karaoke colour sweep from the in-app player:
+ * sung characters fill with [filledColor] over a dim base, driven by per-word timings
+ * when the provider supplies them (otherwise evenly across the line span). Each style
+ * picks its own [entrance] so line changes do not all animate the same way.
+ */
+@Composable
+internal fun LockFlowingLine(
+    state: LockStyleUiState,
+    lineIndex: Int,
+    modifier: Modifier = Modifier,
+    fontSize: TextUnit,
+    fontWeight: FontWeight = FontWeight.Normal,
+    fontFamily: FontFamily? = null,
+    textAlign: TextAlign = TextAlign.Start,
+    maxLines: Int = 2,
+    filledColor: Color,
+    baseColor: Color,
+    underline: Boolean = false,
+    entrance: LockLyricEntrance = LockLyricEntrance.RISE,
+) {
+    val line = state.lines.getOrNull(lineIndex) ?: return
+    // Same timebase shift the classic style's karaoke uses.
+    val nowMs = state.lyricClock.nowMs + state.lyricOffsetMs
+    val nextLine = state.lines.getOrNull(lineIndex + 1)
+    val lineEndMs = nextLine?.timeMs ?: (line.timeMs + 4_000L)
+    val lineSpan = (lineEndMs - line.timeMs).toFloat()
+    val lineProgress =
+        if (lineSpan <= 0f) {
+            if (nowMs >= lineEndMs) 1f else 0f
+        } else {
+            ((nowMs - line.timeMs).toFloat() / lineSpan).coerceIn(0f, 1f)
+        }
+    val textLength = line.text.length.coerceAtLeast(1)
+    val annotated =
+        buildAnnotatedString {
+            line.text.forEachIndexed { charIndex, char ->
+                val word =
+                    line.words?.firstOrNull { charIndex >= it.startChar && charIndex < it.endChar }
+                val progress =
+                    word?.let { lyricWordProgress(nowMs, it) }
+                        ?: (lineProgress * textLength - charIndex).coerceIn(0f, 1f)
+                withStyle(SpanStyle(color = lerp(baseColor, filledColor, progress))) {
+                    append(char)
+                }
+            }
+        }
+    val entranceAnim = remember(lineIndex, line.text) { Animatable(0f) }
+    LaunchedEffect(lineIndex, line.text) {
+        entranceAnim.animateTo(1f, tween(420))
+    }
+    val entranceT = entranceAnim.value
+    Text(
+        text = annotated,
+        modifier =
+            modifier.graphicsLayer {
+                alpha = entranceT
+                when (entrance) {
+                    LockLyricEntrance.RISE -> translationY = (1f - entranceT) * 14.dp.toPx()
+                    LockLyricEntrance.SLIDE -> translationX = (1f - entranceT) * 28.dp.toPx()
+                    LockLyricEntrance.FADE -> Unit
+                    LockLyricEntrance.ZOOM -> {
+                        val scale = 0.92f + 0.08f * entranceT
+                        scaleX = scale
+                        scaleY = scale
+                    }
+                }
+            },
+        style =
+            TextStyle(
+                fontSize = fontSize,
+                fontWeight = fontWeight,
+                fontFamily = fontFamily,
+                textAlign = textAlign,
+                textDecoration = if (underline) TextDecoration.Underline else TextDecoration.None,
+            ),
+        maxLines = maxLines,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
 @Composable
 internal fun LockLyricsBand(
     state: LockStyleUiState,
@@ -455,7 +548,28 @@ internal fun LockLyricsBand(
     textAlign: TextAlign = TextAlign.Start,
     onLineTap: (Long) -> Unit = {},
 ) {
-    BoxWithConstraints(modifier = modifier) {
+    BoxWithConstraints(
+        modifier =
+            modifier
+                .clipToBounds()
+                .drawWithContent {
+                    drawContent()
+                    drawRect(
+                        brush =
+                            Brush.verticalGradient(
+                                listOf(
+                                    Color.Black.copy(alpha = 0f),
+                                    Color.Black,
+                                    Color.Black,
+                                    Color.Black.copy(alpha = 0f),
+                                ),
+                                startY = 0f,
+                                endY = size.height,
+                            ),
+                        blendMode = BlendMode.DstIn,
+                    )
+                },
+    ) {
         val lines = state.lines
         if (lines.isEmpty()) return@BoxWithConstraints
         val density = LocalDensity.current
@@ -530,14 +644,30 @@ internal fun LockLyricsBand(
                             else -> Alignment.CenterStart
                         },
                 ) {
-                    Text(
-                        text = line.text,
-                        color = color,
-                        style = textStyle.copy(textAlign = textAlign),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    if (isActive) {
+                        LockFlowingLine(
+                            state = state,
+                            lineIndex = index,
+                            modifier = Modifier.fillMaxWidth(),
+                            fontSize = fontSizeSp.sp,
+                            fontWeight = FontWeight(weight),
+                            fontFamily = fontFamily,
+                            textAlign = textAlign,
+                            maxLines = 2,
+                            filledColor = primary,
+                            baseColor = Color.White.copy(alpha = 0.45f),
+                            entrance = LockLyricEntrance.FADE,
+                        )
+                    } else {
+                        Text(
+                            text = line.text,
+                            color = color,
+                            style = textStyle.copy(textAlign = textAlign),
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                 }
             }
         }
@@ -628,13 +758,17 @@ private fun ClassicLockStyle(
             )
             Spacer(modifier = Modifier.weight(1f))
             if (currentLine != null) {
-                Text(
-                    text = currentLine.text,
-                    color = Color.White,
+                LockFlowingLine(
+                    state = state,
+                    lineIndex = state.activeLineIndex,
+                    modifier = Modifier.fillMaxWidth(),
                     fontSize = (20f * s).sp,
                     fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
+                    maxLines = 2,
+                    filledColor = MaterialTheme.colorScheme.primary,
+                    baseColor = Color.White.copy(alpha = 0.45f),
+                    entrance = LockLyricEntrance.RISE,
                 )
             }
             if (nextLine != null) {
@@ -752,8 +886,14 @@ private fun RaksasaLockStyle(
         }
         LockLyricsBand(
             state = state,
-            modifier = Modifier.fillMaxSize().padding(horizontal = 22.dp),
-            fontSizeSp = 62f * state.uiScale,
+            modifier =
+                    Modifier.fillMaxSize().padding(
+                        start = 22.dp,
+                        end = 22.dp,
+                        top = (84f * state.uiScale).dp,
+                        bottom = (150f * state.uiScale).dp,
+                    ),
+            fontSizeSp = 40f * state.uiScale,
             weight = 800,
             anchorFraction = 0.40f,
             textAlign = TextAlign.Start,
@@ -903,7 +1043,10 @@ private fun PosterLockStyle(
                         maxLines = 1,
                     )
                 }
-                Column(horizontalAlignment = Alignment.End) {
+                Column(
+                    horizontalAlignment = Alignment.End,
+                    modifier = Modifier.width((150f * state.uiScale).dp),
+                ) {
                     Box(modifier = Modifier.size((150f * state.uiScale).dp)) {
                         Box(
                             modifier =
@@ -958,6 +1101,7 @@ private fun PosterLockStyle(
                         color = Color.White,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.End,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -965,6 +1109,7 @@ private fun PosterLockStyle(
                         text = state.artist,
                         color = Color.White.copy(alpha = 0.72f),
                         fontSize = 13.sp,
+                        textAlign = TextAlign.End,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -994,17 +1139,19 @@ private fun PosterLockStyle(
                 Spacer(modifier = Modifier.height(8.dp))
             }
             if (currentLine != null) {
-                Text(
-                    text = currentLine.text,
-                    color = accent,
-                    fontSize = 30.sp,
+                LockFlowingLine(
+                    state = state,
+                    lineIndex = state.activeLineIndex,
+                    modifier =
+                        Modifier.clickable { callbacks.onSeek(currentLine.timeMs.coerceAtLeast(0L)) },
+                    fontSize = (30f * state.uiScale).sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = clockFont,
                     maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    style = TextStyle(textDecoration = TextDecoration.Underline),
-                    modifier =
-                        Modifier.clickable { callbacks.onSeek(currentLine.timeMs.coerceAtLeast(0L)) },
+                    filledColor = accent,
+                    baseColor = Color.White.copy(alpha = 0.55f),
+                    underline = true,
+                    entrance = LockLyricEntrance.SLIDE,
                 )
             }
             Spacer(modifier = Modifier.height(20.dp))
@@ -1041,7 +1188,7 @@ private fun PosterLockStyle(
                     Box(
                         modifier =
                             Modifier
-                                .size(44.dp)
+                                .size((44f * state.uiScale).dp)
                                 .clip(lockCoverShape(config.coverShape))
                                 .background(Color.White.copy(alpha = 0.10f)),
                     ) {
@@ -1080,7 +1227,7 @@ private fun PosterLockStyle(
                         )
                     }
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(3.dp),
+                        horizontalArrangement = Arrangement.spacedBy((3f * state.uiScale).dp),
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.padding(horizontal = 6.dp),
                     ) {
@@ -1088,8 +1235,8 @@ private fun PosterLockStyle(
                             .forEach { barHeight ->
                                 Box(
                                     Modifier
-                                        .width(2.5f.dp)
-                                        .height(barHeight.dp)
+                                        .width((2.5f * state.uiScale).dp)
+                                        .height((barHeight * state.uiScale).dp)
                                         .clip(RoundedCornerShape(2.dp))
                                         .background(Color.White.copy(alpha = 0.85f)),
                                 )
@@ -1248,14 +1395,16 @@ private fun SinemaLockStyle(
                     )
                     if (currentLine != null) {
                         Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = currentLine.text,
-                            color = Color.White.copy(alpha = 0.95f),
-                            fontSize = 15.sp,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                            textAlign = TextAlign.Center,
+                        LockFlowingLine(
+                            state = state,
+                            lineIndex = state.activeLineIndex,
+                            fontSize = (15f * state.uiScale).sp,
                             fontFamily = clockFont,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                            filledColor = MaterialTheme.colorScheme.primary,
+                            baseColor = Color.White.copy(alpha = 0.45f),
+                            entrance = LockLyricEntrance.RISE,
                         )
                     }
                 }
@@ -1323,16 +1472,18 @@ private fun MinimLockStyle(
             )
             if (currentLine != null) {
                 Spacer(modifier = Modifier.height(26.dp))
-                Text(
-                    text = currentLine.text,
-                    color = Color.White.copy(alpha = 0.92f),
-                    fontSize = 17.sp,
-                    textAlign = TextAlign.Center,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
-                    fontFamily = clockFont,
+                LockFlowingLine(
+                    state = state,
+                    lineIndex = state.activeLineIndex,
                     modifier =
                         Modifier.clickable { callbacks.onSeek(currentLine.timeMs.coerceAtLeast(0L)) },
+                    fontSize = (17f * state.uiScale).sp,
+                    fontFamily = clockFont,
+                    textAlign = TextAlign.Center,
+                    maxLines = 3,
+                    filledColor = MaterialTheme.colorScheme.primary,
+                    baseColor = Color.White.copy(alpha = 0.45f),
+                    entrance = LockLyricEntrance.ZOOM,
                 )
             }
             Spacer(modifier = Modifier.weight(1f))
@@ -1508,19 +1659,21 @@ private fun PiringanLockStyle(
                 }
             }
             if (currentLine != null) {
-                Text(
-                    text = currentLine.text,
-                    color = Color.White,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    fontFamily = clockFont,
+                LockFlowingLine(
+                    state = state,
+                    lineIndex = state.activeLineIndex,
                     modifier =
                         Modifier
                             .padding(horizontal = 12.dp)
                             .clickable { callbacks.onSeek(currentLine.timeMs.coerceAtLeast(0L)) },
+                    fontSize = (20f * state.uiScale).sp,
+                    fontWeight = FontWeight.SemiBold,
+                    fontFamily = clockFont,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    filledColor = MaterialTheme.colorScheme.primary,
+                    baseColor = Color.White.copy(alpha = 0.45f),
+                    entrance = LockLyricEntrance.SLIDE,
                 )
             }
             if (nextLine != null) {
@@ -1705,16 +1858,18 @@ internal fun CustomLockStyleContent(
                             )
                         }
                     LockElementType.LIRIK ->
-                        Text(
-                            text = currentLine?.text.orEmpty(),
-                            color = elementColor,
+                        LockFlowingLine(
+                            state = state,
+                            lineIndex = state.activeLineIndex,
+                            modifier = Modifier.fillMaxWidth(),
                             fontSize = (27f * element.sizeScale * effectiveUiScale).sp,
                             fontWeight = FontWeight(element.weight.coerceIn(100, 900)),
                             fontFamily = elementFont,
                             textAlign = align,
                             maxLines = 3,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.fillMaxWidth(),
+                            filledColor = elementColor,
+                            baseColor = elementColor.copy(alpha = 0.45f),
+                            entrance = LockLyricEntrance.RISE,
                         )
                     LockElementType.BERIKUTNYA ->
                         Text(
