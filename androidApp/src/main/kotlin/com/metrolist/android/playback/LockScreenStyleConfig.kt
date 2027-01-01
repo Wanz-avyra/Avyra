@@ -342,16 +342,16 @@ data class LockCustomConfig(
                 LockCustomElement("el_tanggal", LockElementType.TANGGAL, 0.06f, 0.065f, weight = 500),
                 LockCustomElement("el_jam", LockElementType.JAM, 0.06f, 0.105f),
                 LockCustomElement("el_sampul", LockElementType.SAMPUL, 0.27f, 0.25f),
-                LockCustomElement("el_lirik", LockElementType.LIRIK, 0.06f, 0.57f, weight = 750),
+                LockCustomElement("el_lirik", LockElementType.LIRIK, 0.06f, 0.535f, weight = 750),
                 LockCustomElement(
                     "el_berikutnya",
                     LockElementType.BERIKUTNYA,
                     0.06f,
-                    0.67f,
+                    0.695f,
                     weight = 500,
                     sizeScale = 0.72f,
                 ),
-                LockCustomElement("el_judul", LockElementType.JUDUL, 0.06f, 0.81f, weight = 600),
+                LockCustomElement("el_judul", LockElementType.JUDUL, 0.06f, 0.825f, weight = 600),
             )
 
         fun decode(raw: String?): LockCustomConfig {

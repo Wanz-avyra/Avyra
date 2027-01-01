@@ -219,7 +219,7 @@ fun LockScreenCustomEditorScreen(
         )
 
     Column(
-        modifier = Modifier.fillMaxSize().background(Color.Black),
+        modifier = Modifier.fillMaxSize().background(Color.Black).padding(bottom = 104.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(14.dp),

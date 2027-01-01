@@ -6,6 +6,9 @@
 package com.metrolist.android.ui.screens.settings
 
 import android.graphics.Bitmap
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import android.net.Uri
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -767,38 +770,22 @@ private fun LockStylePickerScreen(
     val activeIndex = lockPreviewActiveIndex(previewData.lines, previewClock)
     val transition = rememberLockPreviewTransition(activeIndex)
 
-    Column(
-        modifier = Modifier.fillMaxSize().background(Color.Black),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                modifier =
-                    Modifier
-                        .size(46.dp)
-                        .clip(CircleShape)
-                        .liquidGlass(shape = CircleShape, tintAlpha = 0.35f, dark = true)
-                        .clickable(onClick = onBack),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = MetrolistIcons.Filled.ChevronLeft,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
-            Spacer(modifier = Modifier.weight(1f))
-            Text(
-                text = "Gaya layar kunci",
-                color = Color.White,
-                fontSize = 17.sp,
-                fontWeight = FontWeight.Bold,
+    Box(modifier = Modifier.fillMaxSize().background(Color(0xFF05060A))) {
+        previewData.blurred?.let { bmp ->
+            Image(
+                bitmap = bmp.asImageBitmap(),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
             )
-            Spacer(modifier = Modifier.width(46.dp))
         }
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.80f)),
+        )
+        Column(modifier = Modifier.fillMaxSize().padding(bottom = 104.dp)) {
         Text(
             text = selectedStyle.label.uppercase(),
             color = Color.White,
@@ -925,6 +912,7 @@ private fun LockStylePickerScreen(
                     modifier = Modifier.size(24.dp),
                 )
             }
+        }
         }
     }
 }
@@ -1054,7 +1042,7 @@ private fun LockStyleCustomizeScreen(
             }
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 112.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 item {

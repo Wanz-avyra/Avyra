@@ -95,6 +95,8 @@ internal data class LockStyleUiState(
     val timeText: String,
     val dateText: String,
     val isLiked: Boolean,
+    /** Proportion scale for previews narrower than a real phone (~360dp). */
+    val uiScale: Float = 1f,
 )
 
 /** Playback callbacks shared by every lock-screen style. */
@@ -155,7 +157,14 @@ internal fun LockBackground(
                         modifier = Modifier.fillMaxSize(),
                     )
                 } else {
-                    Box(modifier = Modifier.fillMaxSize().background(Color(0xFF0B0B0E)))
+                    Box(
+                        modifier =
+                            Modifier.fillMaxSize().background(
+                                Brush.verticalGradient(
+                                    listOf(Color(0xFF1B2130), Color(0xFF0A0B10), Color(0xFF05060A)),
+                                ),
+                            ),
+                    )
                 }
                 Box(
                     modifier =
@@ -214,7 +223,14 @@ internal fun LockBackground(
                         modifier = Modifier.fillMaxSize(),
                     )
                 } else {
-                    Box(modifier = Modifier.fillMaxSize().background(Color(0xFF0B0B0E)))
+                    Box(
+                        modifier =
+                            Modifier.fillMaxSize().background(
+                                Brush.verticalGradient(
+                                    listOf(Color(0xFF1B2130), Color(0xFF0A0B10), Color(0xFF05060A)),
+                                ),
+                            ),
+                    )
                 }
                 Box(
                     modifier =
@@ -533,20 +549,168 @@ internal fun LockScreenStyleContent(
     state: LockStyleUiState,
     callbacks: LockStyleCallbacks,
 ) {
-    Box(modifier = Modifier.fillMaxSize()) {
-        when (state.style) {
-            LockScreenLyricsStyle.RAKSASA -> RaksasaLockStyle(state, callbacks)
-            LockScreenLyricsStyle.POSTER -> PosterLockStyle(state, callbacks)
-            LockScreenLyricsStyle.SINEMA -> SinemaLockStyle(state, callbacks)
-            LockScreenLyricsStyle.MINIM -> MinimLockStyle(state, callbacks)
-            LockScreenLyricsStyle.PIRINGAN -> PiringanLockStyle(state, callbacks)
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        // Scale typography to the actual width so gallery previews keep the proportions
+        // of the real lock screen instead of overflowing like a shrunken screenshot.
+        val scale = (maxWidth.value / 360f).coerceIn(0.35f, 1.12f)
+        val scaledState = state.copy(uiScale = state.uiScale * scale)
+        when (scaledState.style) {
+            LockScreenLyricsStyle.KLASIK -> ClassicLockStyle(scaledState, callbacks)
+            LockScreenLyricsStyle.RAKSASA -> RaksasaLockStyle(scaledState, callbacks)
+            LockScreenLyricsStyle.POSTER -> PosterLockStyle(scaledState, callbacks)
+            LockScreenLyricsStyle.SINEMA -> SinemaLockStyle(scaledState, callbacks)
+            LockScreenLyricsStyle.MINIM -> MinimLockStyle(scaledState, callbacks)
+            LockScreenLyricsStyle.PIRINGAN -> PiringanLockStyle(scaledState, callbacks)
             LockScreenLyricsStyle.CUSTOM ->
                 CustomLockStyleContent(
-                    state = state,
+                    state = scaledState,
                     callbacks = callbacks,
                     modifier = Modifier.fillMaxSize(),
                 )
-            LockScreenLyricsStyle.KLASIK -> Unit
+        }
+    }
+}
+
+/** Preview rendering of the classic style (the activity draws the real one itself). */
+@Composable
+private fun ClassicLockStyle(
+    state: LockStyleUiState,
+    callbacks: LockStyleCallbacks,
+) {
+    val config = state.config
+    val s = state.uiScale
+    val clockColor = LockStyleColors.parse(config.clockColorHex) ?: Color.White
+    val currentLine = state.lines.getOrNull(state.activeLineIndex)
+    val nextLine = state.lines.getOrNull(state.activeLineIndex + 1)
+    Box(modifier = Modifier.fillMaxSize()) {
+        LockBackground(
+            backgroundType = config.backgroundType,
+            blurredBitmap = state.blurredBitmap,
+            coverBitmap = state.coverBitmap,
+            dimPct = config.backgroundDimPct,
+            tintHex = config.backgroundTintHex,
+            modifier = Modifier.fillMaxSize(),
+        )
+        Column(
+            modifier = Modifier.fillMaxSize().padding(horizontal = (24f * s).dp),
+            horizontalAlignment = lockAlignment(config.clockAlign),
+        ) {
+            Spacer(modifier = Modifier.height((52f * s).dp))
+            if (config.showLockIcon) {
+                Icon(
+                    imageVector = MetrolistIcons.Rounded.Lock,
+                    contentDescription = null,
+                    tint = Color.White.copy(alpha = 0.9f),
+                    modifier = Modifier.size((20f * s).dp),
+                )
+                Spacer(modifier = Modifier.height((8f * s).dp))
+            }
+            if (config.showDate) {
+                Text(
+                    text = state.dateText,
+                    color = Color.White.copy(alpha = 0.82f),
+                    fontSize = (14f * s).sp,
+                    fontWeight = FontWeight.Medium,
+                    fontFamily = LockFonts.family(config.clockFont),
+                    textAlign = lockTextAlign(config.clockAlign),
+                )
+                Spacer(modifier = Modifier.height((2f * s).dp))
+            }
+            Text(
+                text = state.timeText,
+                color = clockColor,
+                fontSize = (62f * config.clockSizePct / 100f * s).sp,
+                fontWeight = FontWeight(config.clockWeight.coerceIn(100, 900)),
+                fontFamily = LockFonts.family(config.clockFont),
+                textAlign = lockTextAlign(config.clockAlign),
+                letterSpacing = (-1).sp,
+                maxLines = 1,
+            )
+            Spacer(modifier = Modifier.weight(1f))
+            if (currentLine != null) {
+                Text(
+                    text = currentLine.text,
+                    color = Color.White,
+                    fontSize = (20f * s).sp,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            if (nextLine != null) {
+                Spacer(modifier = Modifier.height((5f * s).dp))
+                Text(
+                    text = nextLine.text,
+                    color = Color.White.copy(alpha = 0.62f),
+                    fontSize = (15f * s).sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            Spacer(modifier = Modifier.height((18f * s).dp))
+            if (config.showSongCard) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .size((46f * s).dp)
+                                .clip(lockCoverShape(config.coverShape))
+                                .background(
+                                    Brush.verticalGradient(
+                                        listOf(Color(0xFF2A2F3D), Color(0xFF101218)),
+                                    ),
+                                ),
+                    ) {
+                        if (state.coverBitmap != null) {
+                            Image(
+                                bitmap = state.coverBitmap.asImageBitmap(),
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        } else if (state.artworkUri != null) {
+                            AsyncImage(
+                                model = state.artworkUri,
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        } else {
+                            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                Text(text = "♪", color = Color.White.copy(alpha = 0.75f), fontSize = (19f * s).sp)
+                            }
+                        }
+                    }
+                    Spacer(modifier = Modifier.width((12f * s).dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = state.title,
+                            color = Color.White,
+                            fontSize = (15f * s).sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = state.artist,
+                            color = Color.White.copy(alpha = 0.68f),
+                            fontSize = (13f * s).sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height((12f * s).dp))
+            }
+            LockSeekProgress(state = state, callbacks = callbacks, modifier = Modifier.fillMaxWidth())
+            Spacer(modifier = Modifier.height((10f * s).dp))
+            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                LockSwipeHint(withText = true)
+            }
+            Spacer(modifier = Modifier.height((14f * s).dp))
         }
     }
 }
@@ -589,7 +753,7 @@ private fun RaksasaLockStyle(
         LockLyricsBand(
             state = state,
             modifier = Modifier.fillMaxSize().padding(horizontal = 22.dp),
-            fontSizeSp = 62f,
+            fontSizeSp = 62f * state.uiScale,
             weight = 800,
             anchorFraction = 0.40f,
             textAlign = TextAlign.Start,
@@ -648,7 +812,7 @@ private fun PosterLockStyle(
         state.timeText.split(".", ":").map { part -> part.filter { it.isDigit() } }.filter { it.isNotEmpty() }
     val hourPart = timeParts.getOrNull(0) ?: state.timeText
     val minutePart = timeParts.getOrNull(1) ?: ""
-    val clockSize = 88f * config.clockSizePct / 100f
+    val clockSize = 88f * config.clockSizePct / 100f * state.uiScale
     val currentLine = state.lines.getOrNull(state.activeLineIndex)
     val previousLine = state.lines.getOrNull(state.activeLineIndex - 1)
     val nextLine = state.lines.getOrNull(state.activeLineIndex + 1)
@@ -673,7 +837,7 @@ private fun PosterLockStyle(
                     color = Color.White.copy(alpha = 0.10f),
                     style =
                         TextStyle(
-                            fontSize = 210.sp,
+                            fontSize = (210f * state.uiScale).sp,
                             fontWeight = FontWeight.ExtraBold,
                             fontFamily = clockFont,
                             drawStyle = Stroke(width = 2f),
@@ -740,12 +904,12 @@ private fun PosterLockStyle(
                     )
                 }
                 Column(horizontalAlignment = Alignment.End) {
-                    Box(modifier = Modifier.size(150.dp)) {
+                    Box(modifier = Modifier.size((150f * state.uiScale).dp)) {
                         Box(
                             modifier =
                                 Modifier
                                     .align(Alignment.CenterEnd)
-                                    .size(136.dp)
+                                    .size((136f * state.uiScale).dp)
                                     .clip(CircleShape)
                                     .background(Color(0xFF0A0A0C))
                                     .border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape),
@@ -754,7 +918,7 @@ private fun PosterLockStyle(
                                 modifier =
                                     Modifier
                                         .align(Alignment.Center)
-                                        .size(112.dp)
+                                        .size((112f * state.uiScale).dp)
                                         .clip(CircleShape)
                                         .border(1.dp, Color.White.copy(alpha = 0.10f), CircleShape),
                             )
@@ -763,9 +927,9 @@ private fun PosterLockStyle(
                             modifier =
                                 Modifier
                                     .align(Alignment.CenterStart)
-                                    .size(120.dp)
+                                    .size((120f * state.uiScale).dp)
                                     .clip(lockCoverShape(config.coverShape))
-                                    .background(Color.White.copy(alpha = 0.10f)),
+                                    .background(Brush.verticalGradient(listOf(Color(0xFF2A2F3D), Color(0xFF101218)))),
                         ) {
                             if (state.coverBitmap != null) {
                                 Image(
@@ -997,7 +1161,7 @@ private fun SinemaLockStyle(
                 Text(
                     text = state.timeText,
                     color = clockColor,
-                    fontSize = (34f * config.clockSizePct / 100f).sp,
+                    fontSize = (34f * config.clockSizePct / 100f * state.uiScale).sp,
                     fontWeight = FontWeight(config.clockWeight.coerceIn(100, 900)),
                     fontFamily = clockFont,
                 )
@@ -1029,7 +1193,17 @@ private fun SinemaLockStyle(
                         modifier = Modifier.fillMaxSize(),
                     )
                 } else {
-                    Box(modifier = Modifier.fillMaxSize().background(Color(0xFF141419)))
+                    Box(
+                        modifier =
+                            Modifier.fillMaxSize().background(
+                                Brush.verticalGradient(
+                                    listOf(Color(0xFF1D2230), Color(0xFF0A0B10)),
+                                ),
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(text = "♪", color = Color.White.copy(alpha = 0.45f), fontSize = (44f * state.uiScale).sp)
+                    }
                 }
                 Box(
                     modifier =
@@ -1141,7 +1315,7 @@ private fun MinimLockStyle(
             Text(
                 text = state.timeText,
                 color = clockColor,
-                fontSize = (88f * config.clockSizePct / 100f).sp,
+                fontSize = (88f * config.clockSizePct / 100f * state.uiScale).sp,
                 fontWeight = FontWeight(config.clockWeight.coerceIn(100, 900)),
                 fontFamily = clockFont,
                 letterSpacing = (-1).sp,
@@ -1225,7 +1399,7 @@ private fun PiringanLockStyle(
             Text(
                 text = state.timeText,
                 color = clockColor,
-                fontSize = (42f * config.clockSizePct / 100f).sp,
+                fontSize = (42f * config.clockSizePct / 100f * state.uiScale).sp,
                 fontWeight = FontWeight(config.clockWeight.coerceIn(100, 900)),
                 fontFamily = clockFont,
                 maxLines = 1,
@@ -1411,6 +1585,7 @@ internal fun CustomLockStyleContent(
     interactive: Boolean = true,
 ) {
     val custom = state.custom
+    val effectiveUiScale = uiScale * state.uiScale
     BoxWithConstraints(modifier = modifier) {
         LockBackground(
             backgroundType = custom.backgroundType,
@@ -1446,7 +1621,7 @@ internal fun CustomLockStyleContent(
                         Text(
                             text = state.timeText,
                             color = elementColor,
-                            fontSize = (72f * element.sizeScale * uiScale).sp,
+                            fontSize = (72f * element.sizeScale * effectiveUiScale).sp,
                             fontWeight = FontWeight(element.weight.coerceIn(100, 900)),
                             fontFamily = elementFont,
                             textAlign = align,
@@ -1458,7 +1633,7 @@ internal fun CustomLockStyleContent(
                         Text(
                             text = state.dateText,
                             color = elementColor.copy(alpha = 0.85f),
-                            fontSize = (17f * element.sizeScale * uiScale).sp,
+                            fontSize = (17f * element.sizeScale * effectiveUiScale).sp,
                             fontWeight = FontWeight(element.weight.coerceIn(100, 900)),
                             fontFamily = elementFont,
                             textAlign = align,
@@ -1488,6 +1663,17 @@ internal fun CustomLockStyleContent(
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.fillMaxSize(),
                                 )
+                            } else {
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(
+                                        text = "♪",
+                                        color = Color.White.copy(alpha = 0.5f),
+                                        fontSize = (30f * effectiveUiScale).sp,
+                                    )
+                                }
                             }
                         }
                     LockElementType.JUDUL ->
@@ -1498,7 +1684,7 @@ internal fun CustomLockStyleContent(
                             Text(
                                 text = state.title,
                                 color = elementColor,
-                                fontSize = (19f * element.sizeScale * uiScale).sp,
+                                fontSize = (19f * element.sizeScale * effectiveUiScale).sp,
                                 fontWeight = FontWeight(element.weight.coerceIn(100, 900)),
                                 fontFamily = elementFont,
                                 textAlign = align,
@@ -1509,7 +1695,7 @@ internal fun CustomLockStyleContent(
                             Text(
                                 text = state.artist,
                                 color = elementColor.copy(alpha = 0.72f),
-                                fontSize = (14f * element.sizeScale * uiScale).sp,
+                                fontSize = (14f * element.sizeScale * effectiveUiScale).sp,
                                 fontWeight = FontWeight(500),
                                 fontFamily = elementFont,
                                 textAlign = align,
@@ -1522,7 +1708,7 @@ internal fun CustomLockStyleContent(
                         Text(
                             text = currentLine?.text.orEmpty(),
                             color = elementColor,
-                            fontSize = (27f * element.sizeScale * uiScale).sp,
+                            fontSize = (27f * element.sizeScale * effectiveUiScale).sp,
                             fontWeight = FontWeight(element.weight.coerceIn(100, 900)),
                             fontFamily = elementFont,
                             textAlign = align,
@@ -1534,7 +1720,7 @@ internal fun CustomLockStyleContent(
                         Text(
                             text = nextLine?.text.orEmpty(),
                             color = elementColor.copy(alpha = 0.58f),
-                            fontSize = (22f * element.sizeScale * uiScale).sp,
+                            fontSize = (22f * element.sizeScale * effectiveUiScale).sp,
                             fontWeight = FontWeight(element.weight.coerceIn(100, 900)),
                             fontFamily = elementFont,
                             textAlign = align,
