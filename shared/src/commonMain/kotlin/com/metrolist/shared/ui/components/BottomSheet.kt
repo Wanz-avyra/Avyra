@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.mandatorySystemGestures
@@ -90,6 +91,8 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.pow
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
+import com.metrolist.shared.ui.navigation.LocalFloatingNavigationHaze
 import androidx.compose.ui.graphics.Color
 
 private object HiddenSheetContentShape : Shape {
@@ -330,7 +333,7 @@ fun BottomSheet(
                             (1.4f * (state.progress.coerceAtLeast(0.1f) - 0.1f).pow(0.5f)).coerceIn(0f, 1f)
                         }
                 }.fillMaxSize(),
-        content = background,
+        content = { FrostedSheetBackdropLayer(); background() },
     )
     Box(
         modifier =
@@ -917,4 +920,31 @@ fun rememberBottomSheetState(
         state.updateBounds(dismissedBound, expandedBound, collapsedBound, previousAnchor)
     }
     return state
+}
+
+/**
+ * Full-size frosted backdrop painted behind an expanded player sheet: the player content
+ * behind it is heavily blurred and darkened so shapes and text diffuse into a soft wash
+ * instead of clashing with the sheet content. Sits inside the sheet's own clipped layer,
+ * below every sheet element, and follows the sheet's fade.
+ */
+@Composable
+private fun FrostedSheetBackdropLayer() {
+    val hazeState = LocalFloatingNavigationHaze.current
+    Box(
+        Modifier
+            .fillMaxSize()
+            .then(
+                if (hazeState != null) {
+                    Modifier.liquidGlass(
+                        shape = RoundedCornerShape(0.dp),
+                        tintAlpha = 0.55f,
+                        useBackdrop = false,
+                        dark = true,
+                    )
+                } else {
+                    Modifier.background(Color(0xFF0A0B10).copy(alpha = 0.86f))
+                },
+            ),
+    )
 }

@@ -36,6 +36,7 @@ import com.metrolist.shared.generated.resources.profile_change_photo
 import com.metrolist.shared.generated.resources.profile_sign_in_yt_short
 import com.metrolist.shared.ui.theme.Aureon
 import com.metrolist.shared.ui.components.liquidGlass
+import com.metrolist.shared.ui.components.liquidGlassButton
 import com.metrolist.shared.ui.components.GlassButton
 import com.metrolist.shared.ui.components.GlassTextButton
 import com.metrolist.shared.ui.components.obsidianGlassCard
@@ -648,7 +649,7 @@ private fun GroupedCard(accent: Color = MaterialTheme.colorScheme.primary, conte
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(14.dp)
     Surface(
-        modifier = Modifier.fillMaxWidth().obsidianGlassCard(shape = shape, accent = accent),
+        modifier = Modifier.fillMaxWidth().liquidGlassButton(shape = shape, surface = Color.White.copy(alpha = 0.13f), tintAlpha = 0.5f),
         shape = shape,
         color = Color.Transparent,
     ) {
@@ -1087,7 +1088,7 @@ private fun LevelCard(
     val tagline = stringResource(Res.string.profile_level_tagline)
     val levelShape = RoundedCornerShape(14.dp)
     Surface(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenRanks).obsidianGlassCard(shape = levelShape, accent = tierStyle.color, elevated = true),
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenRanks).liquidGlassButton(shape = levelShape, surface = Color.White.copy(alpha = 0.16f), tintAlpha = 0.55f),
         shape = levelShape,
         color = Color.Transparent,
     ) {
@@ -1197,7 +1198,7 @@ private fun TodayListenCard(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .obsidianGlassCard(shape = todayShape, accent = colors.primary),
+                .liquidGlassButton(shape = todayShape, surface = Color.White.copy(alpha = 0.13f), tintAlpha = 0.5f),
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1302,7 +1303,7 @@ private fun WeekListenCard(
         onClick = onClick,
         shape = weekShape,
         color = Color.Transparent,
-        modifier = Modifier.fillMaxWidth().obsidianGlassCard(shape = weekShape, accent = colors.primary),
+        modifier = Modifier.fillMaxWidth().liquidGlassButton(shape = weekShape, surface = Color.White.copy(alpha = 0.13f), tintAlpha = 0.5f),
     ) {
         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1477,7 +1478,7 @@ private fun ListeningPatternCard(
         onClick = onClick,
         shape = shape,
         color = Color.Transparent,
-        modifier = Modifier.fillMaxWidth().obsidianGlassCard(shape = shape, accent = colors.primary),
+        modifier = Modifier.fillMaxWidth().liquidGlassButton(shape = shape, surface = Color.White.copy(alpha = 0.13f), tintAlpha = 0.5f),
     ) {
         Column(modifier = Modifier.background(Brush.verticalGradient(listOf(colors.primary.copy(alpha = 0.10f), Color.Transparent))).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -1728,7 +1729,7 @@ private fun StatPill(
     onClick: () -> Unit,
 ) {
     Surface(
-        modifier = modifier.clickable(onClick = onClick).obsidianGlassCard(shape = RoundedCornerShape(14.dp)),
+        modifier = modifier.clickable(onClick = onClick).liquidGlassButton(shape = RoundedCornerShape(14.dp), surface = Color.White.copy(alpha = 0.13f), tintAlpha = 0.5f),
         shape = RoundedCornerShape(14.dp),
         color = Color.Transparent,
     ) {
@@ -1778,7 +1779,7 @@ private fun MissionsCard() {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(14.dp)
     Surface(
-        modifier = Modifier.fillMaxWidth().obsidianGlassCard(shape = shape, accent = colors.tertiary),
+        modifier = Modifier.fillMaxWidth().liquidGlassButton(shape = shape, surface = Color.White.copy(alpha = 0.13f), tintAlpha = 0.5f),
         shape = shape,
         color = Color.Transparent,
     ) {
@@ -2153,7 +2154,7 @@ private fun ProfileStatsCard(
     Surface(
         shape = shape,
         color = Color.Transparent,
-        modifier = Modifier.fillMaxWidth().obsidianGlassCard(shape = shape),
+        modifier = Modifier.fillMaxWidth().liquidGlassButton(shape = shape, surface = Color.White.copy(alpha = 0.13f), tintAlpha = 0.5f),
     ) {
         Column(Modifier.padding(16.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

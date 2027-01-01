@@ -219,7 +219,8 @@ internal fun SoundSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = Modifier.frostedSheetBackdrop(MaterialTheme.shapes.extraLarge),
+        containerColor = Color.Transparent,
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 20.dp),
