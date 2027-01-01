@@ -1,6 +1,7 @@
 package com.metrolist.shared.youtube.playback
 
 import com.metrolist.innertubex.InnerTube
+import com.metrolist.innertubex.extraction.PoTokenResult
 import com.metrolist.innertubex.extraction.TokenProvider
 import com.metrolist.innertubex.extraction.strategy.PlaybackClientCatalog
 import com.metrolist.innertubex.extraction.strategy.PoTokenProviderKind
@@ -10,10 +11,14 @@ import kotlinx.coroutines.sync.withLock
 import kotlin.io.encoding.Base64
 
 // Providers that switch routes must check the client requirements before reading either cache.
-// InnerTubeX caedd9d lifted the kinds-aware overload into TokenProvider itself (non-null
-// acceptedKinds, defaulting to the plain mint); this marker now only flags implementations
-// that override that overload with route-specific minting (DesktopTokenProvider).
-internal interface RouteAwareTokenProvider : TokenProvider
+internal interface RouteAwareTokenProvider : TokenProvider {
+    suspend fun getPoToken(
+        videoId: String,
+        visitorData: String,
+        cookie: String?,
+        acceptedKinds: Set<PoTokenProviderKind>?,
+    ): PoTokenResult?
+}
 
 internal fun sabrStreamingTokenSupplier(
     bootstrap: SabrBootstrap,
