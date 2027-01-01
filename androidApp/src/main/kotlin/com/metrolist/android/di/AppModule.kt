@@ -30,6 +30,7 @@ import com.metrolist.shared.youtube.benchmark.PlaybackBenchmarkEnvironment
 import com.metrolist.shared.youtube.benchmark.PlaybackBenchmarkRunner
 import com.metrolist.shared.youtube.logging.MetrolistInnerTubeLogger
 import com.metrolist.shared.youtube.playback.DefaultStreamResolver
+import com.metrolist.shared.youtube.playback.ResilientYtConfigParser
 import com.metrolist.shared.youtube.playback.LocalAudioSource
 import com.metrolist.shared.youtube.strategy.ClientHealthTracker
 import kotlinx.coroutines.CoroutineScope
@@ -115,12 +116,14 @@ val appModule =
                     val benchmarkExtractor =
                         InnerTubeExtractor(
                             configParser =
-                                YtConfigParserImpl(
-                                    innerTube.httpClient,
-                                    benchmarkInnerTube,
-                                    get<RemotePlayerConfigStore>(),
-                                    MetrolistInnerTubeLogger,
-                                    cipherService = cipherService,
+                                ResilientYtConfigParser(
+                                    YtConfigParserImpl(
+                                        innerTube.httpClient,
+                                        benchmarkInnerTube,
+                                        get<RemotePlayerConfigStore>(),
+                                        MetrolistInnerTubeLogger,
+                                        cipherService = cipherService,
+                                    ),
                                 ),
                             cipherService = cipherService,
                             innerTube = benchmarkInnerTube,

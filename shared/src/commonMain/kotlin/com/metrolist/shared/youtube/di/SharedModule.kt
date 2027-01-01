@@ -27,6 +27,7 @@ import com.metrolist.shared.youtube.playback.DefaultStreamResolver
 import com.metrolist.shared.youtube.playback.LocalAudioSource
 import com.metrolist.shared.youtube.playback.MetrolistPlayerConfigRepository
 import com.metrolist.shared.youtube.playback.PlatformTokenProvider
+import com.metrolist.shared.youtube.playback.ResilientYtConfigParser
 import com.metrolist.shared.youtube.playback.StreamResolver
 import com.metrolist.shared.youtube.strategy.ClientHealthTracker
 import kotlinx.serialization.json.Json
@@ -42,12 +43,14 @@ val sharedModule =
         }
         single { RemotePlayerConfigStore(get(), MetrolistPlayerConfigRepository, MetrolistInnerTubeLogger) }
         single<YtConfigParser> {
-            YtConfigParserImpl(
-                get(),
-                get(),
-                get(),
-                MetrolistInnerTubeLogger,
-                cipherService = get<YouTubeCipherService>(),
+            ResilientYtConfigParser(
+                YtConfigParserImpl(
+                    get(),
+                    get(),
+                    get(),
+                    MetrolistInnerTubeLogger,
+                    cipherService = get<YouTubeCipherService>(),
+                ),
             )
         }
 
