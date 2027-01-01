@@ -69,6 +69,7 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.asImageBitmap
@@ -112,6 +113,7 @@ import com.metrolist.shared.repository.LyricsRepository
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.WordTimestamp
 import com.metrolist.shared.playback.SleepTimerState
+import com.metrolist.shared.settings.LockScreenLyricsStyle
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.liquidGlass
@@ -399,6 +401,31 @@ private fun LockScreenLyricsRoot(onExit: () -> Unit) {
                 }
             }
     }
+    val coverBitmap by produceState<Bitmap?>(null, artworkUri) {
+        value =
+            if (artworkUri == null) {
+                null
+            } else {
+                withContext(Dispatchers.IO) {
+                    runCatching {
+                        val result =
+                            context.imageLoader.execute(
+                                ImageRequest
+                                    .Builder(context)
+                                    .data(artworkUri)
+                                    .size(720)
+                                    .allowHardware(false)
+                                    .build(),
+                            )
+                        (result as? SuccessResult)?.image?.toBitmap()
+                    }.getOrNull()
+                }
+            }
+    }
+    val lockStyle = LockScreenLyricsStyle.fromNameOrDefault(Settings.shared.lockScreenStyle)
+    val lockConfig = loadLockStyleConfig(lockStyle)
+    val lockCustom = loadLockCustomConfig()
+    val is24HourSystem = remember { android.text.format.DateFormat.is24HourFormat(context) }
     val materialYouEnabled = Settings.shared.materialYouEnabled
     val songArtworkColorsEnabled = materialYouEnabled && Settings.shared.dynamicTheme
     val artworkSeedColor by produceState<Color?>(null, song?.thumbnail, songArtworkColorsEnabled) {
@@ -421,9 +448,14 @@ private fun LockScreenLyricsRoot(onExit: () -> Unit) {
             delay(10_000)
         }
     }
-    val localeId = remember { Locale.getDefault() }
-    val dateText = remember(nowMs) { SimpleDateFormat("EEEE, d MMMM", localeId).format(Date(nowMs)) }
-    val timeText = remember(nowMs) { SimpleDateFormat("HH.mm", localeId).format(Date(nowMs)) }
+    val dateText =
+        remember(nowMs, lockConfig) {
+            if (lockConfig.showDate) formatLockDate(nowMs, lockConfig) else ""
+        }
+    val timeText =
+        remember(nowMs, lockConfig, is24HourSystem) {
+            formatLockTime(nowMs, lockConfig, is24HourSystem)
+        }
 
     val emptyShuffle = remember { MutableStateFlow(false) }
     val shuffleEnabled by (player?.shuffleEnabled ?: emptyShuffle).collectAsState()
@@ -489,29 +521,48 @@ private fun LockScreenLyricsRoot(onExit: () -> Unit) {
                     ) { _, _ -> hideForGesture() }
                 },
     ) {
+        if (lockStyle != LockScreenLyricsStyle.KLASIK) {
+            LockScreenStyleContent(
+                state =
+                    LockStyleUiState(
+                        style = lockStyle,
+                        config = lockConfig,
+                        custom = lockCustom,
+                        lines = lines,
+                        activeLineIndex = activeLineIndex,
+                        lineTransition = lineTransition,
+                        lyricClock = lyricClock,
+                        lyricOffsetMs = lyricOffsetMs,
+                        isPlaying = isPlaying,
+                        title = song?.title.orEmpty(),
+                        artist = song?.artists?.joinToString(", ").orEmpty(),
+                        artworkUri = artworkUri,
+                        blurredBitmap = backgroundBitmap,
+                        coverBitmap = coverBitmap,
+                        durationMs = durationMs,
+                        timeText = timeText,
+                        dateText = dateText,
+                        isLiked = isLiked,
+                    ),
+                callbacks =
+                    LockStyleCallbacks(
+                        onPlayPause = { if (isPlaying) player?.pause() else player?.resume() },
+                        onPrevious = { player?.skipToPrevious() },
+                        onNext = { player?.skipToNext() },
+                        onSeek = { positionMs -> player?.seekTo(positionMs) },
+                        onToggleLike = { song?.let { SongLikeState.toggleLike(it) } },
+                    ),
+            )
+        } else {
         // Backdrop + lyric layer form the haze source the liquid-glass card refracts.
         Box(modifier = Modifier.fillMaxSize().hazeSource(hazeState)) {
-            backgroundBitmap?.let { bitmap ->
-                Image(
-                    bitmap = bitmap.asImageBitmap(),
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(
-                                    Color.Black.copy(alpha = 0.42f),
-                                    Color.Black.copy(alpha = 0.28f),
-                                    Color.Black.copy(alpha = 0.36f),
-                                ),
-                            ),
-                        ),
+            LockBackground(
+                backgroundType = lockConfig.backgroundType,
+                blurredBitmap = backgroundBitmap,
+                coverBitmap = coverBitmap,
+                dimPct = lockConfig.backgroundDimPct,
+                tintHex = lockConfig.backgroundTintHex,
+                modifier = Modifier.fillMaxSize(),
             )
             // Clipped lyric band strictly between the clock digits and the player card, with soft
             // top/bottom alpha fade masks so lines dissolve cleanly before reaching the clock or card.
@@ -723,28 +774,37 @@ private fun LockScreenLyricsRoot(onExit: () -> Unit) {
                                 clockHeightPx = h
                             }
                         },
-                horizontalAlignment = Alignment.CenterHorizontally,
+                horizontalAlignment =
+                    when (lockConfig.clockAlign) {
+                        0 -> Alignment.Start
+                        2 -> Alignment.End
+                        else -> Alignment.CenterHorizontally
+                    },
             ) {
-                Icon(
-                    imageVector = MetrolistIcons.Rounded.Lock,
-                    contentDescription = null,
-                    tint = Color.White.copy(alpha = 0.95f),
-                    modifier = Modifier.size(24.dp),
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = dateText,
-                    color = Color.White,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Medium,
-                    fontFamily = FontFamily.SansSerif,
-                )
+                if (lockConfig.showLockIcon) {
+                    Icon(
+                        imageVector = MetrolistIcons.Rounded.Lock,
+                        contentDescription = null,
+                        tint = Color.White.copy(alpha = 0.95f),
+                        modifier = Modifier.size(24.dp),
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+                if (lockConfig.showDate) {
+                    Text(
+                        text = dateText,
+                        color = Color.White,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Medium,
+                        fontFamily = LockFonts.family(lockConfig.clockFont),
+                    )
+                }
                 Text(
                     text = timeText,
-                    color = Color.White,
-                    fontSize = 92.sp,
-                    fontWeight = FontWeight.Medium,
-                    fontFamily = FontFamily.SansSerif,
+                    color = LockStyleColors.parse(lockConfig.clockColorHex) ?: Color.White,
+                    fontSize = (92f * lockConfig.clockSizePct / 100f).sp,
+                    fontWeight = FontWeight(lockConfig.clockWeight.coerceIn(100, 900)),
+                    fontFamily = LockFonts.family(lockConfig.clockFont),
                     letterSpacing = (-2).sp,
                 )
                 Spacer(modifier = Modifier.height(2.dp))
@@ -780,6 +840,7 @@ private fun LockScreenLyricsRoot(onExit: () -> Unit) {
                             }
                         },
             ) {
+            if (lockConfig.showSongCard) {
             LockScreenPlayerCard(
                 title = song?.title.orEmpty(),
                 artist = song?.artists?.joinToString(", ") { it.name }.orEmpty(),
@@ -797,6 +858,7 @@ private fun LockScreenLyricsRoot(onExit: () -> Unit) {
                 onToggleShuffle = { player?.toggleShuffle() },
                 sleepActive = sleepState.isActive,
                 nextTitle = nextSongTitle,
+                coverShape = lockCoverShape(lockConfig.coverShape),
                 onCycleSleep = {
                     val controller = sleepController
                     if (controller != null) {
@@ -810,6 +872,7 @@ private fun LockScreenLyricsRoot(onExit: () -> Unit) {
                     }
                 },
             )
+            }
             Column(
                 modifier =
                     Modifier
@@ -834,6 +897,7 @@ private fun LockScreenLyricsRoot(onExit: () -> Unit) {
                 )
             }
             }
+        }
         }
     }
     }
@@ -885,6 +949,7 @@ private fun LockScreenPlayerCard(
     onCycleSleep: () -> Unit,
     nextTitle: String? = null,
     onSeek: (Long) -> Unit = {},
+    coverShape: Shape = RoundedCornerShape(10.dp),
 ) {
     // Compact adaptive Obsidian Liquid Glass player pill: ~half the height of the old stacked
     // card so lyrics breathe freely, while preserving every control (like, shuffle, sleep,
@@ -937,8 +1002,8 @@ private fun LockScreenPlayerCard(
                 modifier =
                     Modifier
                         .size(40.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(Color.White.copy(alpha = 0.08f)),
+                        .clip(coverShape)
+                        .background(Color.White.copy(alpha = 0.08f), coverShape),
             )
             Spacer(modifier = Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
@@ -1176,7 +1241,7 @@ private fun LockScreenPlayerCard(
  * real provider fetch (which also populates the database the island card reads), falling back to
  * the raw database entity. Parsing uses the app's own LyricsUtils so timing matches the player.
  */
-private suspend fun loadLockScreenLines(
+internal suspend fun loadLockScreenLines(
     repository: LyricsRepository?,
     database: MusicDatabase?,
     mediaId: String,
@@ -1247,12 +1312,12 @@ private suspend fun loadLockScreenLines(
 /** The lock-screen lyric clock: written once per frame by the playback loop, read in the
  * draw phase by the karaoke text. Kept out of composition so the whole screen does not
  * recompose at 60fps just to move the fill. */
-private class LockLyricClock {
+internal class LockLyricClock {
     var nowMs by mutableLongStateOf(0L)
 }
 
 /** One lock-screen lyric line; [words] carry karaoke timings when the provider supplies them. */
-private data class LockLyricLine(
+internal data class LockLyricLine(
     /** Line start in PLAYBACK time (offsets already removed) — used to pick the active line. */
     val timeMs: Long,
     val text: String,
@@ -1268,7 +1333,7 @@ private data class LockLyricLine(
 )
 
 /** Lyrics plus the combined offset applied to them, so the overlay can use the player's clock. */
-private data class LockLyrics(
+internal data class LockLyrics(
     val lines: List<LockLyricLine> = emptyList(),
     val offsetMs: Int = 0,
 )
@@ -1342,7 +1407,7 @@ private fun KaraokeLyricText(
 }
 
 /** Opacity by signed distance from the fractional active line (negative = previous lines). */
-private fun lyricAlphaForDistance(dist: Float): Float {
+internal fun lyricAlphaForDistance(dist: Float): Float {
     if (dist >= 0f) {
         return when {
             dist < 1f -> 1f - 0.42f * dist
@@ -1376,7 +1441,7 @@ private fun lyricSizeForDistance(dist: Float): Float {
     return if (t < 1f) 41f - 11.5f * t else 29.5f - 1.5f * kotlin.math.min(t - 1f, 2.5f)
 }
 
-private fun formatClock(ms: Long): String {
+internal fun formatClock(ms: Long): String {
     val totalSeconds = (ms.coerceAtLeast(0L) / 1000L)
     val minutes = totalSeconds / 60
     val seconds = totalSeconds % 60

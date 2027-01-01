@@ -181,8 +181,10 @@ data class LockStyleConfig(
             when (style) {
                 LockScreenLyricsStyle.RAKSASA,
                 LockScreenLyricsStyle.POSTER,
-                LockScreenLyricsStyle.MINIM,
                 -> LockStyleConfig(showLockIcon = false)
+                LockScreenLyricsStyle.MINIM ->
+                    LockStyleConfig(showLockIcon = false, backgroundType = 5, clockWeight = 300)
+                LockScreenLyricsStyle.SINEMA -> LockStyleConfig(backgroundType = 5)
                 LockScreenLyricsStyle.PIRINGAN -> LockStyleConfig(coverShape = 3)
                 else -> LockStyleConfig()
             }
