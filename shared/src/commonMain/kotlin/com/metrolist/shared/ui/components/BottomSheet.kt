@@ -91,7 +91,6 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.pow
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.graphics.Color
 import com.metrolist.shared.ui.navigation.LocalFloatingNavigationHaze
 import androidx.compose.ui.graphics.Color
 
