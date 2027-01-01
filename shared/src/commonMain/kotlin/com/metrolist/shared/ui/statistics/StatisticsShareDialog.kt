@@ -220,7 +220,7 @@ internal fun StatisticsShareDialog(
             GlassButton(
                 enabled = bitmap != null && !busy,
                 onClick = {
-                    val image = bitmap ?: return@Button
+                    val image = bitmap ?: return@GlassButton
                     busy = true
                     failed = false
                     scope.launch {

@@ -150,7 +150,7 @@ internal fun AiLyricsConnectionTestSetting(
             onClick = {
                 if (!canRun) {
                     state.failMissingCredentials()
-                    return@TextButton
+                    return@GlassTextButton
                 }
                 state.runProbe(provider, apiKey, baseUrl, settings)
             },
