@@ -260,7 +260,7 @@ internal fun rememberLockPreviewClock(): LockPreviewClockState {
 }
 
 @Composable
-internal fun rememberLockPreviewTransition(activeIndex: Int): Animatable<Float> {
+internal fun rememberLockPreviewTransition(activeIndex: Int): Animatable<Float, *> {
     val transition = remember { Animatable(0f) }
     LaunchedEffect(activeIndex) {
         if (transition.value == 0f) {
@@ -277,7 +277,7 @@ internal fun LockPreviewData.toLockStyleState(
     config: LockStyleConfig,
     custom: LockCustomConfig,
     previewClock: LockPreviewClockState,
-    transition: Animatable<Float>,
+    transition: Animatable<Float, *>,
     activeIndex: Int,
     is24HourSystem: Boolean,
 ): LockStyleUiState {

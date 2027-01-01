@@ -82,7 +82,7 @@ internal data class LockStyleUiState(
     val custom: LockCustomConfig,
     val lines: List<LockLyricLine>,
     val activeLineIndex: Int,
-    val lineTransition: Animatable<Float>,
+    val lineTransition: Animatable<Float, *>,
     val lyricClock: LockLyricClock,
     val lyricOffsetMs: Int,
     val isPlaying: Boolean,
