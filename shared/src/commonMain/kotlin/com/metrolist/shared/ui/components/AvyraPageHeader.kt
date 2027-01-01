@@ -29,28 +29,34 @@ fun AvyraPageHeader(
     subtitle: String? = null,
     topPadding: Dp = 12.dp,
     trailing: @Composable (() -> Unit)? = null,
+    /** 0 = expanded 34sp large title, 1 = collapsed 20sp title while the page scrolls under it. */
+    collapseProgress: Float = 0f,
 ) {
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(start = 20.dp, end = 20.dp, top = topPadding, bottom = 8.dp),
+                .padding(start = 16.dp, end = 16.dp, top = topPadding, bottom = 8.dp),
         verticalAlignment = Alignment.Top,
     ) {
         Column(modifier = Modifier.weight(1f)) {
+            val progress = collapseProgress.coerceIn(0f, 1f)
             Text(
                 text = title,
-                style = MaterialTheme.typography.headlineMedium,
+                style =
+                    MaterialTheme.typography.headlineMedium.copy(
+                        fontSize = (34f + (20f - 34f) * progress).sp,
+                    ),
                 fontWeight = FontWeight.Bold,
                 letterSpacing = (-0.4).sp,
                 color = MaterialTheme.colorScheme.onSurface,
             )
-            if (!subtitle.isNullOrBlank()) {
+            if (!subtitle.isNullOrBlank() && progress < 0.98f) {
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 1f - progress),
                 )
             }
         }

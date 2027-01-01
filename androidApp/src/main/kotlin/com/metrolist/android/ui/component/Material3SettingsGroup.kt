@@ -61,6 +61,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.update_available_title
 import com.metrolist.shared.ui.components.focusOutline
@@ -85,18 +86,19 @@ fun Material3SettingsGroup(
             Row(
                 modifier =
                     Modifier.padding(
-                        bottom = 9.dp,
-                        top = 6.dp,
-                        start = 20.dp,
+                        bottom = 7.dp,
+                        top = 20.dp,
+                        start = horizontalPadding + 16.dp,
                         end = 24.dp,
                     ),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
-                    text = it.uppercase(),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
+                    // iOS grouped sections use sentence case, small regular secondary-label text.
+                    text = it,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
+                    fontWeight = FontWeight.Normal,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Start,
                     modifier = Modifier.semantics { heading() },
@@ -112,19 +114,36 @@ fun Material3SettingsGroup(
             label = "itemsTransition",
         ) { currentItems ->
             if (currentItems.isNotEmpty()) {
-                // One Liquid Glass card per section with blurred backdrop and hairline separators.
+                // One opaque inset-grouped card per section, like iOS Settings: content surfaces
+                // stay solid, glass is reserved for controls and navigation.
                 Column(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .liquidGlass(shape = RoundedCornerShape(14.dp), tintAlpha = 0.10f),
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                            .border(
+                                0.5.dp,
+                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
+                                RoundedCornerShape(10.dp),
+                            ),
                 ) {
                     currentItems.forEachIndexed { index, item ->
                         if (index > 0) {
                             HorizontalDivider(
-                                modifier = Modifier.padding(start = horizontalPadding + 56.dp),
-                                thickness = 1.dp,
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.18f),
+                                // Hairline separator inset to the row text, like iOS grouped lists.
+                                modifier =
+                                    Modifier.padding(
+                                        start =
+                                            horizontalPadding +
+                                                if (currentItems[index].icon != null || currentItems[index].leadingContent != null) {
+                                                    57.dp
+                                                } else {
+                                                    16.dp
+                                                },
+                                    ),
+                                thickness = 0.5.dp,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
                             )
                         }
                         AnimatedVisibility(
@@ -160,7 +179,13 @@ private fun Material3SettingsItemRow(
     val isPressed by interactionSource.collectIsPressedAsState()
     val shape =
         if (flat) {
-            RoundedCornerShape(16.dp)
+            // Press feedback follows the grouped card: rounded only on the section's outer corners.
+            RoundedCornerShape(
+                topStart = if (isFirst) 10.dp else 0.dp,
+                topEnd = if (isFirst) 10.dp else 0.dp,
+                bottomStart = if (isLast) 10.dp else 0.dp,
+                bottomEnd = if (isLast) 10.dp else 0.dp,
+            )
         } else {
             segmentedGroupShape(isFirst, isLast, isPressed, outer = 26.dp, inner = 10.dp)
         }
@@ -238,33 +263,20 @@ private fun Material3SettingsItemRow(
             item.leadingContent.invoke()
             Spacer(modifier = Modifier.width(12.dp))
         } else if (item.icon != null) {
+            // iOS Settings icon tile: small solid system-color rounded square, white glyph.
             Box(
                 modifier =
                     Modifier
-                        .size(42.dp)
-                        .clip(RoundedCornerShape(15.dp))
-                        .background(
-                            Brush.horizontalGradient(
-                                listOf(
-                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
-                                    MaterialTheme.colorScheme.tertiary.copy(alpha = 0.10f),
-                                ),
-                            ),
-                        )
-                        .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.24f), RoundedCornerShape(15.dp)),
+                        .size(29.dp)
+                        .clip(RoundedCornerShape(7.dp))
+                        .background(settingsIconTileColor(item.icon, item.iconTint, item.enabled)),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     item.icon,
                     contentDescription = null,
-                    tint =
-                        if (!item.enabled) {
-                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                        } else {
-                            item.iconTint?.takeOrElse { MaterialTheme.colorScheme.primary }
-                                ?: MaterialTheme.colorScheme.primary
-                        },
-                    modifier = Modifier.size(22.dp),
+                    tint = Color.White.copy(alpha = if (item.enabled) 1f else 0.7f),
+                    modifier = Modifier.size(17.dp),
                 )
             }
 
@@ -275,8 +287,9 @@ private fun Material3SettingsItemRow(
             modifier = Modifier.weight(1f),
         ) {
             ProvideTextStyle(
-                MaterialTheme.typography.titleMedium.copy(
-                    fontWeight = FontWeight.SemiBold,
+                MaterialTheme.typography.bodyLarge.copy(
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Normal,
                     color =
                         if (!item.enabled) {
                             MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
@@ -287,7 +300,21 @@ private fun Material3SettingsItemRow(
             ) {
                 item.title()
             }
-
+            item.description?.let { description ->
+                ProvideTextStyle(
+                    MaterialTheme.typography.bodyMedium.copy(
+                        fontSize = 13.sp,
+                        color =
+                            if (!item.enabled) {
+                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                    ),
+                ) {
+                    description()
+                }
+            }
         }
 
         item.trailingContent?.let { trailing ->
@@ -295,6 +322,38 @@ private fun Material3SettingsItemRow(
             trailing()
         }
     }
+}
+
+/** Solid iOS system colors for settings icon tiles, keyed by SF glyph name. */
+private fun settingsIconTileColor(
+    icon: ImageVector?,
+    tint: Color?,
+    enabled: Boolean,
+): Color {
+    val base =
+        if (tint != null && tint != Color.Unspecified) {
+            tint
+        } else {
+            when (icon?.name?.substringAfterLast('.')) {
+                "Gear", "SlidersVertical", "Lock", "LockFill" -> Color(0xFF8E8E93)
+                "MusicNote", "MusicNoteList" -> Color(0xFFFA2D48)
+                "Photo" -> Color(0xFF32ADE6)
+                "Person", "PersonCircle", "PersonCircleFill", "Link" -> Color(0xFF0A84FF)
+                "Headphones" -> Color(0xFFFF9F0A)
+                "Trophy" -> Color(0xFFFFD60A)
+                "Puzzle" -> Color(0xFFBF5AF2)
+                "PlayFill", "Gauge", "ChartLineUp", "ChartBars" -> Color(0xFF30D158)
+                "Download" -> Color(0xFF0A84FF)
+                "Pencil", "Bell", "BellFill" -> Color(0xFFFF453A)
+                "Moon", "MoonFill" -> Color(0xFF5E5CE6)
+                "ListPlus" -> Color(0xFF64D2FF)
+                "ChevronRight", "ChevronLeft", "ChevronUp", "ChevronDown" -> Color(0xFF8E8E93)
+                "YouTubeMusic" -> Color(0xFFFF0000)
+                "Spotify" -> Color(0xFF1DB954)
+                else -> Color(0xFF0A84FF)
+            }
+        }
+    return if (enabled) base else base.copy(alpha = 0.35f)
 }
 
 data class Material3SettingsItem(

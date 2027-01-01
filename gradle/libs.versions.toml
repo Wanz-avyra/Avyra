@@ -29,6 +29,7 @@ ktor = "3.6.2"
 ksp = "2.3.15"
 coil = "3.6.3"
 haze = "2.3.0"
+backdrop = "2.0.2"
 coroutinesGuava = "1.11.0"
 activity = "1.14.0-alpha03"
 lifecycleProcess = "2.12.0-alpha07"
@@ -119,6 +120,7 @@ material3-adaptive-layout = { module = "org.jetbrains.compose.material3.adaptive
 material3-adaptive-navigation-suite = { module = "org.jetbrains.compose.material3:material3-adaptive-navigation-suite", version.ref = "composeMaterial3" }
 haze = { module = "dev.chrisbanes.haze:haze", version.ref = "haze" }
 haze-glass = { module = "dev.chrisbanes.haze:haze-glass", version.ref = "haze" }
+backdrop = { module = "io.github.kyant0:backdrop", version.ref = "backdrop" }
 materialKolor = { module = "com.materialkolor:material-kolor-material3", version.ref = "materialKolor" }
 coil = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil" }

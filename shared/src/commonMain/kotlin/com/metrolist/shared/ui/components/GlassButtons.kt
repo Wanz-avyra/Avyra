@@ -118,7 +118,7 @@ fun GlassButton(
     val interactionSource = interactionSource ?: ownInteractionSource
     Button(
         onClick = onClick,
-        modifier = modifier.glassPress(interactionSource).liquidGlass(shape = shape, tintAlpha = 0.55f, rim = false),
+        modifier = modifier.glassPress(interactionSource).liquidGlassButton(shape = shape, surface = Color.White.copy(alpha = 0.10f), tintAlpha = 0.55f),
         enabled = enabled,
         shape = shape,
         border = BorderStroke(1.dp, accent.copy(alpha = 0.58f)),
@@ -150,7 +150,7 @@ fun GlassTextButton(
     val interactionSource = interactionSource ?: ownInteractionSource
     TextButton(
         onClick = onClick,
-        modifier = modifier.glassPress(interactionSource).liquidGlass(shape = shape, tintAlpha = 0.35f, rim = false),
+        modifier = modifier.glassPress(interactionSource).liquidGlassButton(shape = shape, surface = Color.White.copy(alpha = 0.08f), tintAlpha = 0.35f),
         enabled = enabled,
         shape = shape,
         border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
@@ -179,7 +179,7 @@ fun GlassIconButton(
 ) {
     val ownInteractionSource = remember { MutableInteractionSource() }
     val interactionSource = interactionSource ?: ownInteractionSource
-    val glassModifier = modifier.glassPress(interactionSource).liquidGlass(shape = RoundedCornerShape(50), tintAlpha = 0.45f)
+    val glassModifier = modifier.glassPress(interactionSource).liquidGlassButton(shape = RoundedCornerShape(50), surface = Color.White.copy(alpha = 0.12f), tintAlpha = 0.45f)
     if (checked != null && onCheckedChange != null) {
         IconToggleButton(
             checked = checked,
@@ -228,7 +228,7 @@ fun GlassToggleButton(
         modifier =
             modifier
                 .glassPress(interactionSource)
-                .liquidGlass(shape = shape, tintAlpha = if (checked) 0.55f else 0.3f, rim = false)
+                .liquidGlassButton(shape = shape, surface = Color.White.copy(alpha = if (checked) 0.16f else 0.10f), tintAlpha = if (checked) 0.55f else 0.3f)
                 .border(BorderStroke(1.dp, if (checked) accent.copy(alpha = 0.58f) else Color.White.copy(alpha = 0.22f)), shape),
         enabled = enabled,
         colors =
@@ -260,7 +260,7 @@ fun GlassChip(
             modifier
                 .heightIn(min = 44.dp)
                 .glassPress(interactionSource)
-                .liquidGlass(shape = shape, tintAlpha = if (selected) 0.55f else 0.3f, rim = false)
+                .liquidGlassButton(shape = shape, surface = Color.White.copy(alpha = if (selected) 0.16f else 0.10f), tintAlpha = if (selected) 0.55f else 0.3f)
                 .border(BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.58f) else Color.White.copy(alpha = 0.22f)), shape)
                 .clickable(interactionSource = interactionSource, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
                 .semantics { this.selected = selected }
@@ -311,7 +311,7 @@ fun GlassCheckbox(
                 Modifier
                     .size(26.dp)
                     .glassPress(interactionSource)
-                    .liquidGlass(shape = boxShape, tintAlpha = if (isChecked) 0.55f else 0.3f, rim = false)
+                    .liquidGlassButton(shape = boxShape, surface = Color.White.copy(alpha = if (isChecked) 0.16f else 0.10f), tintAlpha = if (isChecked) 0.55f else 0.3f)
                     .border(
                         BorderStroke(1.dp, if (isChecked) MaterialTheme.colorScheme.primary.copy(alpha = 0.58f) else Color.White.copy(alpha = 0.35f)),
                         boxShape,
@@ -373,7 +373,7 @@ fun GlassRadioButton(
                 Modifier
                     .size(26.dp)
                     .glassPress(interactionSource)
-                    .liquidGlass(shape = CircleShape, tintAlpha = if (selected) 0.55f else 0.3f, rim = false)
+                    .liquidGlassButton(shape = CircleShape, surface = Color.White.copy(alpha = if (selected) 0.16f else 0.10f), tintAlpha = if (selected) 0.55f else 0.3f)
                     .border(
                         BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.6f) else Color.White.copy(alpha = 0.35f)),
                         CircleShape,
@@ -390,4 +390,4 @@ fun GlassRadioButton(
 /** Turns any floating action button into a sleek Obsidian Liquid Glass pill with dynamic rim. */
 @Composable
 fun Modifier.glassFab(shape: Shape = RoundedCornerShape(50)): Modifier =
-    this.liquidGlass(shape = shape, tintAlpha = 0.65f, shimmer = false)
+    this.liquidGlassButton(shape = shape, surface = Color.White.copy(alpha = 0.20f), tintAlpha = 0.65f)

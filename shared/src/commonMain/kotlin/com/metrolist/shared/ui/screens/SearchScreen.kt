@@ -314,12 +314,13 @@ fun SearchBar(
         val isWide = maxWidth > 480.dp
 
         if (!isWide && !isTv) {
+            // iOS search field: inset grey rounded rect, not a floating glass capsule.
             val searchBarColors =
                 SearchBarDefaults.colors(
-                    containerColor = Color.Transparent,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 )
             Surface(
-                shape = SearchBarDefaults.inputFieldShape,
+                shape = RoundedCornerShape(10.dp),
                 content = {
                     SearchBarDefaults.InputField(
                         textFieldState = textFieldState,
@@ -345,6 +346,7 @@ fun SearchBar(
                                 Icon(
                                     imageVector = IosTabIcons.Magnifier,
                                     contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(24.dp),
                                 )
                             }
@@ -369,7 +371,7 @@ fun SearchBar(
                         colors = searchBarColors.inputFieldColors,
                     )
                 },
-                modifier = Modifier.fillMaxWidth().liquidGlass(SearchBarDefaults.inputFieldShape, tintAlpha = 0.12f),
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)),
                 color = searchBarColors.containerColor,
                 tonalElevation = 0.dp,
                 shadowElevation = 0.dp,
@@ -384,7 +386,7 @@ fun SearchBar(
                     Modifier
                         .fillMaxWidth()
                         .height(barHeight)
-                        .liquidGlass(CircleShape, tintAlpha = 0.22f),
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(10.dp)),
                 contentAlignment = Alignment.Center,
             ) {
                 Row(

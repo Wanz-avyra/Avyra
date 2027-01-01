@@ -33,6 +33,8 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
@@ -617,6 +619,7 @@ fun LibraryContent(
                     ) {
                         item(key = "library_header", contentType = "header", span = { GridItemSpan(maxLineSpan) }) { ScrollReveal {
                             LibraryHeader(
+                                listState = scrollState,
                                 text = text,
                                 selectedFilter = effectiveFilter,
                                 isGridView = isGridView,
@@ -822,6 +825,7 @@ private fun Modifier.libraryGridPinch(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun LibraryHeader(
+    listState: LazyGridState,
     text: LibraryContentText,
     selectedFilter: LibraryFilter?,
     isGridView: Boolean,
@@ -831,6 +835,19 @@ private fun LibraryHeader(
     onFilterChange: (LibraryFilter?) -> Unit,
     onGridViewChange: (Boolean) -> Unit,
 ) {
+    // iOS large title: 34sp title shrinks toward the compact size as the grid scrolls.
+    val density = LocalDensity.current
+    val collapseThresholdPx = with(density) { 120.dp.toPx() }
+    val collapseProgress by
+        remember(listState, collapseThresholdPx) {
+            derivedStateOf {
+                if (listState.firstVisibleItemIndex > 0) {
+                    1f
+                } else {
+                    (listState.firstVisibleItemScrollOffset / collapseThresholdPx).coerceIn(0f, 1f)
+                }
+            }
+        }
     var sortExpanded by remember { mutableStateOf(false) }
     var sortMenuOffset by remember { mutableStateOf(IntOffset.Zero) }
     var gridSizeExpanded by remember { mutableStateOf(false) }
@@ -856,7 +873,7 @@ private fun LibraryHeader(
         }
     val visibleFilter = selectedFilter.takeIf { it in filterOptions }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        AvyraPageHeader(title = stringResource(Res.string.library), topPadding = 8.dp)
+        AvyraPageHeader(title = stringResource(Res.string.library), topPadding = 8.dp, collapseProgress = collapseProgress)
         ChipShelf(
             options = filterOptions,
             selectedOption = visibleFilter,

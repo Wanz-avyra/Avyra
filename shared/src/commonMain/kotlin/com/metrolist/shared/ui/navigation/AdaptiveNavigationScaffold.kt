@@ -97,6 +97,9 @@ import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import dev.chrisbanes.haze.hazeSource
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import com.metrolist.shared.ui.components.LocalLiquidBackdrop
 import dev.chrisbanes.haze.rememberHazeState
 import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableItem
@@ -362,6 +365,10 @@ fun <T> AdaptiveNavigationScaffold(
     // Backdrop source shared by the liquid glass floating bar and every glass surface in the app.
     // Hosts may provide one above the scaffold so overlays outside it (mini player) share it too.
     val floatingHazeState = LocalFloatingNavigationHaze.current ?: rememberHazeState()
+    // True liquid-glass backdrop (lens refraction) sampled by every glass button in the content.
+    // Registered on the ambient layer below, exactly like the Backdrop library's sample scaffold:
+    // the recorded layer stays behind the content and glass surfaces draw on top of it.
+    val liquidBackdrop = rememberLayerBackdrop()
 
     // Keep the screen under one lookahead parent when navigation preferences or window size change.
     NavigationSuiteScaffold(
@@ -411,6 +418,7 @@ fun <T> AdaptiveNavigationScaffold(
                         Box(
                             Modifier
                                 .fillMaxSize()
+                                .layerBackdrop(liquidBackdrop)
                                 .drawBehind {
                                     drawRect(
                                         brush =
@@ -453,6 +461,7 @@ fun <T> AdaptiveNavigationScaffold(
                         CompositionLocalProvider(
                             LocalContentColor provides MaterialTheme.colorScheme.onSurface,
                             LocalFloatingNavigationHaze provides floatingHazeState,
+                            LocalLiquidBackdrop provides liquidBackdrop,
                             content = content,
                         )
                     }

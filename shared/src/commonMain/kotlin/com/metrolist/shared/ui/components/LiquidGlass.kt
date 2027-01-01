@@ -14,8 +14,10 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,6 +32,11 @@ import com.metrolist.shared.ui.navigation.LocalFloatingNavigationHaze
 import com.metrolist.shared.ui.navigation.LocalNavigationBusy
 import com.metrolist.shared.ui.theme.Aureon
 import dev.chrisbanes.haze.HazeInput
+import com.kyant.backdrop.backdrops.LayerBackdrop
+import com.kyant.backdrop.drawBackdrop
+import com.kyant.backdrop.effects.blur
+import com.kyant.backdrop.effects.lens
+import com.kyant.backdrop.effects.vibrancy
 import dev.chrisbanes.haze.glass.GlassStyle
 import dev.chrisbanes.haze.glass.hazeGlass
 import dev.chrisbanes.haze.glass.OpticalSizePoint
@@ -289,4 +296,39 @@ private fun Modifier.glassReflection(shimmer: Boolean): Modifier {
             }
         }
     }
+}
+
+/** Shared backdrop sampled by every glass button; registered by the navigation scaffold on its ambient layer. */
+val LocalLiquidBackdrop = compositionLocalOf<LayerBackdrop?> { null }
+
+/**
+ * True iOS 26 liquid glass for controls, following Kyant0's Backdrop sample (LiquidButton):
+ * vibrancy -> blur -> lens refraction over the shared backdrop, with a translucent surface
+ * tint drawn above the sampled backdrop. Falls back to the Haze-based [liquidGlass] when no
+ * backdrop is provided (overlays outside the scaffold, previews and tests).
+ *
+ * The lens shader only supports corner-based shapes, so non-corner shapes (circles, custom
+ * shapes) are normalized to a capsule, which is visually identical for controls.
+ */
+@Composable
+fun Modifier.liquidGlassButton(
+    shape: Shape,
+    surface: Color,
+    tintAlpha: Float = 0.45f,
+): Modifier {
+    val backdrop = LocalLiquidBackdrop.current
+    if (backdrop != null) {
+        val glassShape = (shape as? CornerBasedShape) ?: RoundedCornerShape(50)
+        return this.drawBackdrop(
+            backdrop = backdrop,
+            shape = { glassShape },
+            effects = {
+                vibrancy()
+                blur(2f.dp.toPx())
+                lens(12f.dp.toPx(), 24f.dp.toPx())
+            },
+            onDrawSurface = { drawRect(surface) },
+        )
+    }
+    return this.liquidGlass(shape = shape, tintAlpha = tintAlpha, rim = false)
 }

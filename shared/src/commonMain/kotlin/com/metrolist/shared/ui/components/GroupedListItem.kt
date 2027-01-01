@@ -1,18 +1,24 @@
 package com.metrolist.shared.ui.components
 
-import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.background
 
+/**
+ * One row of an iOS inset-grouped list: rows stack into a single continuous card with square
+ * corners between rows, rounded corners only on the section's outer edge and a hairline
+ * separator inset to the row text. The surface stays opaque like iOS lists — liquid glass is
+ * reserved for controls and navigation, not content rows.
+ */
 @Composable
 fun GroupedListItem(
     index: Int,
@@ -22,34 +28,39 @@ fun GroupedListItem(
     isCurrent: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val topRadius = if (index == 0) 16.dp else 4.dp
-    val bottomRadius = if (index == count - 1) 16.dp else 4.dp
+    val corner = 10.dp
+    val itemShape =
+        RoundedCornerShape(
+            topStart = if (index == 0) corner else 0.dp,
+            topEnd = if (index == 0) corner else 0.dp,
+            bottomStart = if (index == count - 1) corner else 0.dp,
+            bottomEnd = if (index == count - 1) corner else 0.dp,
+        )
 
     val colors =
         animateCurrentSongColors(
             isCurrent = isCurrent,
-            container = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+            container = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
         )
 
-    val itemShape =
-        if (isCurrent) {
-            CircleShape
-        } else {
-            RoundedCornerShape(
-                topStart = topRadius,
-                topEnd = topRadius,
-                bottomStart = bottomRadius,
-                bottomEnd = bottomRadius,
-            )
-        }
-
-    Box(modifier.padding(bottom = if (index < count - 1) 3.dp else 0.dp)) {
-        Surface(
-            // Glass rows share the tint without a rim or per-row blur, which keeps scrolling light.
-            modifier = Modifier.fillMaxWidth().obsidianGlassCard(shape = itemShape),
-            shape = itemShape,
-            color = colors.container.copy(alpha = if (isSelected) 0.55f else 0f),
-            content = content,
-        )
-    }
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = itemShape,
+        color = colors.container,
+        content = {
+            Box {
+                content()
+                if (index < count - 1) {
+                    Box(
+                        Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .padding(start = 16.dp)
+                            .height(0.5.dp)
+                            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)),
+                    )
+                }
+            }
+        },
+    )
 }
