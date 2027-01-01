@@ -741,7 +741,6 @@ internal fun LockFontPickerScreen(
 // Picker
 // ---------------------------------------------------------------------------
 
-@Composable
 /**
  * True while a lock-screen style page (picker / Sesuaikan / editor) is on screen.
  * The app shell hides the tab bar and mini player in this state, like iOS customize mode.
