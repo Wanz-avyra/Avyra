@@ -38,9 +38,14 @@ import dev.chrisbanes.haze.glass.hazeGlass
  *
  * Uses Haze 2's `hazeGlass` over the shared `hazeSource` provided by the navigation scaffold,
  * so content behind the surface is softly diffused and optically bent near the edges while the
- * center stays clear and readable. `GlassStyle.clear` keeps the background visible (crystal
- * glass); specular highlights trace the rim. When no Haze source is available (previews /
+ * center stays clear and readable. `GlassStyle.regular` diffuses the backdrop more on larger surfaces (frosted),
+ * which keeps labels legible over busy content; specular highlights trace the rim. When no Haze source is available (previews /
  * alternate layouts), a lightweight translucent approximation is used instead.
+ *
+ * Shape convention: capsule/pill (50%) and circle shapes are ONLY for controls — buttons, chips,
+ * badges, icon buttons and the navbar selection lens. Cards, grouped lists, sheets and panels
+ * keep ordinary rounded-rectangle shapes (typically 14-24dp) supplied by their callers; a card
+ * must never be given a pill shape.
  */
 @Composable
 fun Modifier.liquidGlass(
@@ -54,10 +59,10 @@ fun Modifier.liquidGlass(
 ): Modifier {
     val hazeState = LocalFloatingNavigationHaze.current
     val accent = MaterialTheme.colorScheme.primary
-    val tint = Color.White.copy(alpha = (0.10f + tintAlpha * 0.55f).coerceIn(0.08f, 0.42f))
+    val tint = Color.White.copy(alpha = (0.08f + tintAlpha * 0.45f).coerceIn(0.07f, 0.34f))
     val glassStyle =
         remember(shape, tint, rim) {
-            GlassStyle.clear
+            GlassStyle.regular
                 .then {
                     when (val glassShape = shape) {
                         is RoundedCornerShape -> shape(glassShape)
@@ -70,7 +75,7 @@ fun Modifier.liquidGlass(
     if (hazeState != null && blur) {
         val input =
             if (useBackdrop) HazeInput.Backdrop(hazeState) else HazeInput.Sources(hazeState)
-        return this.hazeGlass(input = input, style = glassStyle).border(1.dp, Color.White.copy(alpha = 0.18f), shape)
+        return this.hazeGlass(input = input, style = glassStyle).border(1.dp, Color.White.copy(alpha = 0.26f), shape)
     }
     val navigating = LocalNavigationBusy.current
     return this
@@ -102,10 +107,10 @@ fun Modifier.obsidianGlassCard(
     elevated: Boolean = false,
 ): Modifier {
     val hazeState = LocalFloatingNavigationHaze.current
-    val tint = Color.White.copy(alpha = if (elevated) 0.20f else 0.14f)
+    val tint = Color.White.copy(alpha = if (elevated) 0.17f else 0.12f)
     val glassStyle =
         remember(shape, tint, accent) {
-            GlassStyle.clear
+            GlassStyle.regular
                 .then {
                     when (val glassShape = shape) {
                         is RoundedCornerShape -> shape(glassShape)
@@ -117,7 +122,7 @@ fun Modifier.obsidianGlassCard(
         }
     if (hazeState != null) {
         return this.hazeGlass(input = HazeInput.Backdrop(hazeState), style = glassStyle)
-            .border(width = borderWidth, color = Color.White.copy(alpha = 0.16f), shape = shape)
+            .border(width = borderWidth, color = Color.White.copy(alpha = 0.24f), shape = shape)
     }
     val base = if (elevated) Aureon.GlassSurfaceElevated else Aureon.GlassSurface
     return this

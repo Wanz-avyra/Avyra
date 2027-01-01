@@ -62,15 +62,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.components.focusOutline
-import com.metrolist.shared.ui.components.liquidGlass
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
 val LocalFloatingNavBar = compositionLocalOf { false }
 
-// The floating bar refracts the content behind it, so the navigation scaffold provides the
-// backdrop source while the bar is active. Null keeps the plain modifier for other layouts.
+// The bar tray itself is opaque black and does not sample this backdrop; only the selected
+// lens pill stays glass. The scaffold still provides the source for glass surfaces in content.
+// Null keeps the plain modifier for other layouts.
 val LocalFloatingNavigationHaze = compositionLocalOf<HazeState?> { null }
 
 @Composable
@@ -337,8 +337,11 @@ private fun <T> FloatingNavigationBar(
                     Modifier
                         .size(FloatingBarHeight)
                         .then(itemModifier(separateItem.key))
-                        // Clear Liquid Glass pill matching the navigation bar surface.
-                        .liquidGlass(shape = FloatingBarShape, tintAlpha = 0.20f, useBackdrop = false)
+                        // Solid black, matching the main bar tray. No glass on this button:
+                        // in the navbar only the selected lens pill stays glass.
+                        .clip(FloatingBarShape)
+                        .background(Color.Black, FloatingBarShape)
+                        .border(1.dp, Color.White.copy(alpha = 0.10f), FloatingBarShape)
                         .clickable(
                             interactionSource = separateInteraction,
                             indication = ripple(),
@@ -368,9 +371,9 @@ private fun <T> FloatingNavigationBar(
     }
 }
 
-// The pill keeps three layers: the glass surface, the selection lens and the labelled items. The
-// lens is itself liquid glass with a thin rim: at rest it keeps one fixed size, while a touch or
-// drag swells it past the pill's own bounds, then it settles back without overshoot.
+// The pill keeps three layers: the solid black tray surface, the glass selection lens and the
+// labelled items. The lens is itself liquid glass with a thin rim: at rest it keeps one fixed size,
+// while a touch or drag swells it past the pill's own bounds, then it settles back without overshoot.
 // The lens layer is deliberately unclipped so the glass capsule can pop out of the bar.
 @Composable
 private fun <T> LiquidGlassNavigationPill(
@@ -384,12 +387,12 @@ private fun <T> LiquidGlassNavigationPill(
     var wrapperWidth by remember { mutableFloatStateOf(0f) }
     val itemBounds = remember { mutableStateMapOf<T, Pair<Float, Float>>() }
     val density = LocalDensity.current
-    // The lens is clear glass with a bright rim and a sheen at the top and bottom, like the bar
-    // itself. The base material stays static (deriving it during composition recomposed the whole
+    // The lens is the only glass element in the navbar: clear glass with a bright rim and a
+    // sheen at the top and bottom, sitting on the solid black tray. The base material stays static (deriving it during composition recomposed the whole
     // pill every frame while pressing or dragging, which made slides feel choppy), but its light
     // comes alive in the draw phase: position and the scale/zoom state are read inside graphicsLayer,
     // so the reflection brightens while sliding with zero per-frame recomposition.
-    // The moving selection lens stays a light specular layer over the blurred glass pill:
+    // The moving selection lens stays a light specular layer over the black tray:
     // re-blurring a moving layer every frame would make drags heavy.
     val accent = MaterialTheme.colorScheme.primary
     val lensRim =
@@ -588,13 +591,16 @@ private fun <T> LiquidGlassNavigationPill(
                     )
                 },
     ) {
-        // Main pill surface: clear Liquid Glass capsule that blurs and refracts the content
-        // behind it (Haze Glass over the shared hazeSource), with a crisp specular rim.
+        // Main pill surface: solid black tray with no glass, blur or refraction. The faint
+        // 1dp outline only keeps the black capsule readable against the dark content behind
+        // it; the glass in this navbar is reserved for the selected lens pill below.
         Box(
             modifier =
                 Modifier
                     .matchParentSize()
-                    .liquidGlass(shape = FloatingBarShape, tintAlpha = 0.20f, useBackdrop = false),
+                    .clip(FloatingBarShape)
+                    .background(Color.Black, FloatingBarShape)
+                    .border(1.dp, Color.White.copy(alpha = 0.10f), FloatingBarShape),
         )
         // Lens layer, deliberately unclipped so the glass capsule can swell smoothly past the pill
         // bounds while the finger drags across it. All motion runs inside graphicsLayer on the GPU.

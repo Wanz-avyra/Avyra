@@ -156,5 +156,5 @@ fun GlassIconButton(
 
 /** Turns any floating action button into a sleek Obsidian Liquid Glass pill with dynamic rim. */
 @Composable
-fun Modifier.glassFab(shape: Shape = RoundedCornerShape(16.dp)): Modifier =
+fun Modifier.glassFab(shape: Shape = RoundedCornerShape(50)): Modifier =
     this.liquidGlass(shape = shape, tintAlpha = 0.65f, shimmer = false)

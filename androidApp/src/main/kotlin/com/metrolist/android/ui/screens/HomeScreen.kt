@@ -542,8 +542,8 @@ private fun HomeFloatingActions(
         ) {
             SmallFloatingActionButton(
                 onClick = onRecognizeMusic,
-                modifier = Modifier.glassFab(RoundedCornerShape(14.dp)),
-                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.glassFab(RoundedCornerShape(50)),
+                shape = RoundedCornerShape(50),
                 containerColor = Color.Transparent,
                 contentColor = MaterialTheme.colorScheme.primary,
             ) {
@@ -554,8 +554,8 @@ private fun HomeFloatingActions(
             }
             FloatingActionButton(
                 onClick = onShuffle,
-                modifier = Modifier.glassFab(RoundedCornerShape(18.dp)),
-                shape = RoundedCornerShape(18.dp),
+                modifier = Modifier.glassFab(RoundedCornerShape(50)),
+                shape = RoundedCornerShape(50),
                 containerColor = Color.Transparent,
                 contentColor = MaterialTheme.colorScheme.primary,
             ) {

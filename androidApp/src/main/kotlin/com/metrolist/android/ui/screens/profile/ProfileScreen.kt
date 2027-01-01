@@ -1050,9 +1050,8 @@ private fun ProfilePill(
     Row(
         modifier =
             modifier
+                .liquidGlass(shape = RoundedCornerShape(50), tintAlpha = 0.30f)
                 .clip(RoundedCornerShape(50))
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), RoundedCornerShape(50))
                 .clickable(onClick = onClick)
                 .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,

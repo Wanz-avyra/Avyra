@@ -67,14 +67,6 @@ internal fun SettingsGroupRegistryBuilder.inlineSlider(
                     onSettingValueChanged()
                 }
             }
-            description?.let {
-                Text(
-                    it,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(end = 8.dp),
-                )
-            }
             val haptics = rememberMetrolistHaptics()
             val detents = remember(range, steps) { SliderDetents(range, steps, value) }
             detents.reset(value)

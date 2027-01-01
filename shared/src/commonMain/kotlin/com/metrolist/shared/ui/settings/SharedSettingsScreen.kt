@@ -715,12 +715,6 @@ private fun SettingsHomeList(
                             style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.ExtraBold),
                             color = MaterialTheme.colorScheme.onSurface,
                         )
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            text = stringResource(Res.string.settings_dashboard_subtitle),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
                     }
                 } else {
                     Text(
@@ -1045,22 +1039,6 @@ private fun SettingsPageList(
                         }
                     }
                 }
-                if (groupIndex == 0 && mainSwitch != null) {
-                    item("integration_description") {
-                        AnimatedVisibility(
-                            visible = mainSwitch.checked == false,
-                            enter = expandVertically() + fadeIn(),
-                            exit = shrinkVertically() + fadeOut(),
-                        ) {
-                            Text(
-                                text = mainSwitch.description.orEmpty(),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(16.dp),
-                            )
-                        }
-                    }
-                }
             }
             if (hasPreview && !fixedPreview) {
                 item("lyrics_preview") {
@@ -1179,9 +1157,6 @@ private fun SettingsPageIntro(page: SettingsPageRegistration) {
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(page.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, color = colors.onSurface)
-            page.subtitle?.takeIf { it.isNotBlank() }?.let {
-                Text(it, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
-            }
         }
     }
 }
@@ -1256,7 +1231,6 @@ private fun SettingsDashboardUpdate(
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(summary ?: page.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(stringResource(Res.string.settings_updates_overview), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Icon(page.icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
     }
@@ -1314,7 +1288,6 @@ private fun SettingsDashboardPersonalize(
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(stringResource(Res.string.settings_dashboard_personalize), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text(stringResource(Res.string.settings_dashboard_personalize_description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Icon(MetrolistIcons.Outlined.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -1437,13 +1410,6 @@ internal fun SettingsNavigationRow(
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                 fontSize = titleFontSize,
             )
-            subtitle?.let {
-                Text(
-                    it,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
         }
         trailingContent?.let {
             Spacer(Modifier.width(12.dp))
@@ -1474,13 +1440,6 @@ internal fun SettingsItemGroup(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.semantics { heading() },
                 )
-                group.description?.let {
-                    Text(
-                        it,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
-                    )
-                }
             }
         }
         val groupedCard = group.items.none { it.control == SettingsControl.MAIN_SWITCH }
@@ -1697,13 +1656,6 @@ private fun SettingsItemRow(
                         modifier = Modifier.weight(1f),
                     )
                 }
-                (item.annotatedDescription ?: item.description?.let(::AnnotatedString))?.let {
-                    Text(
-                        it,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = descriptionColor.copy(alpha = if (item.enabled) 1f else 0.38f),
-                    )
-                }
             }
             Spacer(Modifier.width(16.dp))
             when (item.control) {
@@ -1828,13 +1780,6 @@ private fun NavigationPaneItem(
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
             )
-            page.subtitle?.let {
-                Text(
-                    it,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
         }
     }
 }

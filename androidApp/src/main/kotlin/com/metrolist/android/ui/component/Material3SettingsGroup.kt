@@ -288,21 +288,6 @@ private fun Material3SettingsItemRow(
                 item.title()
             }
 
-            item.description?.let { desc ->
-                Spacer(modifier = Modifier.height(3.dp))
-                ProvideTextStyle(
-                    MaterialTheme.typography.bodyMedium.copy(
-                        color =
-                            if (!item.enabled) {
-                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                    ),
-                ) {
-                    desc()
-                }
-            }
         }
 
         item.trailingContent?.let { trailing ->
