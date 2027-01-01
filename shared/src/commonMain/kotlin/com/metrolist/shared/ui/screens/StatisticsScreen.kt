@@ -50,6 +50,9 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.ui.graphics.Color
+import com.metrolist.shared.ui.components.glassFab
+import com.metrolist.shared.ui.components.liquidGlass
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -491,7 +494,8 @@ fun StatisticsScreen(
                                 modifier =
                                     Modifier
                                         .blockInput(!state.canExportStatistics())
-                                        .tvFocusHighlight(FloatingActionButtonDefaults.extendedFabShape),
+                                        .tvFocusHighlight(FloatingActionButtonDefaults.extendedFabShape)
+                                        .glassFab(FloatingActionButtonDefaults.extendedFabShape),
                                 onClick = {
                                     shareSnapshot =
                                         state.copy(
@@ -507,6 +511,7 @@ fun StatisticsScreen(
                                         )
                                 },
                                 expanded = fabState == ScrollingFabState.Expanded,
+                                containerColor = Color.Transparent,
                                 icon = {
                                     Icon(
                                         MetrolistIcons.Outlined.Share,
@@ -525,7 +530,7 @@ fun StatisticsScreen(
 
 @Composable
 private fun BackButton(onBack: () -> Unit) {
-    IconButton(onClick = onBack, modifier = Modifier.tvFocusHighlight(CircleShape), shapes = IconButtonDefaults.shapes()) {
+    IconButton(onClick = onBack, modifier = Modifier.liquidGlass(CircleShape, tintAlpha = 0.35f).tvFocusHighlight(CircleShape), shapes = IconButtonDefaults.shapes()) {
         Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
     }
 }

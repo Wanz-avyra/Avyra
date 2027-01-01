@@ -276,7 +276,7 @@ internal fun SharedSettingsRegistryScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             if (canNavigateBackFromSettings(pageStack, expanded = true)) {
-                                IconButton(onClick = ::closePage, shapes = IconButtonDefaults.shapes()) {
+                                IconButton(onClick = ::closePage, modifier = Modifier.liquidGlass(CircleShape, tintAlpha = 0.35f), shapes = IconButtonDefaults.shapes()) {
                                     Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
                                 }
                             }
@@ -297,7 +297,7 @@ internal fun SharedSettingsRegistryScreen(
                             if (host.platform == SettingsPlatform.DESKTOP) {
                                 PlaylistImportProgressIndicator()
                             }
-                            IconButton(onClick = host.onClose, shapes = IconButtonDefaults.shapes()) {
+                            IconButton(onClick = host.onClose, modifier = Modifier.liquidGlass(CircleShape, tintAlpha = 0.35f), shapes = IconButtonDefaults.shapes()) {
                                 Icon(MetrolistIcons.Default.Close, stringResource(Res.string.close))
                             }
                         }
@@ -443,7 +443,7 @@ private fun CompactSettingsHome(
                 }
                 if (host.platform == SettingsPlatform.DESKTOP) {
                     PlaylistImportProgressIndicator()
-                    IconButton(onClick = host.onClose, shapes = IconButtonDefaults.shapes()) {
+                    IconButton(onClick = host.onClose, modifier = Modifier.liquidGlass(CircleShape, tintAlpha = 0.35f), shapes = IconButtonDefaults.shapes()) {
                         Icon(MetrolistIcons.Default.Close, stringResource(Res.string.close))
                     }
                 }

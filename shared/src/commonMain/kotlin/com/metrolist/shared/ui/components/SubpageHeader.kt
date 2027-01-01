@@ -79,9 +79,7 @@ fun SubpageHeader(
                     modifier =
                         Modifier
                             .size(42.dp)
-                            .clip(CircleShape)
-                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f), CircleShape)
-                            .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
+                            .liquidGlass(CircleShape, tintAlpha = 0.40f),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(

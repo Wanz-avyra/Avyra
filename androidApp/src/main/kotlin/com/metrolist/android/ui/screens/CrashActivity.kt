@@ -43,6 +43,10 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.ui.graphics.Color
+import com.metrolist.shared.ui.components.glassFab
+import com.metrolist.shared.ui.components.GlassTextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -241,14 +245,14 @@ class CrashActivity : ComponentActivity() {
                             title = { Text(stringResource(Res.string.crash_updates_prompt_title)) },
                             text = { Text(stringResource(Res.string.crash_updates_prompt_text, release.version)) },
                             confirmButton = {
-                                TextButton(onClick = {
+                                GlassTextButton(onClick = {
                                     updatePrompt = null
                                     showUpdate = true
                                     scope.launch { AppUpdateManager.download(this@CrashActivity, release, crashRecovery = true) }
                                 }) { Text(stringResource(Res.string.crash_updates_install)) }
                             },
                             dismissButton = {
-                                TextButton(onClick = { updatePrompt = null }) {
+                                GlassTextButton(onClick = { updatePrompt = null }) {
                                     Text(stringResource(Res.string.crash_updates_prompt_later))
                                 }
                             },
@@ -397,6 +401,8 @@ private fun CrashScreen(
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { onShare(paste) },
+                modifier = Modifier.glassFab(FloatingActionButtonDefaults.extendedFabShape),
+                shape = FloatingActionButtonDefaults.extendedFabShape,
                 icon = {
                     Icon(
                         MetrolistIcons.Outlined.Share,
@@ -404,7 +410,7 @@ private fun CrashScreen(
                     )
                 },
                 text = { Text(stringResource(Res.string.crash_share_logs)) },
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                containerColor = Color.Transparent,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         },
@@ -524,7 +530,7 @@ private fun CrashUploadStatus(
                         text = stringResource(Res.string.crash_upload_disclosure),
                         style = MaterialTheme.typography.bodyMedium,
                     )
-                    TextButton(onClick = onRetry, shapes = ButtonDefaults.shapes()) {
+                    GlassTextButton(onClick = onRetry) {
                         Text(stringResource(Res.string.crash_upload))
                     }
                 }
@@ -552,7 +558,7 @@ private fun CrashUploadStatus(
                         text = stringResource(Res.string.crash_upload_failed),
                         style = MaterialTheme.typography.bodyMedium,
                     )
-                    TextButton(onClick = onRetry, shapes = ButtonDefaults.shapes()) {
+                    GlassTextButton(onClick = onRetry) {
                         Text(stringResource(Res.string.crash_retry))
                     }
                 }
@@ -639,7 +645,7 @@ private fun CrashUpdateButton(onUpdate: () -> Unit) {
             is AppUpdateState.Downloaded -> value.release
             else -> null
         }
-    TextButton(onClick = onUpdate, shapes = ButtonDefaults.shapes()) {
+    GlassTextButton(onClick = onUpdate) {
         Text(
             when {
                 release != null -> "${stringResource(Res.string.crash_updates_action)} ·\u00a0${release.version}"

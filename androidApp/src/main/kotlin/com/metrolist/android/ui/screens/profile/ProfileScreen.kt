@@ -36,6 +36,8 @@ import com.metrolist.shared.generated.resources.profile_change_photo
 import com.metrolist.shared.generated.resources.profile_sign_in_yt_short
 import com.metrolist.shared.ui.theme.Aureon
 import com.metrolist.shared.ui.components.liquidGlass
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.components.GlassTextButton
 import com.metrolist.shared.ui.components.obsidianGlassCard
 import com.metrolist.shared.ui.icons.MetrolistIconsBrand
 import java.io.File
@@ -2052,10 +2054,10 @@ private fun EditProfileDialog(
                         }
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        TextButton(onClick = pickAvatar) {
+                        GlassTextButton(onClick = pickAvatar) {
                             Text(stringResource(Res.string.profile_change_photo))
                         }
-                        TextButton(onClick = pickBanner) {
+                        GlassTextButton(onClick = pickBanner) {
                             Text(stringResource(Res.string.profile_change_banner))
                         }
                     }
@@ -2128,12 +2130,12 @@ private fun EditProfileDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = save) {
+            GlassButton(onClick = save) {
                 Text(stringResource(Res.string.save))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            GlassTextButton(onClick = onDismiss) {
                 Text(stringResource(Res.string.cancel))
             }
         },

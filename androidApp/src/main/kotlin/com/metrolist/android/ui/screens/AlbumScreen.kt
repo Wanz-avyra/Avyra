@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import com.metrolist.shared.ui.components.GlassTextButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -317,9 +318,8 @@ fun AlbumScreen(
                     ) {
                         Text(text = error?.takeIf(String::isNotBlank) ?: stringResource(Res.string.album_load_error))
                         Spacer(Modifier.height(8.dp))
-                        TextButton(
+                        GlassTextButton(
                             onClick = { viewModel.shared.refresh() },
-                            shapes = ButtonDefaults.shapes(),
                         ) { Text(stringResource(Res.string.retry)) }
                     }
                 }
@@ -350,7 +350,7 @@ fun AlbumScreen(
                                         if (isLoadingMore) {
                                             ContainedLoadingIndicator()
                                         } else if (error != null) {
-                                            TextButton(
+                                            GlassTextButton(
                                                 onClick = {
                                                     if (albumPage?.playlistPage?.hasMore == true) {
                                                         viewModel.shared.loadMore(Int.MAX_VALUE)
@@ -358,7 +358,6 @@ fun AlbumScreen(
                                                         viewModel.shared.refresh()
                                                     }
                                                 },
-                                                shapes = ButtonDefaults.shapes(),
                                             ) {
                                                 Text(stringResource(Res.string.retry))
                                             }

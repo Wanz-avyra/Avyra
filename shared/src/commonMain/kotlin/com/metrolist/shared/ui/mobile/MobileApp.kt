@@ -42,6 +42,8 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import com.metrolist.shared.ui.components.glassFab
+import com.metrolist.shared.ui.components.GlassTextButton
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -2015,15 +2017,13 @@ fun MobileApp(
                     title = { Text(stringResource(Res.string.error)) },
                     text = { Text(stringResource(Res.string.playback_error_unable_to_play_link)) },
                     confirmButton = {
-                        TextButton(
+                        GlassTextButton(
                             onClick = { playVideo(videoId) },
-                            shapes = ButtonDefaults.shapes(),
                         ) { Text(stringResource(Res.string.retry)) }
                     },
                     dismissButton = {
-                        TextButton(
+                        GlassTextButton(
                             onClick = videoLookup::dismissFailure,
-                            shapes = ButtonDefaults.shapes(),
                         ) { Text(stringResource(Res.string.cancel)) }
                     },
                 )
@@ -2040,18 +2040,17 @@ fun MobileApp(
                     title = { Text(stringResource(Res.string.youtube_session_expired_title)) },
                     text = { Text(stringResource(Res.string.youtube_session_expired_message)) },
                     confirmButton = {
-                        TextButton(
+                        GlassTextButton(
                             onClick = {
                                 YouTubeSessionState.dismissExpiredSessionNotice()
                                 open(MobileRoute.Login(isSwitchingChannel = false))
                             },
-                            shapes = ButtonDefaults.shapes(),
                         ) {
                             Text(stringResource(Res.string.action_login))
                         }
                     },
                     dismissButton = {
-                        TextButton(onClick = YouTubeSessionState::dismissExpiredSessionNotice, shapes = ButtonDefaults.shapes()) {
+                        GlassTextButton(onClick = YouTubeSessionState::dismissExpiredSessionNotice) {
                             Text(stringResource(Res.string.action_not_now))
                         }
                     },
@@ -2067,18 +2066,17 @@ fun MobileApp(
                     title = { Text(stringResource(Res.string.lastfm_session_expired_title)) },
                     text = { Text(stringResource(Res.string.lastfm_session_expired_description)) },
                     confirmButton = {
-                        TextButton(
+                        GlassTextButton(
                             onClick = {
                                 ScrobbleSessions.dismissLastFmExpiredNotice()
                                 open(MobileRoute.Settings(initialPage = SettingsPageId.SCROBBLING))
                             },
-                            shapes = ButtonDefaults.shapes(),
                         ) {
                             Text(stringResource(Res.string.action_login))
                         }
                     },
                     dismissButton = {
-                        TextButton(onClick = ScrobbleSessions::dismissLastFmExpiredNotice, shapes = ButtonDefaults.shapes()) {
+                        GlassTextButton(onClick = ScrobbleSessions::dismissLastFmExpiredNotice) {
                             Text(stringResource(Res.string.action_not_now))
                         }
                     },
@@ -2103,7 +2101,7 @@ fun MobileApp(
                         )
                     },
                     confirmButton = {
-                        TextButton(
+                        GlassTextButton(
                             onClick = {
                                 Settings.shared.pendingContinuePlayback = false
                                 showContinuePlaybackPrompt = false
@@ -2111,18 +2109,16 @@ fun MobileApp(
                                     playbackController.togglePlayPause()
                                 }
                             },
-                            shapes = ButtonDefaults.shapes(),
                         ) {
                             Text(stringResource(Res.string.play))
                         }
                     },
                     dismissButton = {
-                        TextButton(
+                        GlassTextButton(
                             onClick = {
                                 Settings.shared.pendingContinuePlayback = false
                                 showContinuePlaybackPrompt = false
                             },
-                            shapes = ButtonDefaults.shapes(),
                         ) {
                             Text(stringResource(Res.string.action_not_now))
                         }
@@ -2403,7 +2399,9 @@ private fun MobileHomeShuffleFab(
     ) {
         FloatingActionButton(
             onClick = onShuffle,
+            modifier = Modifier.glassFab(RoundedCornerShape(16.dp)),
             shape = RoundedCornerShape(16.dp),
+            containerColor = Color.Transparent,
         ) {
             Icon(
                 MetrolistIcons.Rounded.Shuffle,

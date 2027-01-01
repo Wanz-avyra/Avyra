@@ -127,8 +127,7 @@ fun DetailBackButton(
             modifier =
                 Modifier
                     .size(42.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
+                    .liquidGlass(CircleShape, tintAlpha = 0.40f),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -171,6 +170,7 @@ fun CollectionHeaderNavigation(
                                 .align(
                                     Alignment.TopEnd,
                                 ).padding(end = 8.dp, top = 8.dp)
+                                .liquidGlass(CircleShape, tintAlpha = 0.35f)
                                 .tvFocusHighlight(CircleShape)
                                 .navigationPopupSource(),
                         shapes = IconButtonDefaults.shapes(),

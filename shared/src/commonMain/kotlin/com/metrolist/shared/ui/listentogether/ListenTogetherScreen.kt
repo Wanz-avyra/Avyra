@@ -54,7 +54,6 @@ import androidx.compose.foundation.text.input.byValue
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -99,6 +98,9 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import com.metrolist.shared.ui.components.liquidGlass
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.components.glassFab
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -408,16 +410,15 @@ fun ListenTogetherScreen(
                 Text(stringResource(Res.string.listen_together_invitation_leave_message, currentRoomCode, initialRoomCode))
             },
             confirmButton = {
-                TextButton(
+                GlassTextButton(
                     onClick = {
                         invitationHandled = true
                         manager.leaveRoom()
                     },
-                    shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(Res.string.listen_together_leave)) }
             },
             dismissButton = {
-                TextButton(onClick = { invitationHandled = true }, shapes = ButtonDefaults.shapes()) {
+                GlassTextButton(onClick = { invitationHandled = true }) {
                     Text(stringResource(Res.string.cancel))
                 }
             },
@@ -446,20 +447,18 @@ fun ListenTogetherScreen(
                 )
             },
             confirmButton = {
-                TextButton(onClick = manager::addPendingQueueImport, shapes = ButtonDefaults.shapes()) {
+                GlassTextButton(onClick = manager::addPendingQueueImport) {
                     Text(stringResource(if (isHost) Res.string.add else Res.string.suggest))
                 }
             },
             dismissButton = {
                 Row {
-                    TextButton(
+                    GlassTextButton(
                         onClick = manager::cancelQueueImport,
-                        shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(Res.string.cancel)) }
-                    TextButton(
+                    GlassTextButton(
                         enabled = isHost,
                         onClick = manager::replaceWithPendingQueueImport,
-                        shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(Res.string.replace)) }
                 }
             },
@@ -499,7 +498,7 @@ fun ListenTogetherSettingsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showHelp = false }, shapes = ButtonDefaults.shapes()) {
+                GlassTextButton(onClick = { showHelp = false }) {
                     Text(stringResource(Res.string.ok))
                 }
             },
@@ -652,9 +651,10 @@ fun ListenTogetherServerScreen(
         bottomInset = bottomInset,
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                modifier = Modifier.navigationPopupSource(),
+                modifier = Modifier.navigationPopupSource().glassFab(ButtonRadius),
                 onClick = { showCustomServerDialog = true },
                 shape = ButtonRadius,
+                containerColor = Color.Transparent,
                 icon = { Icon(MetrolistIcons.Default.Add, contentDescription = null) },
                 text = { Text(stringResource(Res.string.listen_together_add_custom_server)) },
             )
@@ -717,7 +717,7 @@ fun ListenTogetherServerScreen(
             title = { Text(stringResource(Res.string.listen_together_insecure_server_title)) },
             text = { Text(stringResource(Res.string.listen_together_insecure_server_message)) },
             confirmButton = {
-                TextButton(
+                GlassTextButton(
                     onClick = {
                         if (showCustomServerDialog) {
                             manager.addCustomServer(url)
@@ -727,11 +727,10 @@ fun ListenTogetherServerScreen(
                         pendingUnencryptedServer = null
                         showCustomServerDialog = false
                     },
-                    shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(if (showCustomServerDialog) Res.string.save else Res.string.connect)) }
             },
             dismissButton = {
-                TextButton(onClick = { pendingUnencryptedServer = null }, shapes = ButtonDefaults.shapes()) {
+                GlassTextButton(onClick = { pendingUnencryptedServer = null }) {
                     Text(stringResource(Res.string.cancel))
                 }
             },
@@ -758,7 +757,7 @@ fun ListenTogetherServerScreen(
                 }
             },
             confirmButton = {
-                TextButton(
+                GlassTextButton(
                     enabled = name.text.isNotBlank() && operator.text.isNotBlank(),
                     onClick = {
                         if (manager.updateCustomServerMetadata(server.url, name.text.toString(), operator.text.toString())) {
@@ -766,11 +765,10 @@ fun ListenTogetherServerScreen(
                                 null
                         }
                     },
-                    shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(Res.string.save)) }
             },
             dismissButton = {
-                TextButton(onClick = { editingServer = null }, shapes = ButtonDefaults.shapes()) {
+                GlassTextButton(onClick = { editingServer = null }) {
                     Text(stringResource(Res.string.cancel))
                 }
             },
@@ -803,9 +801,10 @@ fun ListenTogetherBlockedUsersScreen(
         bottomInset = bottomInset,
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                modifier = Modifier.navigationPopupSource(),
+                modifier = Modifier.navigationPopupSource().glassFab(ButtonRadius),
                 onClick = { showBlockDialog = true },
                 shape = ButtonRadius,
+                containerColor = Color.Transparent,
                 icon = { Icon(MetrolistIcons.Default.Add, contentDescription = null) },
                 text = { Text(stringResource(Res.string.block)) },
             )
@@ -879,8 +878,10 @@ fun ListenTogetherLogsScreen(
         bottomInset = bottomInset,
         floatingActionButton = {
             ExtendedFloatingActionButton(
+                modifier = Modifier.glassFab(ButtonRadius),
                 onClick = { manager.clearLogs() },
                 shape = ButtonRadius,
+                containerColor = Color.Transparent,
                 icon = { Icon(MetrolistIcons.Filled.Close, contentDescription = null) },
                 text = { Text(stringResource(Res.string.clear)) },
             )
@@ -1071,7 +1072,7 @@ private fun ListenTogetherCreateJoinScreen(
                 }
                 if (joinRequestPending) {
                     item {
-                        TextButton(onClick = onCancelJoin, modifier = Modifier.fillMaxWidth(), shapes = ButtonDefaults.shapes()) {
+                        GlassTextButton(onClick = onCancelJoin, modifier = Modifier.fillMaxWidth()) {
                             Text(stringResource(Res.string.cancel))
                         }
                     }
@@ -1149,16 +1150,14 @@ private fun ExpressiveButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    colors: ButtonColors = ButtonDefaults.buttonColors(),
+    accent: Color = MaterialTheme.colorScheme.primary,
     content: @Composable () -> Unit,
 ) {
-    Button(
+    GlassButton(
         onClick = onClick,
         modifier = modifier.heightIn(min = 52.dp).tvFocusHighlight(CircleShape),
         enabled = enabled,
-        shapes = ButtonDefaults.shapes(),
-        colors = colors,
-        contentPadding = ButtonDefaults.MediumContentPadding,
+        accent = accent,
     ) {
         ProvideTextStyle(MaterialTheme.typography.titleMedium) { content() }
     }
@@ -1171,11 +1170,10 @@ private fun ExpressiveOutlinedButton(
     enabled: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    OutlinedButton(
+    GlassTextButton(
         onClick = onClick,
         modifier = modifier.heightIn(min = 52.dp).tvFocusHighlight(CircleShape),
         enabled = enabled,
-        shapes = ButtonDefaults.shapes(),
     ) {
         ProvideTextStyle(MaterialTheme.typography.labelLarge) { content() }
     }
@@ -1820,9 +1818,8 @@ private fun ListenTogetherRoomScreen(
                     item {
                         Column {
                             if (!isHost) Text(stringResource(Res.string.listen_together_connection_lost_guest))
-                            TextButton(
+                            GlassTextButton(
                                 onClick = manager::retryConnection,
-                                shapes = ButtonDefaults.shapes(),
                             ) { Text(stringResource(Res.string.retry)) }
                         }
                     }
@@ -1840,7 +1837,7 @@ private fun ListenTogetherRoomScreen(
                         Column {
                             Text(track.title, style = MaterialTheme.typography.titleMedium)
                             Text(stringResource(Res.string.listen_together_track_load_failed))
-                            TextButton(onClick = manager::retryRoomTrack, enabled = authenticated, shapes = ButtonDefaults.shapes()) {
+                            GlassTextButton(onClick = manager::retryRoomTrack, enabled = authenticated) {
                                 Text(stringResource(Res.string.retry))
                             }
                         }
@@ -2026,11 +2023,7 @@ private fun LeaveRoomButton(
         ExpressiveButton(
             onClick = onClick,
             modifier = Modifier.widthIn(min = 200.dp),
-            colors =
-                ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                ),
+            accent = MaterialTheme.colorScheme.error,
         ) {
             Icon(
                 imageVector = MetrolistIcons.AutoMirrored.Outlined.Logout,
@@ -2622,7 +2615,7 @@ private fun ListenTogetherTextDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End,
                 ) {
-                    TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) }
+                    GlassTextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) }
                     Button(
                         onClick = {
                             val submitted = text.text.toString()

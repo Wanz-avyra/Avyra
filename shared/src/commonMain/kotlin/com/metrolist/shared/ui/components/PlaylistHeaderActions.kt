@@ -10,7 +10,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -25,7 +24,6 @@ import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
@@ -72,13 +70,12 @@ fun PlaylistHeaderActions(
                     Modifier
                         .size(buttonHeight)
                         .clip(CircleShape)
-                        .background(
+                        .then(
                             if (isFavorite) {
-                                MaterialTheme.colorScheme.primary
+                                Modifier.background(MaterialTheme.colorScheme.primary, CircleShape)
                             } else {
-                                MaterialTheme.colorScheme.surfaceContainerHigh
+                                Modifier.liquidGlass(CircleShape, tintAlpha = 0.35f)
                             },
-                            CircleShape,
                         ).tvFocusHighlight(CircleShape),
                 shapes = IconButtonDefaults.shapes(),
             ) {
@@ -128,7 +125,6 @@ internal fun HeaderPlaybackButtons(
                     .weight(1f)
                     .height(buttonHeight)
                     .tvFocusHighlight(CircleShape)
-            val buttonShapes = ButtonDefaults.shapes(shape = CircleShape)
             val content: @Composable RowScope.() -> Unit = {
                 Icon(icon, null, Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
@@ -141,21 +137,19 @@ internal fun HeaderPlaybackButtons(
                 )
             }
             if (filled) {
-                Button(
+                GlassButton(
                     onClick = callback,
                     enabled = enabled,
                     modifier = buttonModifier,
-                    shapes = buttonShapes,
-                    contentPadding = PaddingValues(horizontal = 12.dp),
+                    shape = CircleShape,
                     content = content,
                 )
             } else {
-                FilledTonalButton(
+                GlassTextButton(
                     onClick = callback,
                     enabled = enabled,
                     modifier = buttonModifier,
-                    shapes = buttonShapes,
-                    contentPadding = PaddingValues(horizontal = 12.dp),
+                    shape = CircleShape,
                     content = content,
                 )
             }

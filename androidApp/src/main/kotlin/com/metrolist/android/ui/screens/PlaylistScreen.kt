@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import com.metrolist.shared.ui.components.GlassTextButton
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
@@ -759,9 +760,8 @@ fun PlaylistScreen(
             } else if (playlistInfo == null && !isLoading && errorMessage != null) {
                 Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(errorMessage ?: stringResource(Res.string.error_unknown))
-                    TextButton(
+                    GlassTextButton(
                         onClick = { viewModel.loadPlaylist() },
-                        shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(Res.string.retry)) }
                 }
             } else {
@@ -793,7 +793,7 @@ fun PlaylistScreen(
                                     if (isLoadingMore) {
                                         ContainedLoadingIndicator()
                                     } else if (errorMessage != null) {
-                                        TextButton(
+                                        GlassTextButton(
                                             onClick = {
                                                 if (page == null) {
                                                     viewModel.loadPlaylist(forceRefresh = true)
@@ -801,7 +801,6 @@ fun PlaylistScreen(
                                                     viewModel.loadMore(Int.MAX_VALUE, retry = true)
                                                 }
                                             },
-                                            shapes = ButtonDefaults.shapes(),
                                         ) {
                                             Text(stringResource(Res.string.retry))
                                         }
@@ -852,7 +851,7 @@ fun PlaylistScreen(
                             (nextSuggestions.isNotEmpty() || remoteSuggestions?.canReload == true || suggestionsLoadFailed)
                         ) {
                             {
-                                TextButton(
+                                GlassTextButton(
                                     enabled = !refreshingSuggestions,
                                     onClick = {
                                         if (suggestionsLoadFailed && nextSuggestions.isEmpty()) {
@@ -1158,19 +1157,17 @@ fun PlaylistScreen(
                                 )
                             }
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                TextButton(
+                                GlassTextButton(
                                     onClick = { launchCoverPicker() },
                                     enabled = coverReadJob == null,
                                     modifier = Modifier.tvFocusHighlight(CircleShape),
-                                    shapes = ButtonDefaults.shapes(),
                                 ) {
                                     Text(stringResource(Res.string.choose_from_library))
                                 }
                                 if (stagedCoverUri != null || hasStagedCustom) {
-                                    TextButton(
+                                    GlassTextButton(
                                         onClick = { stageCoverRemoval() },
                                         modifier = Modifier.tvFocusHighlight(CircleShape),
-                                        shapes = ButtonDefaults.shapes(),
                                     ) {
                                         Text(stringResource(Res.string.remove_custom_image))
                                     }
@@ -1193,21 +1190,19 @@ fun PlaylistScreen(
                 },
                 confirmButton = {
                     if (canEditSingle) {
-                        TextButton(
+                        GlassTextButton(
                             enabled = draftName.text.isNotBlank() && coverReadJob == null,
                             onClick = { saveFullEdit() },
-                            shapes = ButtonDefaults.shapes(),
                         ) { Text(stringResource(Res.string.save)) }
                     } else {
-                        TextButton(
+                        GlassTextButton(
                             enabled = coverReadJob == null,
                             onClick = { saveFullEdit() },
-                            shapes = ButtonDefaults.shapes(),
                         ) { Text(stringResource(Res.string.done)) }
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = { cancelFullEdit() }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) }
+                    GlassTextButton(onClick = { cancelFullEdit() }) { Text(stringResource(Res.string.cancel)) }
                 },
             )
         }
@@ -1235,7 +1230,7 @@ fun PlaylistScreen(
                         null
                     },
                 confirmButton = {
-                    TextButton(
+                    GlassTextButton(
                         onClick = {
                             viewModel.deletePlaylist { result ->
                                 result.onSuccess {
@@ -1252,7 +1247,6 @@ fun PlaylistScreen(
                                 }
                             }
                         },
-                        shapes = ButtonDefaults.shapes(),
                     ) {
                         Text(
                             stringResource(
@@ -1268,9 +1262,8 @@ fun PlaylistScreen(
                     }
                 },
                 dismissButton = {
-                    TextButton(
+                    GlassTextButton(
                         onClick = { showDeleteDialog = false },
-                        shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(Res.string.cancel)) }
                 },
             )
