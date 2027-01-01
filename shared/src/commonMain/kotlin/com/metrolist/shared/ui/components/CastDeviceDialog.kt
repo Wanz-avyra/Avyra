@@ -1,5 +1,7 @@
 package com.metrolist.shared.ui.components
 
+import com.metrolist.shared.ui.components.GlassSlider
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -126,7 +128,7 @@ fun CastDeviceDialog(
                     LaunchedEffect(state.volume) { if (!adjusting) volume = state.volume.coerceIn(0f, 1f) }
                     Column(Modifier.padding(horizontal = 24.dp)) {
                         Text(stringResource(Res.string.volume))
-                        Slider(
+                        GlassSlider(
                             value = volume,
                             onValueChange = {
                                 adjusting = true

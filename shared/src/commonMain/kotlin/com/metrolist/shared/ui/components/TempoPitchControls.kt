@@ -2,6 +2,8 @@
 
 package com.metrolist.shared.ui.components
 
+import com.metrolist.shared.ui.components.GlassSlider
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -238,7 +240,7 @@ private fun TempoPitchSlider(
         val sliderState = rememberSliderState(value = value.coerceIn(range), trackRange = range, steps = steps)
         sliderState.shouldAutoSnap = false
         sliderState.value = value.coerceIn(range)
-        Slider(
+        GlassSlider(
             state = sliderState,
             onValueChange = {
                 val snapped = (it * 20).roundToInt() / 20f

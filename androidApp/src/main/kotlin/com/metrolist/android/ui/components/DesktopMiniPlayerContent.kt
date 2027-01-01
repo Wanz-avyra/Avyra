@@ -60,6 +60,7 @@ import com.metrolist.shared.settings.MiniPlayerType
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.ui.components.LiveBadge
+import com.metrolist.shared.ui.components.GlassSlider
 import com.metrolist.shared.ui.components.PlayerPrimaryControls
 import com.metrolist.shared.ui.components.sliders.PlaybackProgressSlider
 import com.metrolist.shared.ui.components.sliders.rememberPendingSeekPosition
@@ -178,7 +179,7 @@ internal fun DesktopMiniPlayerContent(
                         tint = if (repeatMode != Player.REPEAT_MODE_OFF) MaterialTheme.colorScheme.primary else secondaryContentColor,
                     )
                 }
-                Slider(
+                GlassSlider(
                     state = volumeSliderState,
                     onValueChange = {
                         volumeSliderState.value = it

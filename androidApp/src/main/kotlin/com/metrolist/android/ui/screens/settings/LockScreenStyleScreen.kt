@@ -38,6 +38,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.metrolist.shared.ui.components.AlertDialog
+import com.metrolist.shared.ui.components.GlassSlider
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Slider
@@ -530,7 +531,7 @@ internal fun LockSliderRow(
             Text(text = label, color = Color.White, fontSize = 16.sp, modifier = Modifier.weight(1f))
             Text(text = valueText, color = Color.White.copy(alpha = 0.55f), fontSize = 15.sp)
         }
-        Slider(
+        GlassSlider(
             value = value.coerceIn(valueRange),
             onValueChange = onValueChange,
             valueRange = valueRange,

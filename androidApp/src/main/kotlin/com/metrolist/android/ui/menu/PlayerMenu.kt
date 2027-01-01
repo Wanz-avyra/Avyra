@@ -104,6 +104,7 @@ import com.metrolist.shared.settings.targetHeight
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.LocalPlayerAppColorScheme
+import com.metrolist.shared.ui.components.GlassSlider
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PlayerMenuActionGroup
 import com.metrolist.shared.ui.components.PlayerMenuPrimaryActions
@@ -379,7 +380,7 @@ fun PlayerMenu(
                                                 }
                                             val sliderState = rememberSliderState(value = volume)
                                             sliderState.value = volume
-                                            Slider(
+                                            GlassSlider(
                                                 state = sliderState,
                                                 onValueChange = onVolumeChange,
                                                 modifier = Modifier.weight(1f),

@@ -14,6 +14,8 @@
 
 package com.metrolist.shared.ui.components.lyrics
 
+import com.metrolist.shared.ui.components.GlassSlider
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -810,7 +812,7 @@ fun LyricVideoStudioDialog(
                         Text("+5d", color = Color.White.copy(alpha = 0.80f), fontSize = 10.5.sp, fontWeight = FontWeight.Bold)
                     }
                     Column(modifier = Modifier.weight(1f)) {
-                        Slider(
+                        GlassSlider(
                             value = previewOffsetMs.toFloat().coerceIn(0f, safeDurationMs.toFloat()),
                             onValueChange = {
                                 userScrubbing = true
@@ -1040,7 +1042,7 @@ fun LyricVideoStudioDialog(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     ) {
                                         Text("Mulai", color = Color.White.copy(alpha = 0.65f), fontSize = 11.sp, modifier = Modifier.width(46.dp))
-                                        Slider(
+                                        GlassSlider(
                                             value = safeStartMs.toFloat().coerceIn(0f, startMax),
                                             enabled = !busy && startMax > 0f,
                                             onValueChange = { v ->
@@ -1064,7 +1066,7 @@ fun LyricVideoStudioDialog(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     ) {
                                         Text("Durasi", color = Color.White.copy(alpha = 0.65f), fontSize = 11.sp, modifier = Modifier.width(46.dp))
-                                        Slider(
+                                        GlassSlider(
                                             value = safeDurationMs.toFloat().coerceIn(minClipMs.toFloat(), maxDurationFromStart.toFloat()),
                                             enabled = !busy && maxDurationFromStart > minClipMs,
                                             onValueChange = { v ->

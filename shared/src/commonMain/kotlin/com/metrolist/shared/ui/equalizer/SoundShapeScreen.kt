@@ -5,6 +5,8 @@
 
 package com.metrolist.shared.ui.equalizer
 
+import com.metrolist.shared.ui.components.GlassSlider
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -362,7 +364,7 @@ fun SoundShapeScreen(
                             modifier = Modifier.width(62.dp),
                             maxLines = 1,
                         )
-                        Slider(
+                        GlassSlider(
                             value = gain,
                             onValueChange = { newGain ->
                                 dragGains =

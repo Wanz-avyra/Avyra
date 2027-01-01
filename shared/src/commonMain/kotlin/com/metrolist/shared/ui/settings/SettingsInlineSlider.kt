@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
 import org.jetbrains.compose.resources.stringResource
 import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.components.GlassSlider
 import com.metrolist.shared.ui.icons.IosTabIcons
 
 internal fun SettingsGroupRegistryBuilder.inlineSlider(
@@ -74,7 +75,7 @@ internal fun SettingsGroupRegistryBuilder.inlineSlider(
             detents.reset(value)
             val sliderState = remember(range, steps) { SliderState(value = value, trackRange = range, steps = steps) }
             sliderState.value = value
-            Slider(
+            GlassSlider(
                 state = sliderState,
                 onValueChange = {
                     if (detents.moved(it)) haptics.perform(HapticEvent.SEGMENT_TICK)

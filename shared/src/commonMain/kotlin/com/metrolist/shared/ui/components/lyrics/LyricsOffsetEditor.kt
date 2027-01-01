@@ -77,6 +77,7 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.components.GlassSlider
 import com.metrolist.shared.ui.icons.IosTabIcons
 
 private const val OFFSET_STEP_MS = 50
@@ -275,7 +276,7 @@ fun LyricsOffsetEditor(
         val sliderState =
             remember { SliderState(value = 0f, trackRange = range, steps = 2 * OFFSET_SLIDER_LIMIT_MS / OFFSET_STEP_MS - 1) }
         sliderState.value = offsetMs.toFloat().coerceIn(range)
-        Slider(
+        GlassSlider(
             state = sliderState,
             onValueChange = {
                 sliderState.value = it

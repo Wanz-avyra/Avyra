@@ -160,6 +160,7 @@ import com.metrolist.shared.generated.resources.metroeq_preset_hall
 import com.metrolist.shared.generated.resources.metroeq_preset_fast
 import com.metrolist.shared.generated.resources.metroeq_preset_boost
 import com.metrolist.shared.ui.components.AlertDialog
+import com.metrolist.shared.ui.components.GlassSlider
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.DropdownMenu
 import com.metrolist.shared.ui.components.ExpressiveFilterChip
@@ -897,7 +898,7 @@ private fun EqualizerGraph(
                                     trackRange = MIN_EQUALIZER_BAND_GAIN_DB.toFloat()..MAX_EQUALIZER_BAND_GAIN_DB.toFloat(),
                                 )
                             gainSliderState.value = band.gain.toFloat()
-                            Slider(
+                            GlassSlider(
                                 state = gainSliderState,
                                 onValueChange = {
                                     gainSliderState.value = it
@@ -909,7 +910,7 @@ private fun EqualizerGraph(
                         val frequency = (ln(band.frequency / MIN_EQUALIZER_FREQUENCY) / logarithmicSpan).toFloat()
                         val frequencySliderState = rememberSliderState(value = frequency, trackRange = 0f..1f)
                         frequencySliderState.value = frequency
-                        Slider(
+                        GlassSlider(
                             state = frequencySliderState,
                             onValueChange = { fraction ->
                                 frequencySliderState.value = fraction
@@ -978,7 +979,7 @@ private fun EqualizerGraph(
                 onDismissRequest = { editingQ = false },
                 title = { Text(stringResource(Res.string.metroeq_q_value, (round(qValue * 100) / 100).toString())) },
                 text = {
-                    Slider(
+                    GlassSlider(
                         state = qSliderState,
                         onValueChange = { fraction ->
                             qSliderState.value = fraction
@@ -1092,7 +1093,7 @@ private fun PreampControl(reduction: Float) {
                     color = MaterialTheme.colorScheme.primary,
                 )
             }
-            Slider(
+            GlassSlider(
                 state = preampSliderState,
                 onValueChange = {
                     preampSliderState.value = it

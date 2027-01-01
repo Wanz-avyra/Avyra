@@ -104,6 +104,7 @@ import com.metrolist.shared.generated.resources.text_color
 import com.metrolist.shared.model.LyricsEntry
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
+import com.metrolist.shared.ui.components.GlassSlider
 import com.metrolist.shared.ui.components.Dialog
 import com.metrolist.shared.ui.components.ExpressiveFilterChip
 import com.metrolist.shared.ui.components.LazyListScrollbar
@@ -411,7 +412,7 @@ fun LyricsShareDialog(
                                 Text(stringResource(Res.string.lyrics_share_text_size, (style.textScale * 100).roundToInt()))
                                 val textScaleState = rememberSliderState(value = style.textScale, trackRange = 0.5f..2f)
                                 textScaleState.value = style.textScale
-                                Slider(
+                                GlassSlider(
                                     modifier = Modifier.retainPlaybackKeyFocus(),
                                     state = textScaleState,
                                     onValueChange = { style = style.copy(textScale = it) },
@@ -420,7 +421,7 @@ fun LyricsShareDialog(
                                 Text(stringResource(Res.string.lyrics_share_content_scale, (style.contentScale * 100).roundToInt()))
                                 val contentScaleState = rememberSliderState(value = style.contentScale, trackRange = 0.6f..1.35f)
                                 contentScaleState.value = style.contentScale
-                                Slider(
+                                GlassSlider(
                                     modifier = Modifier.retainPlaybackKeyFocus(),
                                     state = contentScaleState,
                                     onValueChange = { style = style.copy(contentScale = it) },

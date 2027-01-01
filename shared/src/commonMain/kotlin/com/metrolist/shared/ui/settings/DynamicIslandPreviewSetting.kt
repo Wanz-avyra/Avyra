@@ -5,6 +5,8 @@
 
 package com.metrolist.shared.ui.settings
 
+import com.metrolist.shared.ui.components.GlassSlider
+
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.StartOffset
@@ -663,7 +665,7 @@ private fun IslandPreviewSliderRow(
                         .padding(horizontal = 10.dp, vertical = 3.dp),
             )
         }
-        Slider(
+        GlassSlider(
             value = value.toFloat(),
             onValueChange = { onValueChange(it.roundToInt()) },
             valueRange = valueRange,

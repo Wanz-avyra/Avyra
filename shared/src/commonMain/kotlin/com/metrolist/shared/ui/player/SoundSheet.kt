@@ -79,6 +79,7 @@ import kotlin.math.log
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.components.GlassSlider
 import com.metrolist.shared.ui.icons.IosTabIcons
 import com.metrolist.shared.ui.components.obsidianGlassCard
 
@@ -302,7 +303,7 @@ internal fun SoundSheet(
                 label = stringResource(Res.string.sound_sheet_speed),
                 value = speedLabel,
             )
-            Slider(
+            GlassSlider(
                 value = speedIndex.toFloat(),
                 onValueChange = { applySpeed(it.roundToInt()) },
                 valueRange = 0f..(soundSpeedStops.lastIndex).toFloat(),
@@ -332,7 +333,7 @@ internal fun SoundSheet(
                 label = stringResource(Res.string.sound_sheet_pitch),
                 value = pitchLabel,
             )
-            Slider(
+            GlassSlider(
                 value = pitchSemis.toFloat(),
                 onValueChange = { newValue ->
                     pitchSemis = newValue.roundToInt().coerceIn(-6, 6)
@@ -417,7 +418,7 @@ internal fun SoundSheet(
                 label = stringResource(Res.string.sound_sheet_space),
                 value = stringResource(Res.string.sound_sheet_space_of_style, spacePercent),
             )
-            Slider(
+            GlassSlider(
                 value = spacePercent.toFloat(),
                 onValueChange = { spacePercent = it.roundToInt().coerceIn(0, 100) },
                 onValueChangeFinished = { selectedPreset?.let(::applyStyle) },
