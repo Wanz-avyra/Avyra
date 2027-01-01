@@ -147,7 +147,7 @@ import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.ExpandableSearchBar
-import com.metrolist.shared.ui.components.ExpressiveFilterChip
+import com.metrolist.shared.ui.components.GlassChip
 import com.metrolist.shared.ui.components.GridCard
 import com.metrolist.shared.ui.components.ListCard
 import com.metrolist.shared.ui.components.ReorderMenu
@@ -884,7 +884,7 @@ private fun LibraryHeader(
             trailingContent = {
                 if (selectedFilter == LibraryFilter.ALBUMS) {
                     AlbumFilter.entries.forEach { filter ->
-                        ExpressiveFilterChip(
+                        GlassChip(
                             selected = Settings.shared.albumFilter == filter,
                             onClick = { Settings.shared.albumFilter = filter },
                             label = {
