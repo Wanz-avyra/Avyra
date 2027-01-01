@@ -45,6 +45,7 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -740,7 +741,19 @@ internal fun LockFontPickerScreen(
 // ---------------------------------------------------------------------------
 
 @Composable
+/**
+ * True while a lock-screen style page (picker / Sesuaikan / editor) is on screen.
+ * The app shell hides the tab bar and mini player in this state, like iOS customize mode.
+ */
+internal object LockStyleEditorVisibility {
+    var active by mutableStateOf(false)
+}
+
 fun LockScreenStyleScreen(onBack: () -> Unit) {
+    DisposableEffect(Unit) {
+        LockStyleEditorVisibility.active = true
+        onDispose { LockStyleEditorVisibility.active = false }
+    }
     var nav by remember { mutableStateOf<LockStyleNav>(LockStyleNav.Picker) }
     when (val current = nav) {
         LockStyleNav.Picker ->
@@ -816,7 +829,7 @@ private fun LockStylePickerScreen(
                     .fillMaxSize()
                     .background(Color.Black.copy(alpha = 0.80f)),
         )
-        Column(modifier = Modifier.fillMaxSize().padding(bottom = 104.dp)) {
+        Column(modifier = Modifier.fillMaxSize().padding(bottom = 30.dp)) {
         Text(
             text = selectedStyle.label.uppercase(),
             color = Color.White,
@@ -1074,7 +1087,7 @@ private fun LockStyleCustomizeScreen(
             }
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 112.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 28.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 item {

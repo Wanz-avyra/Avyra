@@ -51,6 +51,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.Shape
@@ -392,25 +393,25 @@ internal fun LockTransport(
 ) {
     Row(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(26.dp, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy((18f * state.uiScale).dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            modifier = Modifier.size(40.dp).clip(CircleShape).clickable(onClick = callbacks.onPrevious),
+            modifier = Modifier.size((36f * state.uiScale).dp).clip(CircleShape).clickable(onClick = callbacks.onPrevious),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = MetrolistIcons.Rounded.SkipPrevious,
                 contentDescription = null,
                 tint = Color.White.copy(alpha = 0.92f),
-                modifier = Modifier.size(30.dp),
+                modifier = Modifier.size((26f * state.uiScale).dp),
             )
         }
         if (circlePlay) {
             Box(
                 modifier =
                     Modifier
-                        .size(56.dp)
+                        .size((52f * state.uiScale).dp)
                         .clip(CircleShape)
                         .background(Color.White.copy(alpha = 0.14f))
                         .border(1.dp, Color.White.copy(alpha = 0.35f), CircleShape)
@@ -421,31 +422,31 @@ internal fun LockTransport(
                     imageVector = if (state.isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
                     contentDescription = null,
                     tint = Color.White,
-                    modifier = Modifier.size(28.dp),
+                    modifier = Modifier.size((26f * state.uiScale).dp),
                 )
             }
         } else {
             Box(
-                modifier = Modifier.size(48.dp).clip(CircleShape).clickable(onClick = callbacks.onPlayPause),
+                modifier = Modifier.size((44f * state.uiScale).dp).clip(CircleShape).clickable(onClick = callbacks.onPlayPause),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = if (state.isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
                     contentDescription = null,
                     tint = Color.White,
-                    modifier = Modifier.size(38.dp),
+                    modifier = Modifier.size((34f * state.uiScale).dp),
                 )
             }
         }
         Box(
-            modifier = Modifier.size(40.dp).clip(CircleShape).clickable(onClick = callbacks.onNext),
+            modifier = Modifier.size((36f * state.uiScale).dp).clip(CircleShape).clickable(onClick = callbacks.onNext),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = MetrolistIcons.Rounded.SkipNext,
                 contentDescription = null,
                 tint = Color.White.copy(alpha = 0.92f),
-                modifier = Modifier.size(30.dp),
+                modifier = Modifier.size((26f * state.uiScale).dp),
             )
         }
     }
@@ -554,22 +555,24 @@ internal fun LockLyricsBand(
         modifier =
             modifier
                 .clipToBounds()
+                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
                 .drawWithContent {
                     drawContent()
-                    drawRect(
-                        brush =
-                            Brush.verticalGradient(
-                                listOf(
-                                    Color.Black.copy(alpha = 0f),
-                                    Color.Black,
-                                    Color.Black,
-                                    Color.Black.copy(alpha = 0f),
+                    val h = size.height
+                    if (h > 0f) {
+                        val topFade = (36.dp.toPx() / h).coerceIn(0.05f, 0.30f)
+                        val bottomFade = (26.dp.toPx() / h).coerceIn(0.04f, 0.16f)
+                        drawRect(
+                            brush =
+                                Brush.verticalGradient(
+                                    0f to Color.Transparent,
+                                    topFade to Color.Black,
+                                    (1f - bottomFade) to Color.Black,
+                                    1f to Color.Transparent,
                                 ),
-                                startY = 0f,
-                                endY = size.height,
-                            ),
-                        blendMode = BlendMode.DstIn,
-                    )
+                            blendMode = BlendMode.DstIn,
+                        )
+                    }
                 },
     ) {
         val lines = state.lines
@@ -913,7 +916,7 @@ private fun RaksasaLockStyle(
                     Text(
                         text = state.title,
                         color = Color.White,
-                        fontSize = 17.sp,
+                        fontSize = (17f * state.uiScale).sp,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -922,7 +925,7 @@ private fun RaksasaLockStyle(
                     Text(
                         text = state.artist,
                         color = Color.White.copy(alpha = 0.68f),
-                        fontSize = 14.sp,
+                        fontSize = (14f * state.uiScale).sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -1151,7 +1154,7 @@ private fun PosterLockStyle(
                     fontFamily = clockFont,
                     maxLines = 2,
                     filledColor = accent,
-                    baseColor = Color.White.copy(alpha = 0.55f),
+                    baseColor = accent.copy(alpha = 0.45f),
                     underline = true,
                     entrance = LockLyricEntrance.SLIDE,
                 )
@@ -1233,7 +1236,7 @@ private fun PosterLockStyle(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.padding(horizontal = 6.dp),
                     ) {
-                        listOf(10, 18, 26, 14, 30, 22, 34, 18, 28, 12, 24, 32, 16, 26, 20, 30, 14, 22)
+                        listOf(10, 18, 26, 14, 30, 22, 34, 18, 28, 12, 24, 32)
                             .forEach { barHeight ->
                                 Box(
                                     Modifier
@@ -1247,7 +1250,7 @@ private fun PosterLockStyle(
                     Box(
                         modifier =
                             Modifier
-                                .size(46.dp)
+                                .size((46f * state.uiScale).dp)
                                 .clip(CircleShape)
                                 .background(Color.White)
                                 .clickable(onClick = callbacks.onPlayPause),

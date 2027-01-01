@@ -227,6 +227,7 @@ import com.metrolist.android.ui.screens.SearchScreen
 import com.metrolist.android.ui.screens.SettingsScreen
 import com.metrolist.android.ui.screens.profile.ProfileScreen
 import com.metrolist.android.ui.screens.settings.AndroidAboutScreen
+import com.metrolist.android.ui.screens.settings.LockStyleEditorVisibility
 import com.metrolist.android.ui.screens.settings.AndroidAutoScreen
 import com.metrolist.android.ui.screens.settings.AndroidWrappedScreen
 import com.metrolist.android.ui.screens.settings.BackupRestoreScreen
@@ -828,7 +829,8 @@ fun MetrolistApp(
         val shouldHideMiniPlayerForIme = adaptiveLayout.heightBreakpoint == AdaptiveHeightBreakpoint.COMPACT && isImeVisible
         val shouldShowMiniPlayer = hasMedia
         val immersiveContent = remember { mutableStateOf(false) }
-        val shouldRenderMiniPlayer = shouldShowMiniPlayer && !shouldHideMiniPlayerForIme
+        val shouldRenderMiniPlayer =
+            shouldShowMiniPlayer && !shouldHideMiniPlayerForIme && !LockStyleEditorVisibility.active
 
         val topLevelScreens = remember { setOf(Screen.Home, Screen.Library, Screen.EasterEgg) }
         val shouldShowTopBar =
