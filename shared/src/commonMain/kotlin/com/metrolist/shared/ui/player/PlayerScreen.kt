@@ -3216,17 +3216,34 @@ fun PlayerScreen(
                                     modifier =
                                         Modifier
                                             .fillMaxSize()
-                                            .drawBehind {
-                                                drawRect(
-                                                    Color.Black.copy(alpha = 0.5f * queueSheetState.progress.coerceIn(0f, 1f)),
-                                                )
-                                            }.focusProperties { canFocus = false }
+                                            .focusProperties { canFocus = false }
                                             .clickable(
                                                 interactionSource = remember { MutableInteractionSource() },
                                                 indication = null,
                                                 onClick = { queueSheetState.collapseSoft() },
                                             ),
-                                )
+                                ) {
+                                    // Reference look: blurred player artwork behind the queue
+                                    // sheet, never the page underneath it.
+                                    val artworkUrl = currentSong?.displayThumbnail
+                                    if (artworkUrl != null) {
+                                        AsyncImage(
+                                            url = artworkUrl,
+                                            contentDescription = null,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier.fillMaxSize().blur(24.dp),
+                                        )
+                                    }
+                                    Box(
+                                        Modifier
+                                            .fillMaxSize()
+                                            .background(
+                                                Color.Black.copy(
+                                                    alpha = 0.25f * queueSheetState.progress.coerceIn(0f, 1f),
+                                                ),
+                                            ),
+                                    )
+                                }
                             }
                             BottomSheet(
                                 state = queueSheetState,

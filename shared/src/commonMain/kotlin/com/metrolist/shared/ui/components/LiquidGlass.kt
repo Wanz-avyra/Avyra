@@ -264,11 +264,12 @@ fun Modifier.sheetGlassBackdrop(): Modifier {
 }
 
 /** kjmin-dev/xds sheet glass style, tokens verbatim: scrims `0x80000000`, blurRadius from the
- * `glass.blur` token (12), saturation 1.8, strong tint `0xEB222228`/`0xEBFFFFFF`. */
+ * `glass.blur` token (12), saturation 1.8, strong tint (xds tokens `0xEB222228`/`0xEBFFFFFF`, alpha lowered to ~0.52 to match
+ * the reference photo translucency). */
 @Composable
 private fun sheetGlassStyle(dark: Boolean, fallback: Color): HazeBlurStyle {
     val scrim = Color(0x80000000)
-    val tintStrong = if (dark) Color(0xEB222228) else Color(0xEBFFFFFF)
+    val tintStrong = if (dark) Color(0x8512141A) else Color(0x8AFFFFFF)
     val highlight = if (dark) Color(0x14FFFFFF) else Color(0x80FFFFFF)
     return remember(scrim, tintStrong, highlight, fallback) {
         HazeBlurStyle {
