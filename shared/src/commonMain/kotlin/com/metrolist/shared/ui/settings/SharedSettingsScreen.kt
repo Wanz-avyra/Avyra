@@ -122,6 +122,7 @@ import com.metrolist.shared.ui.components.RefreshIndicator
 import com.metrolist.shared.ui.components.SwipeBackLayout
 import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.components.liquidGlass
+import com.metrolist.shared.ui.components.liquidGlassButton
 import com.metrolist.shared.ui.components.singleLineMarquee
 import com.metrolist.shared.ui.equalizer.SoundShapeScreen
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
@@ -1140,22 +1141,21 @@ private fun SettingsPageIntro(page: SettingsPageRegistration) {
         SettingsTone.NEUTRAL -> colors.onSurfaceVariant
         else -> colors.primary
     }
-    val shape = RoundedCornerShape(26.dp)
+    val shape = RoundedCornerShape(16.dp)
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
             .clip(shape)
-            .background(Brush.horizontalGradient(listOf(accent.copy(alpha = 0.22f), accent.copy(alpha = 0.08f), colors.surfaceContainerHigh.copy(alpha = 0.75f))), shape)
-            .border(1.dp, accent.copy(alpha = 0.34f), shape)
+            .background(colors.surfaceContainerHigh, shape)
+            .border(0.5.dp, colors.onSurface.copy(alpha = 0.06f), shape)
             .padding(horizontal = 16.dp, vertical = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Box(
-            modifier = Modifier.size(56.dp).background(Brush.linearGradient(listOf(accent.copy(alpha = 0.24f), accent.copy(alpha = 0.10f))), RoundedCornerShape(18.dp))
-                .border(1.dp, accent.copy(alpha = 0.34f), RoundedCornerShape(18.dp)),
+            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(11.dp)).background(iosSettingsIconColor(page.icon)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(page.icon, null, tint = accent, modifier = Modifier.size(27.dp))
+            Icon(page.icon, null, tint = Color.White, modifier = Modifier.size(24.dp))
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(page.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, color = colors.onSurface)
@@ -1220,14 +1220,15 @@ private fun SettingsDashboardUpdate(
     summary: String?,
     onPageSelected: (SettingsPageId) -> Unit,
 ) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(10.dp)
     Row(
         modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth()
-            .liquidGlass(shape = shape, tintAlpha = 0.10f)
+            .clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHigh, shape)
+            .border(0.5.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f), shape)
             .clickable { onPageSelected(page.id) }.padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(48.dp).background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
             Text(stringResource(Res.string.app_name).take(2).uppercase(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onPrimaryContainer)
         }
         Spacer(Modifier.width(14.dp))
@@ -1247,22 +1248,22 @@ private fun SettingsDashboardCategories(
     val categories = SettingsDashboardTileIds.mapNotNull { registry[it] }
     if (categories.isEmpty()) return
     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(stringResource(Res.string.settings_dashboard_categories).uppercase(), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp, bottom = 2.dp))
+        Text(stringResource(Res.string.settings_dashboard_categories), style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp), fontWeight = FontWeight.Normal, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp, bottom = 2.dp))
         categories.chunked(4).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { page ->
                     val shape = RoundedCornerShape(14.dp)
                     Column(
                         modifier = Modifier.weight(1f).height(92.dp)
-                            .liquidGlass(shape = shape, tintAlpha = 0.10f)
+                            .liquidGlassButton(shape = shape, surface = Color.White.copy(alpha = 0.08f), tintAlpha = 0.10f)
                             .clickable { onPageSelected(page.id) }.padding(horizontal = 3.dp, vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
-                        val tint = MaterialTheme.colorScheme.onSurface
+                        val tint = iosSettingsIconColor(page.icon)
                         if (customPageIcons[page.id] != null) customPageIcons[page.id]?.invoke(tint) else Icon(page.icon, null, tint = tint, modifier = Modifier.size(25.dp))
                         Spacer(Modifier.height(8.dp))
-                        Text(page.title, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = tint, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                        Text(page.title, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
                     }
                 }
                 repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
@@ -1277,14 +1278,15 @@ private fun SettingsDashboardPersonalize(
     customIcon: (@Composable (Color) -> Unit)?,
     onPageSelected: (SettingsPageId) -> Unit,
 ) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(10.dp)
     Row(
         modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth()
-            .liquidGlass(shape = shape, tintAlpha = 0.10f)
+            .clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHigh, shape)
+            .border(0.5.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f), shape)
             .clickable { onPageSelected(page.id) }.padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(44.dp).background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
             if (customIcon != null) customIcon(MaterialTheme.colorScheme.onPrimaryContainer) else Icon(page.icon, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
         }
         Spacer(Modifier.width(14.dp))
@@ -1307,18 +1309,21 @@ private fun SettingsRootGroup(
     if (pages.isEmpty()) return
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
-            text = group.title.uppercase(),
-            style = MaterialTheme.typography.titleSmall.copy(letterSpacing = 1.2.sp),
+            // iOS grouped sections: sentence case, small regular secondary-label text.
+            text = group.title,
+            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 8.dp),
+            fontWeight = FontWeight.Normal,
+            modifier = Modifier.padding(start = 32.dp, end = 20.dp, top = 18.dp, bottom = 7.dp),
         )
         Column(
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
-                    .liquidGlass(RoundedCornerShape(14.dp), tintAlpha = 0.10f),
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .border(0.5.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f), RoundedCornerShape(10.dp)),
         ) {
             var renderedAny = false
             pages.forEachIndexed { index, pageId ->
@@ -1328,9 +1333,9 @@ private fun SettingsRootGroup(
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
-                                    .padding(start = 76.dp, end = 16.dp)
-                                    .height(1.dp)
-                                    .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                                    .padding(start = 57.dp, end = 16.dp)
+                                    .height(0.5.dp)
+                                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)),
                         )
                     }
                     renderedAny = true
@@ -1379,7 +1384,7 @@ internal fun SettingsNavigationRow(
         modifier =
             modifier
                 .fillMaxWidth()
-                .heightIn(min = if (grouped) 60.dp else 68.dp)
+                .heightIn(min = if (grouped) 54.dp else 68.dp)
                 .then(focusModifier(shape))
                 .clip(shape)
                 .background(if (grouped) Color.Transparent else containerColor)
@@ -1389,28 +1394,31 @@ internal fun SettingsNavigationRow(
                 .padding(horizontal = 16.dp, vertical = if (grouped) 12.dp else 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val resolvedIconTint = iconTint ?: MaterialTheme.colorScheme.primary
+        // iOS Settings icon tile: solid system-color rounded square with a white glyph.
+        val tileColor = iconTint ?: iosSettingsIconColor(icon)
         Box(
             modifier =
                 Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
-                    .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.24f), RoundedCornerShape(12.dp)),
+                    .size(29.dp)
+                    .clip(RoundedCornerShape(7.dp))
+                    .background(tileColor),
             contentAlignment = Alignment.Center,
         ) {
             if (customIcon != null) {
-                customIcon(resolvedIconTint)
+                customIcon(Color.White)
             } else {
-                Icon(icon, null, tint = resolvedIconTint, modifier = Modifier.size(iconSize))
+                Icon(icon, null, tint = Color.White, modifier = Modifier.size(minOf(iconSize, 17.dp)))
             }
         }
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 title,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                fontSize = titleFontSize,
+                style =
+                    MaterialTheme.typography.bodyLarge.copy(
+                        fontSize = if (titleFontSize == TextUnit.Unspecified) 17.sp else titleFontSize,
+                        fontWeight = if (titleFontSize == TextUnit.Unspecified) FontWeight.Normal else FontWeight.SemiBold,
+                    ),
             )
         }
         trailingContent?.let {
@@ -1432,13 +1440,13 @@ internal fun SettingsItemGroup(
     Column(modifier = Modifier.fillMaxWidth().alpha(if (group.enabled) 1f else 0.6f)) {
         if (showHeading && group.title.isNotBlank()) {
             Column(
-                modifier = Modifier.padding(start = horizontalPadding + 4.dp, end = horizontalPadding + 4.dp, bottom = 7.dp),
+                modifier = Modifier.padding(start = horizontalPadding + 16.dp, end = horizontalPadding + 4.dp, bottom = 7.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
-                    text = group.title.uppercase(),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
+                    text = group.title,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
+                    fontWeight = FontWeight.Normal,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.semantics { heading() },
                 )
@@ -1451,7 +1459,9 @@ internal fun SettingsItemGroup(
                     Modifier
                         .fillMaxWidth()
                         .padding(horizontal = horizontalPadding)
-                        .liquidGlass(shape = RoundedCornerShape(14.dp), tintAlpha = 0.10f),
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        .border(0.5.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f), RoundedCornerShape(10.dp)),
             ) {
                 group.items.forEachIndexed { index, item ->
                     SettingsItemRow(
@@ -1467,11 +1477,11 @@ internal fun SettingsItemGroup(
                         HorizontalDivider(
                             modifier =
                                 Modifier.padding(
-                                    start = if (group.items.any { it.icon != null }) 58.dp else 16.dp,
+                                    start = if (group.items.any { it.icon != null }) 57.dp else 16.dp,
                                     end = 16.dp,
                                 ),
-                            thickness = 1.dp,
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.20f),
+                            thickness = 0.5.dp,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
                         )
                     }
                 }
@@ -1588,7 +1598,8 @@ private fun SettingsItemRow(
                         } else if (highlighted) {
                             Modifier.background(background)
                         } else {
-                            Modifier.liquidGlass(shape = shape, tintAlpha = 0.10f)
+                            Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh, shape)
+                                .border(0.5.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f), shape)
                         },
                     )
                     .focusOutline(shape)
@@ -1623,23 +1634,16 @@ private fun SettingsItemRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             item.icon?.let { icon ->
+                // iOS Settings icon tile: solid system-color rounded square with a white glyph.
                 Box(
                     modifier =
                         Modifier
-                            .size(36.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(
-                                Brush.horizontalGradient(
-                                    listOf(
-                                        MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
-                                        MaterialTheme.colorScheme.tertiary.copy(alpha = 0.10f),
-                                    ),
-                                ),
-                            )
-                            .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.24f), RoundedCornerShape(15.dp)),
+                            .size(29.dp)
+                            .clip(RoundedCornerShape(7.dp))
+                            .background(iosSettingsIconColor(icon)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(21.dp))
+                    Icon(icon, null, tint = Color.White, modifier = Modifier.size(17.dp))
                 }
                 Spacer(Modifier.width(12.dp))
             }
@@ -1647,8 +1651,8 @@ private fun SettingsItemRow(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         item.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
+                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp),
+                        fontWeight = FontWeight.Normal,
                         color =
                             if (item.enabled) {
                                 titleColor
