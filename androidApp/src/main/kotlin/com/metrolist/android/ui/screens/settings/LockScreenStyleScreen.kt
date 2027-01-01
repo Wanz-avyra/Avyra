@@ -749,6 +749,7 @@ internal object LockStyleEditorVisibility {
     var active by mutableStateOf(false)
 }
 
+@Composable
 fun LockScreenStyleScreen(onBack: () -> Unit) {
     DisposableEffect(Unit) {
         LockStyleEditorVisibility.active = true
