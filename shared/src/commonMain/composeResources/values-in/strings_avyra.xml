@@ -73,4 +73,5 @@
     <string name="profile_donate">Dukung Developer</string>
     <string name="lock_screen_solid_card">Kartu lagu hitam solid</string>
     <string name="lock_screen_solid_card_description">Tampilkan kartu pemutar di layar kunci dengan warna hitam solid, bukan kartu kaca artwork</string>
+    <string name="lock_screen_style_title">Gaya layar kunci</string>
 </resources>

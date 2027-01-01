@@ -73,4 +73,5 @@
     <string name="profile_donate">Support the Developer</string>
     <string name="lock_screen_solid_card">Solid black song card</string>
     <string name="lock_screen_solid_card_description">Show the lock screen player card in solid black instead of the glass artwork card</string>
+    <string name="lock_screen_style_title">Lock screen style</string>
 </resources>

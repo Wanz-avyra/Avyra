@@ -561,6 +561,15 @@ class Settings(
 
     /** Lock screen player card rendered in solid black instead of the glass artwork sheet. */
     var lockScreenSolidCard by preference(false)
+
+    /** Lock-screen lyrics visual style name (see LockScreenLyricsStyle). */
+    var lockScreenStyle by preference("KLASIK")
+
+    /** Encoded per-style lock-screen configs (LockStyleConfig codec, androidApp). */
+    var lockScreenStyleConfigs by preference("")
+
+    /** Encoded freeform custom lock-screen style: background + elements (LockCustomConfig codec). */
+    var lockScreenCustom by preference("")
     var playerActionsAtBottom by preference(PlayerActionsAtBottomKey, false)
     var monochromePlayerControls by preference(MonochromePlayerControlsKey, false)
     var cropAlbumArt by preference(true)

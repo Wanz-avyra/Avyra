@@ -214,3 +214,20 @@ enum class GridItemSize {
 }
 
 enum class SongShareLink { YOUTUBE_MUSIC, SONG_LINK }
+
+/** Visual style of the lock-screen lyrics overlay. CUSTOM is the freeform "Gaya saya" layout. */
+enum class LockScreenLyricsStyle(val label: String) {
+    KLASIK("Klasik"),
+    RAKSASA("Raksasa"),
+    POSTER("Poster"),
+    SINEMA("Sinema"),
+    MINIM("Minim"),
+    PIRINGAN("Piringan"),
+    CUSTOM("Gaya saya"),
+    ;
+
+    companion object {
+        fun fromNameOrDefault(name: String?): LockScreenLyricsStyle =
+            entries.firstOrNull { it.name == name } ?: KLASIK
+    }
+}
