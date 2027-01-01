@@ -50,7 +50,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -76,6 +75,7 @@ import com.metrolist.shared.api.anime.AnimeSummary
 import com.metrolist.shared.api.anime.AnimeWatchHistory
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.components.obsidianGlassCard
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -720,9 +720,7 @@ private fun AnimeFloatingBottomNav(
             modifier
                 .fillMaxWidth()
                 .height(62.dp)
-                .clip(RoundedCornerShape(31.dp))
-                .background(Color(0xFF14141C).copy(alpha = 0.90f))
-                .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(31.dp))
+                .obsidianGlassCard(shape = RoundedCornerShape(31.dp), accent = AnimeAccent)
                 .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceEvenly,
@@ -877,7 +875,7 @@ private fun AnimeHeroCard(
             model = anime.poster,
             contentDescription = anime.title,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize().blur(10.dp),
+            modifier = Modifier.fillMaxSize(),
         )
         Box(
             Modifier
@@ -1520,26 +1518,20 @@ private fun AnimeDetailPage(
 
     Box(modifier = Modifier.fillMaxSize().background(AnimeBg)) {
         val poster = detail?.poster?.ifBlank { fallbackPoster } ?: fallbackPoster
-        if (poster.isNotBlank()) {
-            AsyncImage(
-                model = poster,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxWidth().height(340.dp).blur(24.dp),
-            )
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(340.dp)
-                    .background(
-                        Brush.verticalGradient(
-                            0.0f to Color.Black.copy(alpha = 0.40f),
-                            0.65f to AnimeBg.copy(alpha = 0.85f),
-                            1.0f to AnimeBg,
-                        ),
+        // Lightweight ambient glass glow (no full-screen blur): keeps detail pages snappy.
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(340.dp)
+                .background(
+                    Brush.verticalGradient(
+                        0.0f to AnimeAccent.copy(alpha = 0.16f),
+                        0.45f to AnimeAccentAlt.copy(alpha = 0.07f),
+                        0.75f to AnimeBg.copy(alpha = 0.90f),
+                        1.0f to AnimeBg,
                     ),
-            )
-        }
+                ),
+        )
 
         Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
             Row(

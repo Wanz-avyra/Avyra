@@ -332,7 +332,7 @@ fun SearchBar(
                             if (isQuerySubmitted) {
                                 IconButton(
                                     onClick = onBack,
-                                    modifier = Modifier.size(42.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
+                                    modifier = Modifier.size(42.dp).liquidGlass(CircleShape, tintAlpha = 0.10f),
                                     shapes = IconButtonDefaults.shapes(),
                                 ) {
                                     Icon(
@@ -527,8 +527,7 @@ fun SearchBar(
             modifier =
                 Modifier
                     .width(maxWidth)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp))
-                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), RoundedCornerShape(16.dp)),
+                    .liquidGlass(shape = RoundedCornerShape(14.dp), tintAlpha = 0.10f),
         ) {
             Column(modifier = Modifier.padding(vertical = 4.dp)) {
                 history.forEach { historyItem ->

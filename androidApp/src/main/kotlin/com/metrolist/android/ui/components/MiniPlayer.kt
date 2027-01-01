@@ -709,9 +709,9 @@ internal fun MiniPlayerCard(
         if (useDesktopLayout) {
             0.dp
         } else if (isModern) {
-            28.dp
+            22.dp
         } else {
-            20.dp
+            16.dp
         }
 
     PlayerSheetSurface(
@@ -770,7 +770,7 @@ internal fun MiniPlayerCard(
                 },
         cornerRadius = cornerRadius,
         elevation = 10.dp,
-        color = if (useSolidBlackMiniPlayer) Color(0xFF0A0C12).copy(alpha = 0.86f) else backgroundColor.copy(alpha = 0.84f),
+        color = if (useSolidBlackMiniPlayer) Color.White.copy(alpha = 0.08f) else Color.White.copy(alpha = 0.10f),
         border =
             BorderStroke(
                 1.dp,

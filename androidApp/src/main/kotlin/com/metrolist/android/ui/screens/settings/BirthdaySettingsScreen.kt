@@ -1,13 +1,17 @@
 package com.metrolist.android.ui.screens.settings
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
@@ -20,13 +24,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.birthday.Birthday
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.components.obsidianGlassCard
+import com.metrolist.shared.ui.theme.Aureon
 import java.util.Calendar
+import kotlin.math.sin
 
 private val BirthdayMonthNames =
     listOf(
@@ -46,6 +57,16 @@ fun isBirthdayToday(): Boolean {
 
 /** Saved name, or an empty string when none is set. */
 fun birthdayDisplayName(): String = Settings.shared.birthdayName.trim()
+
+/** Days until the next birthday, or -1 when no date is saved. */
+fun daysUntilBirthday(): Int {
+    val calendar = Calendar.getInstance()
+    return Birthday.daysUntil(
+        Settings.shared.birthdayMonthDay,
+        calendar.get(Calendar.MONTH) + 1,
+        calendar.get(Calendar.DAY_OF_MONTH),
+    )
+}
 
 /** Settings page: pick the birthday month and day, plus an optional name. */
 @Composable
@@ -157,30 +178,129 @@ fun BirthdaySettingsScreen(onBack: () -> Unit) {
     }
 }
 
-/** Home banner shown on the user's birthday. */
+/** Confetti dot colours for the birthday banner (emerald, rose, gold, ice). */
+private val BirthdayConfettiColors =
+    listOf(
+        Color(0xFF20CE5E),
+        Color(0xFFCB80A9),
+        Color(0xFFFFD54F),
+        Color(0xFFD5E3E6),
+        Color(0xFF9E2C52),
+    )
+
+/**
+ * Home banner shown on the user's birthday: an obsidian Liquid Glass card with a
+ * soft emerald-to-rose glow, floating confetti dots and a celebratory headline.
+ */
 @Composable
 fun BirthdayBanner(name: String) {
-    Column(
+    val shape = RoundedCornerShape(24.dp)
+    Box(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp)
-                .background(
-                    MaterialTheme.colorScheme.primaryContainer,
-                    RoundedCornerShape(20.dp),
-                ).padding(horizontal = 18.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+                .obsidianGlassCard(shape = shape, accent = Aureon.Green),
     ) {
-        Text(
-            text = if (name.isBlank()) "Selamat ulang tahun!" else "Selamat ulang tahun, $name!",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
+        // Soft ambient glow behind the card content.
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(120.dp)
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(
+                                Aureon.Green.copy(alpha = 0.16f),
+                                Aureon.Rose.copy(alpha = 0.14f),
+                            ),
+                        ),
+                    ),
+        )
+        // Floating confetti dots (static, zero animation cost).
+        Canvas(modifier = Modifier.fillMaxWidth().height(120.dp)) {
+            val w = size.width
+            val h = size.height
+            val dots = 14
+            for (i in 0 until dots) {
+                val fx = ((i * 0.6180339887f) % 1f)
+                val fy = ((i * 0.3819660113f) % 1f)
+                val r = (2.2f + (i % 3) * 1.1f) * density
+                val alpha = 0.35f + 0.4f * (0.5f + 0.5f * sin(i * 1.7f))
+                drawCircle(
+                    color = BirthdayConfettiColors[i % BirthdayConfettiColors.size].copy(alpha = alpha),
+                    radius = r,
+                    center = androidx.compose.ui.geometry.Offset(w * fx, h * fy),
+                )
+            }
+        }
+        Column(
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Box(
+                    modifier =
+                        Modifier
+                            .size(30.dp)
+                            .clip(CircleShape)
+                            .background(
+                                Brush.linearGradient(
+                                    listOf(Aureon.Green, Aureon.Rose),
+                                ),
+                            ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = "🎂",
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                }
+                Text(
+                    text = if (name.isBlank()) "Selamat ulang tahun!" else "Selamat ulang tahun, $name!",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Color.White,
+                )
+            }
+            Text(
+                text = "Semoga hari ini penuh lagu favoritmu. Putar playlist spesialmu sekarang!",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color(0xFFD5E3E6).copy(alpha = 0.85f),
+            )
+        }
+    }
+}
+
+/** Small countdown chip shown on Home when the birthday is coming up. */
+@Composable
+fun BirthdayCountdownChip(days: Int) {
+    if (days <= 0) return
+    val shape = RoundedCornerShape(50)
+    Row(
+        modifier =
+            Modifier
+                .padding(horizontal = 16.dp, vertical = 4.dp)
+                .obsidianGlassCard(shape = shape, accent = Aureon.Rose)
+                .padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(
+            modifier =
+                Modifier
+                    .size(8.dp)
+                    .clip(CircleShape)
+                    .background(Aureon.Rose),
         )
         Text(
-            text = "Semoga hari ini penuh lagu favoritmu.",
+            text = if (days == 1) "Besok ulang tahunmu!" else "$days hari lagi ulang tahunmu",
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            fontWeight = FontWeight.SemiBold,
+            color = Color.White,
         )
     }
 }

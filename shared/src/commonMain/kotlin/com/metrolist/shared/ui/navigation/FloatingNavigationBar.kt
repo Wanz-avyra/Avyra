@@ -61,8 +61,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.metrolist.shared.ui.christmas.snowCap
 import com.metrolist.shared.ui.components.focusOutline
+import com.metrolist.shared.ui.components.liquidGlass
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -337,11 +337,8 @@ private fun <T> FloatingNavigationBar(
                     Modifier
                         .size(FloatingBarHeight)
                         .then(itemModifier(separateItem.key))
-                        // No hide layer of its own: as the rightmost element it leads the
-                        // whole-bar right-to-left shrink in the scaffold. Black like the bar —
-                        // glass stays exclusive to the selection lens.
-                        .background(Color.Black, FloatingBarShape)
-                        .border(1.dp, Color.White.copy(alpha = 0.12f), FloatingBarShape)
+                        // Clear Liquid Glass pill matching the navigation bar surface.
+                        .liquidGlass(shape = FloatingBarShape, tintAlpha = 0.20f, useBackdrop = false)
                         .clickable(
                             interactionSource = separateInteraction,
                             indication = ripple(),
@@ -392,9 +389,8 @@ private fun <T> LiquidGlassNavigationPill(
     // pill every frame while pressing or dragging, which made slides feel choppy), but its light
     // comes alive in the draw phase: position and the scale/zoom state are read inside graphicsLayer,
     // so the reflection brightens while sliding with zero per-frame recomposition.
-    // No backdrop blur on the lens: re-blurring a moving layer every frame is what made drags heavy.
-    // Clear liquid glass: absolutely no fill — the lens body is fully transparent, and only the
-    // theme-aware rim plus the reflection streaks below mark it as glass.
+    // The moving selection lens stays a light specular layer over the blurred glass pill:
+    // re-blurring a moving layer every frame would make drags heavy.
     val accent = MaterialTheme.colorScheme.primary
     val lensRim =
         remember(accent) {
@@ -406,29 +402,12 @@ private fun <T> LiquidGlassNavigationPill(
                 1f to Color.White.copy(alpha = 0.50f),
             )
         }
-    val barRim =
-        remember(accent) {
-            Brush.linearGradient(
-                0f to Color.White.copy(alpha = 0.24f),
-                0.35f to accent.copy(alpha = 0.20f),
-                0.7f to Color.White.copy(alpha = 0.08f),
-                1f to Color.White.copy(alpha = 0.16f),
-            )
-        }
-    val barSheen =
-        remember {
-            Brush.verticalGradient(
-                0f to Color.White.copy(alpha = 0.09f),
-                0.4f to Color.White.copy(alpha = 0.02f),
-                1f to Color.Transparent,
-            )
-        }
     val lensBodyBrush =
         remember(accent) {
             Brush.verticalGradient(
-                0f to accent.copy(alpha = 0.30f),
-                0.6f to accent.copy(alpha = 0.16f),
-                1f to Color.White.copy(alpha = 0.08f),
+                0f to Color.White.copy(alpha = 0.18f),
+                0.6f to accent.copy(alpha = 0.12f),
+                1f to Color.White.copy(alpha = 0.06f),
             )
         }
 
@@ -609,16 +588,13 @@ private fun <T> LiquidGlassNavigationPill(
                     )
                 },
     ) {
-        // Main pill surface: smoked Obsidian Liquid Glass capsule with cached dynamic rim
-        // and a soft snowy winter drift resting along the top edge.
+        // Main pill surface: clear Liquid Glass capsule that blurs and refracts the content
+        // behind it (Haze Glass over the shared hazeSource), with a crisp specular rim.
         Box(
             modifier =
                 Modifier
                     .matchParentSize()
-                    .background(Color(0xFF0A0C12).copy(alpha = 0.84f), FloatingBarShape)
-                    .background(barSheen, FloatingBarShape)
-                    .border(1.dp, barRim, FloatingBarShape)
-                    .snowCap(cornerRadius = 32.dp, snowHeight = 10.dp, seed = 5),
+                    .liquidGlass(shape = FloatingBarShape, tintAlpha = 0.20f, useBackdrop = false),
         )
         // Lens layer, deliberately unclipped so the glass capsule can swell smoothly past the pill
         // bounds while the finger drags across it. All motion runs inside graphicsLayer on the GPU.

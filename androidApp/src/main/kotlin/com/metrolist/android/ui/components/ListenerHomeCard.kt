@@ -52,11 +52,8 @@ import com.metrolist.shared.generated.resources.listener_streak_days
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.listener.ListenerStreakTier
 import com.metrolist.shared.listener.ListenerStreakTiers
-import com.metrolist.shared.ui.christmas.ChristmasTheme
-import com.metrolist.shared.ui.christmas.ChristmasWinterlandBanner
-import com.metrolist.shared.ui.christmas.candyCaneBorder
-import com.metrolist.shared.ui.christmas.snowCap
 import com.metrolist.shared.ui.components.AnimatedFlame
+import com.metrolist.shared.ui.components.obsidianGlassCard
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -181,26 +178,22 @@ fun HomeGreeting(
                 )
             }
         }
-        // Hero: animated Winterland Christmas banner by default (or the user's own custom
-        // profile banner image/video if they picked one), framed with a candy-cane border
-        // and snowcap just like the festive theme.
-        val lockChristmasBanner = ChristmasTheme.ENABLED
+        // Hero: the user's custom profile banner image/video, or a gradient fallback.
         Box(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .height(if (lockChristmasBanner || bannerPath.isBlank()) 232.dp else 210.dp),
+                    .height(210.dp),
         ) {
             Box(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .snowCap(cornerRadius = 24.dp, snowHeight = 11.dp, seed = 1)
-                        .candyCaneBorder(cornerRadius = 24.dp, strokeWidth = 2.6.dp)
-                        .clip(RoundedCornerShape(24.dp))
+                        .obsidianGlassCard(shape = RoundedCornerShape(18.dp))
+                        .clip(RoundedCornerShape(18.dp))
                         .background(Brush.linearGradient(listOf(colors.primaryContainer, colors.tertiaryContainer))),
             ) {
-                if (!lockChristmasBanner && bannerPath.isNotBlank()) {
+                if (bannerPath.isNotBlank()) {
                     if (isProfileVideoPath(bannerPath)) {
                         AnimatedCoverVideo(
                             url = Uri.fromFile(File(bannerPath)).toString(),
@@ -227,11 +220,7 @@ fun HomeGreeting(
                             ),
                     )
                 } else {
-                    ChristmasWinterlandBanner(
-                        modifier = Modifier.fillMaxSize(),
-                        showHeadlineText = false,
-                    )
-                    // Subtle edge scrim keeps the Winterland snow vibrant while separating text cleanly.
+                    // Gradient fallback when no custom banner is set.
                     Box(
                         Modifier
                             .fillMaxSize()
@@ -254,22 +243,14 @@ fun HomeGreeting(
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     OutlinedBannerText(
                         text =
-                            if (lockChristmasBanner || bannerPath.isBlank()) {
-                                "Selamat Natal"
-                            } else {
-                                stringResource(greetingForHour(currentHourOfDay()))
-                            },
+                            stringResource(greetingForHour(currentHourOfDay())),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.ExtraBold,
                         outlineWidth = 2.0.dp,
                     )
                     Text(
                         text =
-                            if (lockChristmasBanner || bannerPath.isBlank()) {
-                                "$dateText · Lagu hangat di musim dingin"
-                            } else {
-                                dateText
-                            },
+                            dateText,
                         style =
                             MaterialTheme.typography.bodySmall.copy(
                                 shadow =
@@ -422,10 +403,10 @@ fun HomeGreeting(
             }
         }
 
-        // Streak glass card — smoked Obsidian Liquid Glass with subtle tier + dynamic artwork glow.
+        // Streak glass card — clear Liquid Glass with a subtle tier-tinted rim.
         Surface(
             onClick = onOpenStreakRanks,
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(14.dp),
             color = Color.Transparent,
             border =
                 BorderStroke(
@@ -438,10 +419,7 @@ fun HomeGreeting(
                         ),
                     ),
                 ),
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .snowCap(cornerRadius = 24.dp, snowHeight = 9.dp, seed = 2),
+            modifier = Modifier.fillMaxWidth(),
         ) {
             Row(
                 modifier =
@@ -578,18 +556,17 @@ fun ListenerHomeCard(
     val colors = MaterialTheme.colorScheme
     val streak = Settings.shared.listenerStreak
     val tier: ListenerStreakTier = ListenerStreakTiers.tierFor(streak)
-    val shape = RoundedCornerShape(26.dp)
-    // Static dark surface with a tier-coloured glow; no continuous decorative animation.
+    val shape = RoundedCornerShape(14.dp)
+    // Clear Liquid Glass with a tier-coloured rim; no continuous decorative animation.
     Surface(
         modifier =
             modifier
                 .padding(horizontal = 16.dp, vertical = 8.dp)
                 .fillMaxWidth()
-                .clip(shape)
+                .obsidianGlassCard(shape = shape, accent = tier.color)
                 .clickable(onClick = onOpenProfile),
         shape = shape,
         color = Color.Transparent,
-        border = BorderStroke(1.dp, tier.color.copy(alpha = 0.5f)),
     ) {
         Row(
             modifier =
@@ -604,8 +581,8 @@ fun ListenerHomeCard(
                             brush =
                                 Brush.verticalGradient(
                                     listOf(
-                                        Aureon.GlassSurfaceElevated.copy(alpha = 0.90f),
-                                        Aureon.GlassSurface.copy(alpha = 0.94f),
+                                        Aureon.GlassSurfaceElevated.copy(alpha = 0.16f),
+                                        Aureon.GlassSurface.copy(alpha = 0.22f),
                                     ),
                                 ),
                         )

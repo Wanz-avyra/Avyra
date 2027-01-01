@@ -40,12 +40,12 @@ import com.metrolist.shared.utils.artworkColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-val DefaultThemeColor = Color(0xFF8FA8FF) // Avyra: Obsidian Liquid Glass sapphire fallback
+val DefaultThemeColor = Color(0xFF20CE5E) // Avyra: Obsidian Liquid Glass emerald fallback
 
 val LocalPlayerDarkThemeColorScheme = staticCompositionLocalOf<ColorScheme?> { null }
 
-// Official material-color-utilities Score fallback (Google Blue), used when the artwork has no usable colour.
-val ArtworkFallbackSeedColor = Color(0xFF4285F4)
+// Material-color-utilities Score fallback (Avyra Emerald), used when the artwork has no usable colour.
+val ArtworkFallbackSeedColor = Color(0xFF20CE5E)
 
 fun parseThemeSeedColor(value: Long): Color {
     if (value == 0L) return DefaultThemeColor
@@ -223,18 +223,23 @@ private fun generatedColorScheme(
         specVersion = ColorSpec.SpecVersion.SPEC_2025,
     )
 
+/**
+ * iOS Liquid Glass dark scheme: pure OLED black canvas with translucent white-tinted
+ * container layers, so every surfaceContainer used across the app reads as clear glass
+ * over the artwork/dynamic backdrop instead of an opaque black block.
+ */
 fun ColorScheme.pureBlack() =
     copy(
         surface = Color.Black,
         background = Color.Black,
         surfaceDim = Color.Black,
-        surfaceBright = Color.Black,
-        surfaceContainerLowest = Color.Black,
-        surfaceContainerLow = Color.Black,
-        surfaceContainer = Color.Black,
-        surfaceContainerHigh = Color.Black,
-        surfaceContainerHighest = Color.Black,
-        surfaceVariant = Color.Black,
+        surfaceBright = Color.White.copy(alpha = 0.10f),
+        surfaceContainerLowest = Color.White.copy(alpha = 0.02f),
+        surfaceContainerLow = Color.White.copy(alpha = 0.04f),
+        surfaceContainer = Color.White.copy(alpha = 0.06f),
+        surfaceContainerHigh = Color.White.copy(alpha = 0.09f),
+        surfaceContainerHighest = Color.White.copy(alpha = 0.13f),
+        surfaceVariant = Color.White.copy(alpha = 0.05f),
     )
 
 expect class ThemeColorExtractor() {

@@ -46,6 +46,7 @@ import com.metrolist.shared.generated.resources.menu
 import com.metrolist.shared.generated.resources.n_selected
 import com.metrolist.shared.generated.resources.select_all
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.components.liquidGlass
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -92,8 +93,7 @@ fun SelectionTopBar(
                     modifier =
                         Modifier
                             .size(42.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
+                            .liquidGlass(CircleShape, tintAlpha = 0.14f),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -114,8 +114,7 @@ fun SelectionTopBar(
                 overflow = TextOverflow.Ellipsis,
                 modifier =
                     Modifier
-                        .clip(pillShape)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f), pillShape)
+                        .liquidGlass(pillShape, tintAlpha = 0.14f)
                         .padding(horizontal = 14.dp, vertical = 9.dp)
                         .semantics { liveRegion = LiveRegionMode.Polite },
             )
@@ -143,8 +142,7 @@ fun SelectionTopBar(
                 modifier =
                     Modifier
                         .size(42.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
+                        .liquidGlass(CircleShape, tintAlpha = 0.14f),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(

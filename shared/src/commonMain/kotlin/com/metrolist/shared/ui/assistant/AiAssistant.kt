@@ -192,18 +192,18 @@ enum class AiAssistantPersonaState {
  * Drop it into the top-level shell Box and give it the shell's floating
  * actions bottom inset so the bubble clears the mini player and nav bar.
  */
-// Obsidian Liquid Glass x Gold palette for the redesigned Avyra AI Orb & Chat
-private val AiObsidian = Color(0xFF06070B)
-private val AiSurface = Color(0xFF0F131C)
-private val AiGlass = Color(0xFF131824).copy(alpha = 0.88f)
-private val AiGold = Color(0xFFE8C678)
-private val AiGoldBright = Color(0xFFF6DE9C)
-private val AiGoldDeep = Color(0xFFB88D38)
-private val AiIce = Color(0xFF8FB8FF)
+// Obsidian Liquid Glass x Emerald palette for the redesigned Avyra AI Orb & Chat
+private val AiObsidian = Color(0xFF050506)
+private val AiSurface = Color(0xFF0D0E11)
+private val AiGlass = Color(0xFF141418).copy(alpha = 0.88f)
+private val AiGold = Color(0xFF20CE5E)
+private val AiGoldBright = Color(0xFF5BE593)
+private val AiGoldDeep = Color(0xFF0FA84A)
+private val AiIce = Color(0xFFCB80A9)
 private val AiEmerald = Color(0xFF34D399)
 private val AiError = Color(0xFFF87171)
 private val AiBorder = Color.White.copy(alpha = 0.11f)
-private val AiGoldBorder = Color(0xFFE8C678).copy(alpha = 0.45f)
+private val AiGoldBorder = Color(0xFF20CE5E).copy(alpha = 0.45f)
 
 @Composable
 fun AiAssistantHost(

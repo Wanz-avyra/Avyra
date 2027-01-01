@@ -9,7 +9,6 @@ package com.metrolist.shared.ui.components
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
-import com.metrolist.shared.ui.christmas.candyCaneBorder
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -608,13 +607,6 @@ fun YTGridItem(
                         .then(
                             if (pageArtwork == null && (item !is ArtistItem || carouselItemDrawInfo == null)) {
                                 Modifier.clip(shape)
-                            } else {
-                                Modifier
-                            },
-                        )
-                        .then(
-                            if (item !is ArtistItem && item !is PodcastItem) {
-                                Modifier.candyCaneBorder(cornerRadius = artworkCornerRadius, strokeWidth = 1.9.dp, alpha = 0.90f)
                             } else {
                                 Modifier
                             },

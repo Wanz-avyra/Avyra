@@ -326,9 +326,6 @@ import com.metrolist.shared.state.applyContentRegion
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.YouTubeSyncSnackbar
 import com.metrolist.shared.ui.assistant.AiAssistantHost
-import com.metrolist.shared.ui.christmas.ChristmasSnowAndCandyOverlay
-import com.metrolist.shared.ui.christmas.ChristmasStringLights
-import com.metrolist.shared.ui.christmas.snowCap
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.BottomSheet
 import com.metrolist.shared.ui.components.DISMISSED_ANCHOR
@@ -1971,13 +1968,6 @@ fun MetrolistApp(
                                         modifier =
                                             Modifier
                                                 .windowInsetsPadding(horizontalSystemBars.only(WindowInsetsSides.Horizontal))
-                                                .then(
-                                                    if (!isPlayerExpandedOrExpanding) {
-                                                        Modifier.snowCap(cornerRadius = 18.dp, snowHeight = 10.dp, seed = 4)
-                                                    } else {
-                                                        Modifier
-                                                    },
-                                                )
                                                 .semantics {
                                                     customActions =
                                                         listOf(
@@ -2116,29 +2106,6 @@ fun MetrolistApp(
                     LyricVideoStudioHost(
                         playerViewModel = playerViewModel,
                         playerConnection = playerConnection,
-                    )
-
-                    // Global Christmas Winterland garland lights (draped under status bar) +
-                    // non-blocking snowfall & tumbling candy canes across the whole app.
-                    if (!isPlayerExpandedOrExpanding && !usesDirectionalNavigation) {
-                        ChristmasStringLights(
-                            bulbCount = 11,
-                            sagDp = 10.dp,
-                            modifier =
-                                Modifier
-                                    .align(Alignment.TopCenter)
-                                    .fillMaxWidth()
-                                    .windowInsetsPadding(
-                                        WindowInsets.statusBars
-                                            .only(WindowInsetsSides.Top)
-                                            .union(WindowInsets.displayCutout.only(WindowInsetsSides.Top)),
-                                    )
-                                    .height(34.dp)
-                                    .zIndex(94f),
-                        )
-                    }
-                    ChristmasSnowAndCandyOverlay(
-                        modifier = Modifier.fillMaxSize().zIndex(95f),
                     )
 
                     PopupVisibility(visible = showContinuePlaybackPrompt) {

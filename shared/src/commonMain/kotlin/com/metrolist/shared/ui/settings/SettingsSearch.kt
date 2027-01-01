@@ -251,7 +251,7 @@ internal fun SearchResultRow(
     Surface(
         onClick = { onResultSelected(result.page.id, result.item?.id) },
         modifier = Modifier.fillMaxWidth(),
-        shape = connectedShape(first, last, outer = 20.dp, inner = 5.dp),
+        shape = connectedShape(first, last, outer = 14.dp, inner = 4.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Row(

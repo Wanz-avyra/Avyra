@@ -11,10 +11,6 @@ import android.widget.Toast
 import com.metrolist.shared.db.HistoryBucket
 import com.metrolist.shared.db.HistoryStatGroup
 import com.metrolist.shared.listener.ListenerStreakTiers
-import com.metrolist.shared.ui.christmas.ChristmasTheme
-import com.metrolist.shared.ui.christmas.ChristmasWinterlandBanner
-import com.metrolist.shared.ui.christmas.candyCaneBorder
-import com.metrolist.shared.ui.christmas.snowCap
 import com.metrolist.shared.ui.components.AnimatedFlame
 import java.text.DateFormatSymbols
 import java.text.SimpleDateFormat
@@ -596,7 +592,7 @@ fun ProfileScreen(
             }
             item(key = "donate") {
                 ScrollReveal {
-                    val shape = RoundedCornerShape(24.dp)
+                    val shape = RoundedCornerShape(14.dp)
                     val donateText = Color(0xFF3D2018)
                     Row(
                         modifier = Modifier.fillMaxWidth().clip(shape)
@@ -647,7 +643,7 @@ private fun SectionTitle(text: String) {
 @Composable
 private fun GroupedCard(accent: Color = MaterialTheme.colorScheme.primary, content: @Composable () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(26.dp)
+    val shape = RoundedCornerShape(14.dp)
     Surface(
         modifier = Modifier.fillMaxWidth().obsidianGlassCard(shape = shape, accent = accent),
         shape = shape,
@@ -784,11 +780,11 @@ private fun ProfileHeader(
 
     val pageBackground = MaterialTheme.colorScheme.background
     val bannerHeight = 210.dp
-    val bannerShape = RoundedCornerShape(28.dp)
+    val bannerShape = RoundedCornerShape(18.dp)
     val bannerShadow = MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)
 
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        // Clean hero card: full un-occluded Winterland banner on top, with avatar + name +
+        // Clean hero card: banner on top, with avatar + name +
         // @username + bio aligned horizontally directly beneath and flush with the banner edges.
         Box(
             modifier =
@@ -803,13 +799,12 @@ private fun ProfileHeader(
                         spotColor = Color.Black.copy(alpha = 0.42f),
                     ),
         ) {
-            if (!ChristmasTheme.ENABLED && bannerPath.isNotBlank()) {
+            if (bannerPath.isNotBlank()) {
                 Box(
                     modifier =
                         Modifier
                             .fillMaxWidth()
                             .height(bannerHeight)
-                            .candyCaneBorder(cornerRadius = 28.dp, strokeWidth = 2.4.dp)
                             .clip(bannerShape),
                 ) {
                     if (isProfileVideoPath(bannerPath) && !bannerVideoFailed) {
@@ -858,15 +853,22 @@ private fun ProfileHeader(
                         Modifier
                             .fillMaxWidth()
                             .height(bannerHeight)
-                            .candyCaneBorder(cornerRadius = 28.dp, strokeWidth = 2.5.dp)
                             .clip(bannerShape),
                 ) {
-                    ChristmasWinterlandBanner(
-                        modifier = Modifier.fillMaxSize(),
-                        showHeadlineText = false,
+                    // Gradient fallback when no custom banner is set.
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .background(
+                                Brush.verticalGradient(
+                                    colorStops =
+                                        arrayOf(
+                                            0f to MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                                            1f to MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.55f),
+                                        ),
+                                ),
+                            ),
                     )
-                    // Keep the full Winterland scene bright and vibrant; only apply a whisper of
-                    // bottom feathering so the banner blends cleanly into the page background.
                     Box(
                         Modifier
                             .fillMaxSize()
@@ -882,32 +884,12 @@ private fun ProfileHeader(
                                 ),
                             ),
                     )
-                    if (!ChristmasTheme.ENABLED) {
-                        GlassPill(
-                            text = stringResource(Res.string.profile_change_banner),
-                            icon = MetrolistIcons.Outlined.Image,
-                            onClick = onBannerClick,
-                            modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
-                        )
-                    } else {
-                        Box(
-                            modifier =
-                                Modifier
-                                    .align(Alignment.TopEnd)
-                                    .padding(12.dp)
-                                    .clip(RoundedCornerShape(50))
-                                    .background(Color.Black.copy(alpha = 0.45f))
-                                    .border(0.8.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(50))
-                                    .padding(horizontal = 10.dp, vertical = 5.dp),
-                        ) {
-                            Text(
-                                text = "Tema Natal",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = Color.White.copy(alpha = 0.90f),
-                            )
-                        }
-                    }
+                    GlassPill(
+                        text = stringResource(Res.string.profile_change_banner),
+                        icon = MetrolistIcons.Outlined.Image,
+                        onClick = onBannerClick,
+                        modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
+                    )
                 }
             }
         }
@@ -1101,7 +1083,7 @@ private fun LevelCard(
     val title = stringResource(LevelTitles[ListenerLevels.titleIndex(progress.level)])
     val tierStyle = ListenerTierStyles[ListenerLevels.titleIndex(progress.level)]
     val tagline = stringResource(Res.string.profile_level_tagline)
-    val levelShape = RoundedCornerShape(24.dp)
+    val levelShape = RoundedCornerShape(14.dp)
     Surface(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenRanks).obsidianGlassCard(shape = levelShape, accent = tierStyle.color, elevated = true),
         shape = levelShape,
@@ -1205,7 +1187,7 @@ private fun TodayListenCard(
                 .format(Date())
                 .uppercase(Locale.getDefault())
         }
-    val todayShape = RoundedCornerShape(24.dp)
+    val todayShape = RoundedCornerShape(14.dp)
     Surface(
         onClick = onClick,
         shape = todayShape,
@@ -1213,7 +1195,6 @@ private fun TodayListenCard(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .snowCap(cornerRadius = 24.dp, snowHeight = 12.dp, seed = 3)
                 .obsidianGlassCard(shape = todayShape, accent = colors.primary),
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
@@ -1314,7 +1295,7 @@ private fun WeekListenCard(
     }
     val total = weekMinutes.sum()
     val maxMinutes = weekMinutes.maxOrNull()?.coerceAtLeast(1) ?: 1
-    val weekShape = RoundedCornerShape(24.dp)
+    val weekShape = RoundedCornerShape(14.dp)
     Surface(
         onClick = onClick,
         shape = weekShape,
@@ -1401,7 +1382,7 @@ private fun WrappedProfileCard(
         }
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(14.dp),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Box(
@@ -1473,7 +1454,7 @@ private fun ListeningPatternCard(
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(14.dp)
     val counts = remember(hourly) {
         val arr = IntArray(24)
         hourly.forEach { bucket ->
@@ -1745,8 +1726,8 @@ private fun StatPill(
     onClick: () -> Unit,
 ) {
     Surface(
-        modifier = modifier.clickable(onClick = onClick).obsidianGlassCard(shape = RoundedCornerShape(20.dp)),
-        shape = RoundedCornerShape(20.dp),
+        modifier = modifier.clickable(onClick = onClick).obsidianGlassCard(shape = RoundedCornerShape(14.dp)),
+        shape = RoundedCornerShape(14.dp),
         color = Color.Transparent,
     ) {
         Row(
@@ -1793,7 +1774,7 @@ private fun MissionsCard() {
     val claimed = ListeningTracker.missionClaimed()
     val context = LocalContext.current
     val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(14.dp)
     Surface(
         modifier = Modifier.fillMaxWidth().obsidianGlassCard(shape = shape, accent = colors.tertiary),
         shape = shape,
@@ -2075,17 +2056,8 @@ private fun EditProfileDialog(
                         TextButton(onClick = pickAvatar) {
                             Text(stringResource(Res.string.profile_change_photo))
                         }
-                        TextButton(
-                            onClick = pickBanner,
-                            enabled = !ChristmasTheme.ENABLED,
-                        ) {
-                            Text(
-                                if (ChristmasTheme.ENABLED) {
-                                    "Banner dikunci (Tema Natal)"
-                                } else {
-                                    stringResource(Res.string.profile_change_banner)
-                                },
-                            )
+                        TextButton(onClick = pickBanner) {
+                            Text(stringResource(Res.string.profile_change_banner))
                         }
                     }
                 }
@@ -2096,35 +2068,9 @@ private fun EditProfileDialog(
                             .height(72.dp)
                             .clip(RoundedCornerShape(14.dp))
                             .background(Color(colorLong).copy(alpha = 0.35f))
-                            .then(
-                                if (!ChristmasTheme.ENABLED) {
-                                    Modifier.clickable(onClick = pickBanner)
-                                } else {
-                                    Modifier.candyCaneBorder(cornerRadius = 14.dp, strokeWidth = 1.8.dp)
-                                },
-                            ),
+                            .clickable(onClick = pickBanner),
                 ) {
-                    if (ChristmasTheme.ENABLED) {
-                        ChristmasWinterlandBanner(
-                            modifier = Modifier.fillMaxSize(),
-                            showHeadlineText = false,
-                        )
-                        Box(
-                            modifier =
-                                Modifier
-                                    .align(Alignment.Center)
-                                    .clip(RoundedCornerShape(50))
-                                    .background(Color.Black.copy(alpha = 0.55f))
-                                    .padding(horizontal = 12.dp, vertical = 4.dp),
-                        ) {
-                            Text(
-                                text = "Terkunci selama Tema Natal",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = Color.White,
-                            )
-                        }
-                    } else if (bannerPath.isNotBlank()) {
+                    if (bannerPath.isNotBlank()) {
                         if (isProfileVideoPath(bannerPath)) {
                             AnimatedCoverVideo(
                                 url = Uri.fromFile(File(bannerPath)).toString(),
@@ -2202,7 +2148,7 @@ private fun ProfileStatsCard(
     uniqueSongs: Int,
     uniqueArtists: Int,
 ) {
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(14.dp)
     val divider = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
     Surface(
         shape = shape,

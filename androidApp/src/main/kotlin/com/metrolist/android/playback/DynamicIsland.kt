@@ -50,7 +50,6 @@ import com.metrolist.android.MainActivity
 import com.metrolist.android.R
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
-import com.metrolist.shared.ui.christmas.ChristmasTheme
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
@@ -267,7 +266,6 @@ object DynamicIsland {
         private val pillRow: LinearLayout
         private val pillContainer: FrameLayout
         private val effectView: PillEffectView
-        private val christmasOverlay: ChristmasPillOverlayView?
         private var longPressed = false
         private val longPressRunnable =
             Runnable {
@@ -478,22 +476,6 @@ object DynamicIsland {
                     topMargin = -dp(context, 60f)
                 },
             )
-
-            // Zero-allocation static Christmas overlay (candy-cane border + snowdrift + mini holly).
-            christmasOverlay =
-                if (ChristmasTheme.ENABLED) {
-                    ChristmasPillOverlayView(context).also { overlay ->
-                        pillContainer.addView(
-                            overlay,
-                            LayoutParams(
-                                ViewGroup.LayoutParams.MATCH_PARENT,
-                                ViewGroup.LayoutParams.MATCH_PARENT,
-                            ),
-                        )
-                    }
-                } else {
-                    null
-                }
 
         }
 
@@ -1088,9 +1070,6 @@ object DynamicIsland {
             pillContainer.background?.alpha = opacity * 255 / 100
             glossViews.forEach { it.visibility = if (style == 1) View.VISIBLE else View.GONE }
             pillEqualizer.setBarColor(if (style == 1) Color.rgb(245, 168, 130) else Color.WHITE)
-            christmasOverlay?.setCornerRadiusPx(
-                if (style == 0) nominalPillHeightPx() / 2f else currentCornerPx,
-            )
             if (style == 2) loadArtworkBackgroundIfNeeded()
         }
 
@@ -1714,187 +1693,12 @@ object DynamicIsland {
         }
     }
 
-    /**
-     * Static zero-allocation Christmas Winterland overlay inside the Dynamic Island pill:
-     * - Diagonal red-and-white candy-cane border (1 repeating LinearGradient GPU draw call)
-     * - Fluffy snowdrift cap nestled along the top inner lip of the pill
-     * - Miniature pine leaves & red holly berries on the top-right curve
-     * - Zero extra animation timers or frame wakeups (0% battery/CPU overhead!)
-     */
-    private class ChristmasPillOverlayView(context: Context) : View(context) {
-        private val density = context.resources.displayMetrics.density
-        private val borderStrokePx = 1.9f * density
-        private val borderPaint =
-            Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                style = Paint.Style.STROKE
-                strokeWidth = borderStrokePx
-            }
-        private val snowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-        private val snowShadowPaint =
-            Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                style = Paint.Style.FILL
-                color = Color.argb(90, 10, 20, 38)
-            }
-        private val accentPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-        private val snowPath = android.graphics.Path()
-        private val leafPath = android.graphics.Path()
-        private val borderRect = android.graphics.RectF()
-        private var cornerPx = 21f * density
-        private var lastW = 0
-        private var lastH = 0
-        private var lastCorner = -1f
-
-        init {
-            isClickable = false
-            isFocusable = false
-            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
-            val period = 9f * density
-            val candyRed = Color.rgb(229, 57, 53)
-            val candyWhite = Color.rgb(255, 251, 244)
-            borderPaint.shader =
-                android.graphics.LinearGradient(
-                    0f,
-                    0f,
-                    period,
-                    period,
-                    intArrayOf(candyRed, candyRed, candyWhite, candyWhite, candyRed),
-                    floatArrayOf(0f, 0.48f, 0.50f, 0.98f, 1f),
-                    android.graphics.Shader.TileMode.REPEAT,
-                )
-        }
-
-        fun setCornerRadiusPx(radiusPx: Float) {
-            if (radiusPx != cornerPx) {
-                cornerPx = radiusPx
-                rebuildCache(width, height)
-                invalidate()
-            }
-        }
-
-        override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-            super.onSizeChanged(w, h, oldw, oldh)
-            rebuildCache(w, h)
-        }
-
-        private fun rebuildCache(w: Int, h: Int) {
-            if (w <= 0 || h <= 0) return
-            if (w == lastW && h == lastH && cornerPx == lastCorner) return
-            lastW = w
-            lastH = h
-            lastCorner = cornerPx
-
-            val half = borderStrokePx * 0.5f
-            borderRect.set(half, half, w - half, h - half)
-
-            val wf = w.toFloat()
-            val sh = 4.6f * density
-            val startX = (cornerPx * 0.58f).coerceIn(10f * density, wf * 0.2f)
-            val endX = (wf - startX).coerceAtLeast(startX + 12f * density)
-            val span = endX - startX
-            val segments = 5
-            val segW = span / segments
-
-            snowPath.reset()
-            snowPath.moveTo(startX, half)
-            snowPath.lineTo(endX, half)
-            for (i in segments - 1 downTo 0) {
-                val x0 = startX + i * segW
-                val xMid = x0 + segW * 0.5f
-                val drip = sh * (0.65f + 0.42f * kotlin.math.abs(kotlin.math.sin((i + 1) * 1.9f)))
-                snowPath.quadTo(xMid, half + drip, x0, half + sh * 0.36f)
-            }
-            snowPath.close()
-
-            snowPaint.shader =
-                android.graphics.LinearGradient(
-                    0f,
-                    0f,
-                    0f,
-                    half + sh * 1.15f,
-                    intArrayOf(
-                        Color.rgb(252, 254, 255),
-                        Color.rgb(221, 231, 245),
-                        Color.rgb(180, 200, 228),
-                    ),
-                    floatArrayOf(0f, 0.62f, 1f),
-                    android.graphics.Shader.TileMode.CLAMP,
-                )
-        }
-
-        override fun onDraw(canvas: Canvas) {
-            super.onDraw(canvas)
-            val w = width
-            val h = height
-            if (w <= 0 || h <= 0) return
-
-            val maxR = minOf(w, h) * 0.5f
-            val r = cornerPx.coerceAtMost(maxR)
-
-            // 1. Subtle inner shadow beneath snowdrift
-            canvas.save()
-            canvas.translate(0f, 1.1f * density)
-            canvas.drawPath(snowPath, snowShadowPaint)
-            canvas.restore()
-
-            // 2. Fluffy snowdrift along top inner rim
-            canvas.drawPath(snowPath, snowPaint)
-
-            // 3. Tiny holly leaves & red berries on the top-right curve
-            val hx = (w - (cornerPx * 0.72f).coerceIn(13f * density, 26f * density))
-            val hy = borderStrokePx + 3.2f * density
-            val leafLen = 5.4f * density
-            val leafH = 2.6f * density
-            accentPaint.color = Color.rgb(32, 160, 92)
-            leafPath.reset()
-            leafPath.moveTo(hx, hy)
-            leafPath.quadTo(hx - leafLen * 0.55f, hy - leafH, hx - leafLen, hy + leafH * 0.35f)
-            leafPath.quadTo(hx - leafLen * 0.45f, hy + leafH * 0.9f, hx, hy)
-            leafPath.close()
-            canvas.drawPath(leafPath, accentPaint)
-
-            leafPath.reset()
-            leafPath.moveTo(hx, hy)
-            leafPath.quadTo(hx + leafLen * 0.55f, hy - leafH, hx + leafLen, hy + leafH * 0.35f)
-            leafPath.quadTo(hx + leafLen * 0.45f, hy + leafH * 0.9f, hx, hy)
-            leafPath.close()
-            canvas.drawPath(leafPath, accentPaint)
-
-            accentPaint.color = Color.rgb(239, 68, 68)
-            val br = 1.65f * density
-            canvas.drawCircle(hx - 1.1f * density, hy + 0.5f * density, br, accentPaint)
-            canvas.drawCircle(hx + 1.4f * density, hy + 0.2f * density, br * 0.92f, accentPaint)
-            accentPaint.color = Color.argb(185, 255, 255, 255)
-            canvas.drawCircle(hx - 1.6f * density, hy - 0.1f * density, br * 0.35f, accentPaint)
-
-            // 4. Tiny snow-frost sparkle dots on top-left
-            accentPaint.color = Color.argb(210, 255, 255, 255)
-            val lx = (cornerPx * 0.72f).coerceIn(13f * density, 26f * density)
-            canvas.drawCircle(lx, borderStrokePx + 4.4f * density, 1.15f * density, accentPaint)
-            canvas.drawCircle(lx + 5.2f * density, borderStrokePx + 3.0f * density, 0.85f * density, accentPaint)
-
-            // 5. Repeating diagonal candy-cane striped capsule border (1 GPU draw call!)
-            canvas.drawRoundRect(
-                borderRect,
-                (r - borderStrokePx * 0.5f).coerceAtLeast(0f),
-                (r - borderStrokePx * 0.5f).coerceAtLeast(0f),
-                borderPaint,
-            )
-        }
-    }
-
     private class EqualizerView(context: Context) : View(context) {
         private val paint =
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = Color.WHITE
                 strokeCap = Paint.Cap.ROUND
             }
-        private val christmasColors =
-            intArrayOf(
-                Color.rgb(255, 82, 82),   // Candy Red
-                Color.WHITE,              // Snow White
-                Color.rgb(52, 211, 153),  // Pine Emerald
-                Color.rgb(255, 213, 79),  // Warm Gold
-            )
         private val densities = floatArrayOf(0.55f, 1f, 0.75f, 0.9f)
         private val levels = FloatArray(densities.size) { 0.25f }
         private var playing = false
@@ -1979,9 +1783,6 @@ object DynamicIsland {
             paint.strokeWidth = barWidth
             val alphaInt = if (playing) 255 else 165
             for (i in 0 until bars) {
-                if (ChristmasTheme.ENABLED) {
-                    paint.color = christmasColors[i % christmasColors.size]
-                }
                 paint.alpha = alphaInt
                 val barHeight = (h * levels[i] * densities[i]).coerceAtLeast(barWidth * 1.2f).coerceAtMost(h)
                 val x = gap * 0.5f + i * gap * 2f

@@ -61,9 +61,6 @@ import com.metrolist.shared.generated.resources.dynamic_island_length
 import com.metrolist.shared.generated.resources.dynamic_island_offset_x
 import com.metrolist.shared.generated.resources.dynamic_island_offset_y
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.ui.christmas.ChristmasTheme
-import com.metrolist.shared.ui.christmas.candyCaneBorder
-import com.metrolist.shared.ui.christmas.snowCap
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -412,24 +409,10 @@ internal fun DynamicIslandPreviewSetting(onSettingValueChanged: () -> Unit) {
                         )
                         .width(widthDp.dp)
                         .height(pillHeight)
-                        .then(
-                            if (ChristmasTheme.ENABLED) {
-                                Modifier.snowCap(cornerRadius = effectCorner.dp, snowHeight = 8.dp, seed = 9)
-                            } else {
-                                Modifier
-                            },
-                        )
                         .clip(pillShape)
                         .background(pillBackground)
                         .then(
                             when {
-                                ChristmasTheme.ENABLED ->
-                                    Modifier.candyCaneBorder(
-                                        cornerRadius = effectCorner.dp,
-                                        strokeWidth = 1.9.dp,
-                                        alpha = 0.94f,
-                                    )
-
                                 effectEnabled && effectStyle == 1 ->
                                     Modifier.border(
                                         (1.6f + effectReach / 32f * 2.6f).dp,
@@ -725,11 +708,7 @@ private fun DynamicIslandPreviewEqualizer(barColor: Color) {
                         .height((3 + 10 * level).dp)
                         .clip(RoundedCornerShape(2.dp))
                         .background(
-                            if (ChristmasTheme.ENABLED) {
-                                ChristmasTheme.EqualizerColors[index % ChristmasTheme.EqualizerColors.size]
-                            } else {
-                                barColor
-                            },
+                            barColor,
                         ),
             )
         }

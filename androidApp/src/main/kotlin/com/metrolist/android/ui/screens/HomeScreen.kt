@@ -128,6 +128,8 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import com.metrolist.android.ui.screens.settings.BirthdayBanner
+import com.metrolist.android.ui.screens.settings.BirthdayCountdownChip
+import com.metrolist.android.ui.screens.settings.daysUntilBirthday
 import com.metrolist.android.ui.screens.settings.isBirthdayToday
 import com.metrolist.android.ui.screens.settings.birthdayDisplayName
 
@@ -380,6 +382,13 @@ fun HomeScreen(
                 if (isBirthdayToday()) {
                     item(key = "birthday_banner") {
                         BirthdayBanner(name = birthdayDisplayName())
+                    }
+                } else {
+                    val daysUntil = daysUntilBirthday()
+                    if (daysUntil in 1..30) {
+                        item(key = "birthday_countdown") {
+                            BirthdayCountdownChip(days = daysUntil)
+                        }
                     }
                 }
                 if (isTv) {

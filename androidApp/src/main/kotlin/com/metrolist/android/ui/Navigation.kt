@@ -49,6 +49,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
+import com.metrolist.shared.ui.icons.IosTabIcons
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.AdaptiveLayout
 import com.metrolist.shared.ui.navigation.AdaptiveNavigationItem
@@ -84,11 +85,11 @@ val Screen.labelRes: StringResource?
 val Screen.icon: ImageVector?
     get() =
         when (this) {
-            Screen.Home -> MetrolistIcons.Outlined.Home
-            Screen.Library -> MetrolistIcons.Outlined.LibraryMusic
-            Screen.Search -> MetrolistIcons.Outlined.Search
+            Screen.Home -> IosTabIcons.House
+            Screen.Library -> IosTabIcons.MusicNoteList
+            Screen.Search -> IosTabIcons.Magnifier
             Screen.Settings -> MetrolistIcons.Outlined.Settings
-            Screen.Profile -> MetrolistIcons.Outlined.Person
+            Screen.Profile -> IosTabIcons.PersonCircle
             Screen.History -> MetrolistIcons.Outlined.History
             Screen.Statistics -> MetrolistIcons.Outlined.SsidChart
             Screen.ListenTogether -> MetrolistIcons.Outlined.Group
@@ -98,12 +99,12 @@ val Screen.icon: ImageVector?
 val Screen.iconFilled: ImageVector?
     get() =
         when (this) {
-            Screen.Home -> MetrolistIcons.Filled.Home
-            Screen.Library -> MetrolistIcons.Filled.LibraryMusic
-            Screen.Search -> MetrolistIcons.Filled.Search
+            Screen.Home -> IosTabIcons.HouseFill
+            Screen.Library -> IosTabIcons.MusicNoteList
+            Screen.Search -> IosTabIcons.Magnifier
             Screen.EasterEgg -> MetrolistIcons.Filled.QuestionMark
             Screen.Settings -> MetrolistIcons.Filled.Settings
-            Screen.Profile -> MetrolistIcons.Filled.Person
+            Screen.Profile -> IosTabIcons.PersonCircleFill
             Screen.History -> MetrolistIcons.Filled.History
             Screen.Statistics -> MetrolistIcons.Filled.SsidChart
             Screen.ListenTogether -> MetrolistIcons.Outlined.Group
@@ -260,7 +261,6 @@ private fun floatingNavigationItems(): List<Screen> =
         if (Settings.shared.showBottomNavSearch) add(Screen.Search)
         if (Settings.shared.showBottomNavLibrary) add(Screen.Library)
         if (Settings.shared.listenTogetherEnabled && !Settings.shared.showBottomNavLibrary) add(Screen.ListenTogether)
-        add(Screen.Settings)
         add(Screen.Profile)
     }
 

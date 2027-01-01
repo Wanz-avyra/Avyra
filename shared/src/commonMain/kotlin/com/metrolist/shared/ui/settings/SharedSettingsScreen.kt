@@ -11,9 +11,9 @@
 
 package com.metrolist.shared.ui.settings
 
-import com.metrolist.shared.ui.christmas.candyCaneBorder
-import com.metrolist.shared.ui.christmas.snowCap
 import com.metrolist.shared.ui.components.lyrics.LyricVideoStudioController
+import com.metrolist.shared.ui.components.obsidianGlassCard
+import com.metrolist.shared.ui.theme.Aureon
 import com.metrolist.shared.ui.components.SubpageHeader
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -764,17 +764,7 @@ private fun SettingsHomeList(
                         Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp)
-                            .snowCap(cornerRadius = 22.dp, snowHeight = 8.dp, seed = 11)
-                            .candyCaneBorder(cornerRadius = 22.dp, strokeWidth = 1.6.dp, alpha = 0.85f)
-                            .clip(RoundedCornerShape(22.dp))
-                            .background(
-                                Brush.horizontalGradient(
-                                    listOf(
-                                        Color(0xFF1A1610),
-                                        Color(0xFF131622),
-                                    ),
-                                ),
-                            )
+                            .obsidianGlassCard(shape = RoundedCornerShape(22.dp), accent = Aureon.Green)
                             .clickable { LyricVideoStudioController.open() }
                             .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -785,14 +775,14 @@ private fun SettingsHomeList(
                             Modifier
                                 .size(42.dp)
                                 .clip(RoundedCornerShape(13.dp))
-                                .background(Color(0xFFE8C678).copy(alpha = 0.18f))
-                                .border(1.dp, Color(0xFFE8C678).copy(alpha = 0.55f), RoundedCornerShape(13.dp)),
+                                .background(Aureon.Green.copy(alpha = 0.18f))
+                                .border(1.dp, Aureon.Green.copy(alpha = 0.55f), RoundedCornerShape(13.dp)),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
                             imageVector = MetrolistIcons.Outlined.AutoAwesome,
                             contentDescription = null,
-                            tint = Color(0xFFE8C678),
+                            tint = Aureon.Green,
                             modifier = Modifier.size(21.dp),
                         )
                     }
@@ -808,14 +798,14 @@ private fun SettingsHomeList(
                                 modifier =
                                     Modifier
                                         .clip(RoundedCornerShape(50))
-                                        .background(Color(0xFFE8C678))
+                                        .background(Aureon.Green)
                                         .padding(horizontal = 7.dp, vertical = 1.dp),
                             ) {
                                 Text(
                                     text = "BARU",
                                     fontSize = 9.sp,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = Color(0xFF161108),
+                                    color = Aureon.OnPeach,
                                 )
                             }
                         }
@@ -829,7 +819,7 @@ private fun SettingsHomeList(
                     Icon(
                         imageVector = MetrolistIcons.Outlined.ChevronRight,
                         contentDescription = null,
-                        tint = Color(0xFFE8C678),
+                        tint = Aureon.Green,
                         modifier = Modifier.size(20.dp),
                     )
                 }
@@ -1253,11 +1243,10 @@ private fun SettingsDashboardUpdate(
     summary: String?,
     onPageSelected: (SettingsPageId) -> Unit,
 ) {
-    val shape = RoundedCornerShape(22.dp)
+    val shape = RoundedCornerShape(14.dp)
     Row(
-        modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh, shape)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f), shape)
+        modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth()
+            .liquidGlass(shape = shape, tintAlpha = 0.10f)
             .clickable { onPageSelected(page.id) }.padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -1282,15 +1271,14 @@ private fun SettingsDashboardCategories(
     val categories = SettingsDashboardTileIds.mapNotNull { registry[it] }
     if (categories.isEmpty()) return
     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(stringResource(Res.string.settings_dashboard_categories), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp, bottom = 2.dp))
+        Text(stringResource(Res.string.settings_dashboard_categories).uppercase(), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp, bottom = 2.dp))
         categories.chunked(4).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { page ->
-                    val shape = RoundedCornerShape(18.dp)
+                    val shape = RoundedCornerShape(14.dp)
                     Column(
-                        modifier = Modifier.weight(1f).height(92.dp).clip(shape)
-                            .background(MaterialTheme.colorScheme.surfaceContainerHigh, shape)
-                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f), shape)
+                        modifier = Modifier.weight(1f).height(92.dp)
+                            .liquidGlass(shape = shape, tintAlpha = 0.10f)
                             .clickable { onPageSelected(page.id) }.padding(horizontal = 3.dp, vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
@@ -1313,11 +1301,10 @@ private fun SettingsDashboardPersonalize(
     customIcon: (@Composable (Color) -> Unit)?,
     onPageSelected: (SettingsPageId) -> Unit,
 ) {
-    val shape = RoundedCornerShape(22.dp)
+    val shape = RoundedCornerShape(14.dp)
     Row(
-        modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh, shape)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f), shape)
+        modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth()
+            .liquidGlass(shape = shape, tintAlpha = 0.10f)
             .clickable { onPageSelected(page.id) }.padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -1356,7 +1343,7 @@ private fun SettingsRootGroup(
                 Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
-                    .liquidGlass(RoundedCornerShape(20.dp), tintAlpha = 0.28f),
+                    .liquidGlass(RoundedCornerShape(14.dp), tintAlpha = 0.10f),
         ) {
             var renderedAny = false
             pages.forEachIndexed { index, pageId ->
@@ -1477,24 +1464,21 @@ internal fun SettingsItemGroup(
     Column(modifier = Modifier.fillMaxWidth().alpha(if (group.enabled) 1f else 0.6f)) {
         if (showHeading && group.title.isNotBlank()) {
             Column(
-                modifier = Modifier.padding(start = horizontalPadding + 4.dp, end = horizontalPadding * 2, bottom = 9.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier.padding(start = horizontalPadding + 4.dp, end = horizontalPadding + 4.dp, bottom = 7.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.size(width = 4.dp, height = 14.dp).background(MaterialTheme.colorScheme.primary, CircleShape))
-                    Text(
-                        text = group.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.semantics { heading() },
-                    )
-                }
+                Text(
+                    text = group.title.uppercase(),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.semantics { heading() },
+                )
                 group.description?.let {
                     Text(
                         it,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
                     )
                 }
             }
@@ -1506,10 +1490,7 @@ internal fun SettingsItemGroup(
                     Modifier
                         .fillMaxWidth()
                         .padding(horizontal = horizontalPadding)
-                        .snowCap(cornerRadius = 26.dp, snowHeight = 9.dp, seed = 6)
-                        .candyCaneBorder(cornerRadius = 26.dp, strokeWidth = 1.6.dp, alpha = 0.78f)
-                        .clip(RoundedCornerShape(26.dp))
-                        .background(MaterialTheme.colorScheme.settingsRowContainerColor()),
+                        .liquidGlass(shape = RoundedCornerShape(14.dp), tintAlpha = 0.10f),
             ) {
                 group.items.forEachIndexed { index, item ->
                     SettingsItemRow(
@@ -1525,7 +1506,7 @@ internal fun SettingsItemGroup(
                         HorizontalDivider(
                             modifier =
                                 Modifier.padding(
-                                    start = if (group.items.any { it.icon != null }) 72.dp else 16.dp,
+                                    start = if (group.items.any { it.icon != null }) 58.dp else 16.dp,
                                     end = 16.dp,
                                 ),
                             thickness = 1.dp,
@@ -1604,7 +1585,7 @@ private fun SettingsItemRow(
     }
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
-    val shape = if (grouped) RoundedCornerShape(0.dp) else connectedShape(first, last, 24.dp, 8.dp)
+    val shape = if (grouped) RoundedCornerShape(0.dp) else connectedShape(first, last, 14.dp, 4.dp)
     val background by animateColorAsState(
         targetValue =
             if (highlighted) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.settingsRowContainerColor(pressed),
@@ -1638,10 +1619,17 @@ private fun SettingsItemRow(
                 Modifier
                     .bringIntoViewRequester(bringIntoViewRequester)
                     .fillMaxWidth()
-                    .heightIn(min = if (grouped) 60.dp else 72.dp)
+                    .heightIn(min = if (grouped) 54.dp else 60.dp)
                     .clip(shape)
-                    .background(if (grouped && !highlighted) Color.Transparent else background)
-                    .border(if (grouped) 0.dp else SettingsCardOutline, if (highlighted) MaterialTheme.colorScheme.primary.copy(alpha = 0.65f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.48f), shape)
+                    .then(
+                        if (grouped && !highlighted) {
+                            Modifier
+                        } else if (highlighted) {
+                            Modifier.background(background)
+                        } else {
+                            Modifier.liquidGlass(shape = shape, tintAlpha = 0.10f)
+                        },
+                    )
                     .focusOutline(shape)
                     .then(
                         if (item.control == SettingsControl.SWITCH && item.checked != null) {
@@ -1677,8 +1665,8 @@ private fun SettingsItemRow(
                 Box(
                     modifier =
                         Modifier
-                            .size(42.dp)
-                            .clip(RoundedCornerShape(15.dp))
+                            .size(36.dp)
+                            .clip(RoundedCornerShape(10.dp))
                             .background(
                                 Brush.horizontalGradient(
                                     listOf(
@@ -1819,7 +1807,7 @@ private fun NavigationPaneItem(
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 64.dp)
-                .clip(connectedShape(first, last, outer = 20.dp, inner = 5.dp))
+                .clip(connectedShape(first, last, outer = 14.dp, inner = 4.dp))
                 .background(background)
                 .selectable(selected = selected, role = Role.Tab, onClick = onClick)
                 .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -1851,8 +1839,8 @@ private fun NavigationPaneItem(
     }
 }
 
-// Settings rows are individual outlined cards, like the reference design, not connected segments.
-private val SettingsCardShape = RoundedCornerShape(22.dp)
+// iOS inset-grouped geometry: 14dp concentric radius with 4dp inner corners.
+private val SettingsCardShape = RoundedCornerShape(14.dp)
 private val SettingsCardOutline = 1.dp
 
 internal fun connectedShape(

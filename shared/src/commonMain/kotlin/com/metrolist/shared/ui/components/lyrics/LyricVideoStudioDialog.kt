@@ -1,5 +1,5 @@
 /**
- * Avyra Studio Video Lirik (Redesigned Obsidian Liquid Glass × Gold Edition)
+ * Avyra Studio Video Lirik (Obsidian Liquid Glass × Emerald Edition)
  *
  * Full-screen interactive editor using the FULL song & ALL synced lyrics:
  * - Selectable export duration (15d / 30d / 60d / Full Lagu) + Start & Duration sliders
@@ -7,6 +7,9 @@
  * - Vocal-synced flowing WHITE karaoke fill animation across every word/syllable
  * - 11 distinct visual styles with live animated preview + scrub bar
  * - Sticky bottom Cancel / Render MP4 bar with live progress state
+ *
+ * Redesigned on the Avyra Obsidian Liquid Glass system: smoked-glass panels,
+ * emerald-neon primary accent with a rose secondary glow, and crisp hairline rims.
  */
 
 package com.metrolist.shared.ui.components.lyrics
@@ -113,14 +116,14 @@ import kotlin.math.floor
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-private val StudioBg = Color(0xFF07080B)
-private val StudioSurface = Color(0xFF12141B)
-private val StudioGlass = Color(0xFF181C26).copy(alpha = 0.88f)
+private val StudioBg = Color(0xFF050506)
+private val StudioSurface = Color(0xFF101013)
+private val StudioGlass = Color(0xFF16161A).copy(alpha = 0.88f)
 private val StudioCardBorder = Color.White.copy(alpha = 0.11f)
-private val StudioGold = Color(0xFFE8C678)
-private val StudioGoldSoft = Color(0xFFE8C678).copy(alpha = 0.18f)
-private val StudioGoldDark = Color(0xFF161108)
-private val StudioIce = Color(0xFF8FB8FF)
+private val StudioAccent = Color(0xFF20CE5E)
+private val StudioAccentSoft = Color(0xFF20CE5E).copy(alpha = 0.18f)
+private val StudioOnAccent = Color(0xFF03130A)
+private val StudioRose = Color(0xFFCB80A9)
 
 /**
  * Isolated null-safe bitmap image wrapper to avoid ImageKt.Image-5h-nEew / BitmapPainter-QZhYCtY$default
@@ -466,13 +469,13 @@ fun LyricVideoStudioDialog(
                                 modifier =
                                     Modifier
                                         .clip(RoundedCornerShape(50))
-                                        .background(StudioGoldSoft)
-                                        .border(0.7.dp, StudioGold.copy(alpha = 0.50f), RoundedCornerShape(50))
+                                        .background(StudioAccentSoft)
+                                        .border(0.7.dp, StudioAccent.copy(alpha = 0.50f), RoundedCornerShape(50))
                                         .padding(horizontal = 6.dp, vertical = 1.5.dp),
                             ) {
                                 Text(
                                     text = if (cleanEntries.isNotEmpty()) "${cleanEntries.size} BARIS" else "NO LYRICS",
-                                    color = StudioGold,
+                                    color = StudioAccent,
                                     fontSize = 8.5.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     letterSpacing = 0.5.sp,
@@ -534,7 +537,7 @@ fun LyricVideoStudioDialog(
                                 Modifier
                                     .size(7.dp)
                                     .clip(CircleShape)
-                                    .background(if (isPreviewPlaying) Color(0xFF34D399) else StudioGold),
+                                    .background(if (isPreviewPlaying) Color(0xFF34D399) else StudioAccent),
                         )
                         Text(
                             text =
@@ -564,7 +567,7 @@ fun LyricVideoStudioDialog(
                                 modifier =
                                     Modifier
                                         .clip(RoundedCornerShape(50))
-                                        .background(if (selected) StudioGold else Color.Transparent)
+                                        .background(if (selected) StudioAccent else Color.Transparent)
                                         .clickable(enabled = !busy) {
                                             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                             selectedAspect = aspect
@@ -573,7 +576,7 @@ fun LyricVideoStudioDialog(
                             ) {
                                 Text(
                                     text = aspect.id,
-                                    color = if (selected) StudioGoldDark else Color.White.copy(alpha = 0.72f),
+                                    color = if (selected) StudioOnAccent else Color.White.copy(alpha = 0.72f),
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                 )
@@ -600,7 +603,7 @@ fun LyricVideoStudioDialog(
                                 modifier =
                                     Modifier
                                         .clip(RoundedCornerShape(50))
-                                        .background(if (selected) StudioGold else Color.Transparent)
+                                        .background(if (selected) StudioAccent else Color.Transparent)
                                         .clickable(enabled = !busy) {
                                             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                             selectedFps = fpsOption
@@ -609,7 +612,7 @@ fun LyricVideoStudioDialog(
                             ) {
                                 Text(
                                     text = "${fpsOption} fps",
-                                    color = if (selected) StudioGoldDark else Color.White.copy(alpha = 0.72f),
+                                    color = if (selected) StudioOnAccent else Color.White.copy(alpha = 0.72f),
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                 )
@@ -619,7 +622,7 @@ fun LyricVideoStudioDialog(
                             modifier =
                                 Modifier
                                     .clip(RoundedCornerShape(50))
-                                    .background(if (showIntro) StudioGold else Color.Transparent)
+                                    .background(if (showIntro) StudioAccent else Color.Transparent)
                                     .clickable(enabled = !busy) {
                                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                         showIntro = !showIntro
@@ -628,7 +631,7 @@ fun LyricVideoStudioDialog(
                         ) {
                             Text(
                                 text = "Intro",
-                                color = if (showIntro) StudioGoldDark else Color.White.copy(alpha = 0.72f),
+                                color = if (showIntro) StudioOnAccent else Color.White.copy(alpha = 0.72f),
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.ExtraBold,
                             )
@@ -637,7 +640,7 @@ fun LyricVideoStudioDialog(
                             modifier =
                                 Modifier
                                     .clip(RoundedCornerShape(50))
-                                    .background(if (highRes) StudioGold else Color.Transparent)
+                                    .background(if (highRes) StudioAccent else Color.Transparent)
                                     .clickable(enabled = !busy) {
                                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                         highRes = !highRes
@@ -646,7 +649,7 @@ fun LyricVideoStudioDialog(
                         ) {
                             Text(
                                 text = if (highRes) "1080p" else "720p",
-                                color = if (highRes) StudioGoldDark else Color.White.copy(alpha = 0.72f),
+                                color = if (highRes) StudioOnAccent else Color.White.copy(alpha = 0.72f),
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.ExtraBold,
                             )
@@ -778,7 +781,7 @@ fun LyricVideoStudioDialog(
                             Modifier
                                 .size(38.dp)
                                 .clip(CircleShape)
-                                .background(Brush.linearGradient(listOf(Color(0xFFF6D98B), StudioGold)))
+                                .background(Brush.linearGradient(listOf(Color(0xFF4AE38A), StudioAccent)))
                                 .clickable {
                                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     togglePreviewPlay()
@@ -788,7 +791,7 @@ fun LyricVideoStudioDialog(
                         Icon(
                             imageVector = if (isPreviewPlaying) MetrolistIcons.Filled.Pause else MetrolistIcons.Filled.PlayArrow,
                             contentDescription = if (isPreviewPlaying) "Jeda" else "Putar",
-                            tint = StudioGoldDark,
+                            tint = StudioOnAccent,
                             modifier = Modifier.size(20.dp),
                         )
                     }
@@ -837,7 +840,7 @@ fun LyricVideoStudioDialog(
                             )
                             Text(
                                 text = "${formatStudioTime(safeStartMs)} – ${formatStudioTime(safeEndMs)}",
-                                color = StudioGold,
+                                color = StudioAccent,
                                 fontSize = 9.8.sp,
                                 fontWeight = FontWeight.SemiBold,
                             )
@@ -896,10 +899,10 @@ fun LyricVideoStudioDialog(
                                     Modifier
                                         .weight(1f)
                                         .clip(RoundedCornerShape(12.dp))
-                                        .background(if (selected) StudioGold.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.04f))
+                                        .background(if (selected) StudioAccent.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.04f))
                                         .border(
                                             width = if (selected) 1.dp else 0.7.dp,
-                                            color = if (selected) StudioGold.copy(alpha = 0.75f) else StudioCardBorder,
+                                            color = if (selected) StudioAccent.copy(alpha = 0.75f) else StudioCardBorder,
                                             shape = RoundedCornerShape(12.dp),
                                         )
                                         .clickable {
@@ -911,7 +914,7 @@ fun LyricVideoStudioDialog(
                             ) {
                                 Text(
                                     text = label,
-                                    color = if (selected) StudioGold else Color.White.copy(alpha = 0.70f),
+                                    color = if (selected) StudioAccent else Color.White.copy(alpha = 0.70f),
                                     fontSize = 11.5.sp,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1,
@@ -989,10 +992,10 @@ fun LyricVideoStudioDialog(
                                                     Modifier
                                                         .weight(1f)
                                                         .clip(RoundedCornerShape(10.dp))
-                                                        .background(if (isSelected) StudioGold else Color.White.copy(alpha = 0.06f))
+                                                        .background(if (isSelected) StudioAccent else Color.White.copy(alpha = 0.06f))
                                                         .border(
                                                             0.9.dp,
-                                                            if (isSelected) StudioGold else StudioCardBorder,
+                                                            if (isSelected) StudioAccent else StudioCardBorder,
                                                             RoundedCornerShape(10.dp),
                                                         )
                                                         .clickable(enabled = !busy) {
@@ -1021,7 +1024,7 @@ fun LyricVideoStudioDialog(
                                             ) {
                                                 Text(
                                                     text = preset.label,
-                                                    color = if (isSelected) StudioGoldDark else Color.White.copy(alpha = 0.88f),
+                                                    color = if (isSelected) StudioOnAccent else Color.White.copy(alpha = 0.88f),
                                                     fontSize = 11.sp,
                                                     fontWeight = FontWeight.Bold,
                                                     maxLines = 1,
@@ -1049,7 +1052,7 @@ fun LyricVideoStudioDialog(
                                             },
                                             onValueChangeFinished = { if (hasLiveAudio) onSeekAudio?.invoke(safeStartMs) },
                                             valueRange = 0f..startMax.coerceAtLeast(1f),
-                                            colors = SliderDefaults.colors(thumbColor = StudioGold, activeTrackColor = StudioGold, inactiveTrackColor = Color.White.copy(alpha = 0.16f)),
+                                            colors = SliderDefaults.colors(thumbColor = StudioAccent, activeTrackColor = StudioAccent, inactiveTrackColor = Color.White.copy(alpha = 0.16f)),
                                             modifier = Modifier.weight(1f).height(24.dp),
                                         )
                                         Text(formatStudioTime(safeStartMs), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
@@ -1102,10 +1105,10 @@ fun LyricVideoStudioDialog(
                                                     Modifier
                                                         .fillMaxWidth()
                                                         .clip(RoundedCornerShape(10.dp))
-                                                        .background(if (isCurrentLine) StudioGold.copy(alpha = 0.15f) else Color.White.copy(alpha = 0.03f))
+                                                        .background(if (isCurrentLine) StudioAccent.copy(alpha = 0.15f) else Color.White.copy(alpha = 0.03f))
                                                         .border(
                                                             0.7.dp,
-                                                            if (isCurrentLine) StudioGold.copy(alpha = 0.55f) else Color.Transparent,
+                                                            if (isCurrentLine) StudioAccent.copy(alpha = 0.55f) else Color.Transparent,
                                                             RoundedCornerShape(10.dp),
                                                         )
                                                         .clickable {
@@ -1129,7 +1132,7 @@ fun LyricVideoStudioDialog(
                                             ) {
                                                 Text(
                                                     text = formatStudioTime(entry.time),
-                                                    color = if (isCurrentLine) StudioGold else Color.White.copy(alpha = 0.45f),
+                                                    color = if (isCurrentLine) StudioAccent else Color.White.copy(alpha = 0.45f),
                                                     fontSize = 10.sp,
                                                     fontFamily = FontFamily.Monospace,
                                                     fontWeight = FontWeight.Bold,
@@ -1145,13 +1148,13 @@ fun LyricVideoStudioDialog(
                                                 )
                                                 Text(
                                                     text = "Mulai",
-                                                    color = StudioGold.copy(alpha = 0.85f),
+                                                    color = StudioAccent.copy(alpha = 0.85f),
                                                     fontSize = 9.5.sp,
                                                     fontWeight = FontWeight.Bold,
                                                     modifier =
                                                         Modifier
                                                             .clip(RoundedCornerShape(6.dp))
-                                                            .background(StudioGold.copy(alpha = 0.14f))
+                                                            .background(StudioAccent.copy(alpha = 0.14f))
                                                             .clickable(enabled = !busy) {
                                                                 val ns = entry.time.coerceIn(0L, (totalSongMs - minClipMs).coerceAtLeast(0L))
                                                                 clipStartMs = ns
@@ -1209,15 +1212,15 @@ fun LyricVideoStudioDialog(
                                 .shadow(
                                     elevation = if (busy || cleanEntries.isEmpty()) 0.dp else 12.dp,
                                     shape = RoundedCornerShape(15.dp),
-                                    ambientColor = StudioGold.copy(alpha = 0.45f),
-                                    spotColor = StudioGold.copy(alpha = 0.55f),
+                                    ambientColor = StudioAccent.copy(alpha = 0.45f),
+                                    spotColor = StudioAccent.copy(alpha = 0.55f),
                                 )
                                 .clip(RoundedCornerShape(15.dp))
                                 .background(
                                     if (busy || cleanEntries.isEmpty()) {
-                                        Brush.horizontalGradient(listOf(StudioGold.copy(alpha = 0.42f), StudioGold.copy(alpha = 0.34f)))
+                                        Brush.horizontalGradient(listOf(StudioAccent.copy(alpha = 0.42f), StudioAccent.copy(alpha = 0.34f)))
                                     } else {
-                                        Brush.horizontalGradient(listOf(Color(0xFFF6D98B), StudioGold, Color(0xFFD8A64B)))
+                                        Brush.horizontalGradient(listOf(Color(0xFF4AE38A), StudioAccent, Color(0xFF0FA84A)))
                                     },
                                 )
                                 .clickable(enabled = !busy && cleanEntries.isNotEmpty()) {
@@ -1232,13 +1235,13 @@ fun LyricVideoStudioDialog(
                         if (busy) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                                 CircularProgressIndicator(
-                                    color = StudioGoldDark,
+                                    color = StudioOnAccent,
                                     strokeWidth = 2.4.dp,
                                     modifier = Modifier.size(17.dp),
                                 )
                                 Text(
                                     text = "Merender video...",
-                                    color = StudioGoldDark,
+                                    color = StudioOnAccent,
                                     fontSize = 13.5.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                 )
@@ -1247,14 +1250,14 @@ fun LyricVideoStudioDialog(
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
                                     text = "Render MP4 · $durationLabel",
-                                    color = StudioGoldDark,
+                                    color = StudioOnAccent,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     lineHeight = 16.sp,
                                 )
                                 Text(
                                     text = "${selectedAspect.id} · ${selectedFps} fps · ${selectedStyle.title}",
-                                    color = StudioGoldDark.copy(alpha = 0.78f),
+                                    color = StudioOnAccent.copy(alpha = 0.78f),
                                     fontSize = 9.5.sp,
                                     fontWeight = FontWeight.Bold,
                                     lineHeight = 11.sp,
@@ -1271,11 +1274,11 @@ fun LyricVideoStudioDialog(
 private fun studioStyleAccent(style: LyricVideoStyle): Color =
     when (style) {
         LyricVideoStyle.CASSETTE_CD -> Color(0xFFFF7A2E)
-        LyricVideoStyle.NORMAL -> StudioIce
+        LyricVideoStyle.NORMAL -> StudioRose
         LyricVideoStyle.GOOGLE_LYRICS -> Color(0xFF7C4DFF)
         LyricVideoStyle.GOOGLE_TRANSLATE_3D -> Color(0xFF60A5FA)
         LyricVideoStyle.RAIN_AND_GLASS -> Color(0xFF7DD3FC)
-        LyricVideoStyle.SMOOTH_3D_FLOAT -> StudioGold
+        LyricVideoStyle.SMOOTH_3D_FLOAT -> StudioAccent
     }
 
 private fun studioStyleBgPair(style: LyricVideoStyle): Pair<Color, Color> =
@@ -1285,7 +1288,7 @@ private fun studioStyleBgPair(style: LyricVideoStyle): Pair<Color, Color> =
         LyricVideoStyle.GOOGLE_LYRICS -> Color(0xFF251A48) to Color(0xFF0E101E)
         LyricVideoStyle.GOOGLE_TRANSLATE_3D -> Color(0xFF0B2A63) to Color(0xFF060B18)
         LyricVideoStyle.RAIN_AND_GLASS -> Color(0xFF102A3E) to Color(0xFF08121E)
-        LyricVideoStyle.SMOOTH_3D_FLOAT -> Color(0xFF2E2414) to Color(0xFF090B12)
+        LyricVideoStyle.SMOOTH_3D_FLOAT -> Color(0xFF0E2A1A) to Color(0xFF070A08)
     }
 
 @Composable
@@ -1306,7 +1309,7 @@ private fun StudioStyleChipCard(
                 .background(Brush.verticalGradient(listOf(bgTop, bgBot)))
                 .border(
                     width = if (selected) 2.dp else 0.9.dp,
-                    color = if (selected) StudioGold else Color.White.copy(alpha = 0.16f),
+                    color = if (selected) StudioAccent else Color.White.copy(alpha = 0.16f),
                     shape = RoundedCornerShape(15.dp),
                 )
                 .clickable(onClick = onClick)
@@ -1340,10 +1343,10 @@ private fun StudioStyleChipCard(
             )
             if (selected) {
                 Box(
-                    modifier = Modifier.size(16.dp).clip(CircleShape).background(StudioGold),
+                    modifier = Modifier.size(16.dp).clip(CircleShape).background(StudioAccent),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(MetrolistIcons.Filled.Check, null, tint = StudioGoldDark, modifier = Modifier.size(10.dp))
+                    Icon(MetrolistIcons.Filled.Check, null, tint = StudioOnAccent, modifier = Modifier.size(10.dp))
                 }
             }
         }
@@ -2055,7 +2058,7 @@ private fun StudioLivePreviewStage(
                 if (size.width <= 1f || size.height <= 1f) return@Canvas
                     drawCircle(
                         brush = Brush.radialGradient(
-                            0f to (if (isFloat) StudioGold else StudioIce).copy(alpha = if (isFloat) 0.24f else 0.30f),
+                            0f to (if (isFloat) StudioAccent else StudioRose).copy(alpha = if (isFloat) 0.24f else 0.30f),
                             0.65f to Color.Transparent,
                             center = Offset(size.width * 0.5f, size.height * 0.30f),
                             radius = size.width * 0.85f,
@@ -2068,7 +2071,7 @@ private fun StudioLivePreviewStage(
                         val c = Offset(size.width * 0.5f, size.height * 0.32f)
                         val baseR = minOf(size.width, size.height) * 0.28f
                         drawCircle(Color.White.copy(alpha = 0.20f), baseR + 12f + breath, c, style = Stroke(1.2.dp.toPx()))
-                        drawCircle(StudioIce.copy(alpha = 0.14f), baseR + 30f + breath * 1.4f, c, style = Stroke(0.9.dp.toPx()))
+                        drawCircle(StudioRose.copy(alpha = 0.14f), baseR + 30f + breath * 1.4f, c, style = Stroke(0.9.dp.toPx()))
                     }
                 }
                 Box(
@@ -2093,12 +2096,12 @@ private fun StudioLivePreviewStage(
                             Modifier
                                 .clip(RoundedCornerShape(50))
                                 .background(Color.White.copy(alpha = 0.14f))
-                                .border(0.8.dp, (if (isFloat) StudioGold else StudioIce).copy(alpha = 0.55f), RoundedCornerShape(50))
+                                .border(0.8.dp, (if (isFloat) StudioAccent else StudioRose).copy(alpha = 0.55f), RoundedCornerShape(50))
                                 .padding(horizontal = 10.dp, vertical = 3.dp),
                     ) {
                         Text(
                             text = if (isFloat) "NOW PLAYING • HI-RES" else "LOSSLESS • 24-BIT",
-                            color = if (isFloat) StudioGold else Color(0xFFBFDBFE),
+                            color = if (isFloat) StudioAccent else Color(0xFFBFDBFE),
                             fontSize = 7.5.sp,
                             fontWeight = FontWeight.ExtraBold,
                             letterSpacing = 1.1.sp,
@@ -2156,7 +2159,7 @@ private fun StudioLivePreviewStage(
                                             .clip(RoundedCornerShape(if (isFloat) 20.dp else 16.dp))
                                             .border(
                                                 if (isFloat) 1.5.dp else 1.4.dp,
-                                                if (isFloat) StudioGold else Color.White.copy(alpha = 0.56f),
+                                                if (isFloat) StudioAccent else Color.White.copy(alpha = 0.56f),
                                                 RoundedCornerShape(if (isFloat) 20.dp else 16.dp),
                                             ),
                                 ) {
@@ -2185,7 +2188,7 @@ private fun StudioLivePreviewStage(
                                                         Brush.linearGradient(
                                                             0f to Color.White.copy(alpha = 0.22f),
                                                             0.45f to Color.Transparent,
-                                                            1f to StudioIce.copy(alpha = 0.14f),
+                                                            1f to StudioRose.copy(alpha = 0.14f),
                                                         ),
                                                     ),
                                         )

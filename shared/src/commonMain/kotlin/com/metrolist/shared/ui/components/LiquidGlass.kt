@@ -15,6 +15,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
@@ -24,15 +25,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.metrolist.shared.ui.christmas.ChristmasTheme
+import com.metrolist.shared.ui.navigation.LocalFloatingNavigationHaze
 import com.metrolist.shared.ui.navigation.LocalNavigationBusy
 import com.metrolist.shared.ui.theme.Aureon
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.glass.GlassStyle
+import dev.chrisbanes.haze.glass.hazeGlass
 
 /**
- * Obsidian Liquid Glass without a live backdrop blur: a smoked dark-glass body tinted slightly
- * with white froth keeps OLED contrast razor-sharp while a dynamic artwork-matched iridescent
- * rim and crisp top catchlight give it physical glass depth. `shimmer` sweeps a subtle highlight
- * across focal controls and stays frozen during screen transitions.
+ * Avyra Liquid Glass — clear glass with a real blurred, refracting backdrop.
+ *
+ * Uses Haze 2's `hazeGlass` over the shared `hazeSource` provided by the navigation scaffold,
+ * so content behind the surface is softly diffused and optically bent near the edges while the
+ * center stays clear and readable. `GlassStyle.clear` keeps the background visible (crystal
+ * glass); specular highlights trace the rim. When no Haze source is available (previews /
+ * alternate layouts), a lightweight translucent approximation is used instead.
  */
 @Composable
 fun Modifier.liquidGlass(
@@ -41,24 +48,47 @@ fun Modifier.liquidGlass(
     blur: Boolean = true,
     rim: Boolean = true,
     shimmer: Boolean = false,
+    /** True for surfaces inside the registered hazeSource content; false for overlays above it. */
+    useBackdrop: Boolean = true,
 ): Modifier {
-    val navigating = LocalNavigationBusy.current
+    val hazeState = LocalFloatingNavigationHaze.current
     val accent = MaterialTheme.colorScheme.primary
-    val darkBodyAlpha = (0.58f + tintAlpha * 0.24f).coerceIn(0.46f, 0.86f)
-    val frothAlpha = (tintAlpha * 0.14f).coerceIn(0.03f, 0.12f)
-    val rimModifier = if (rim) Modifier.glassRim(shape, accent) else Modifier
+    val tint = Color.White.copy(alpha = (0.05f + tintAlpha * 0.12f).coerceIn(0.04f, 0.16f))
+    val glassStyle =
+        remember(shape, tint, rim) {
+            GlassStyle.clear
+                .then {
+                    shape(shape)
+                    tint(tint)
+                    specularIntensity(if (rim) 0.62f else 0.28f)
+                }
+        }
+    if (hazeState != null && blur) {
+        val input =
+            if (useBackdrop) HazeInput.Backdrop(hazeState) else HazeInput.Sources(hazeState)
+        return this.hazeGlass(input = input, style = glassStyle)
+    }
+    val navigating = LocalNavigationBusy.current
     return this
-        .background(Aureon.GlassSurface.copy(alpha = darkBodyAlpha), shape)
-        .background(Color.White.copy(alpha = frothAlpha), shape)
+        .background(Color.White.copy(alpha = tint.alpha), shape)
         .clip(shape)
-        .then(rimModifier)
+        .border(
+            width = 1.dp,
+            brush =
+                Brush.linearGradient(
+                    0f to Color.White.copy(alpha = 0.34f),
+                    0.4f to accent.copy(alpha = 0.28f),
+                    1f to Color.White.copy(alpha = 0.14f),
+                ),
+            shape = shape,
+        )
         .glassReflection(shimmer && !navigating)
 }
 
 /**
- * Reusable Obsidian Liquid Glass surface for cards across Home, Search, Library, Profile and
- * Settings. Uses a translucent smoked base so surfaces stay distinct even in pure-black OLED mode,
- * paired with a subtle dynamic artwork rim and crisp top catchlight.
+ * Liquid Glass surface for cards, panels, settings rows and banners.
+ * Clear glass with a soft depth blur and bright rim; body copy stays on the opaque content
+ * layer above it so text remains legible over any backdrop.
  */
 @Composable
 fun Modifier.obsidianGlassCard(
@@ -67,88 +97,68 @@ fun Modifier.obsidianGlassCard(
     borderWidth: Dp = 1.dp,
     elevated: Boolean = false,
 ): Modifier {
+    val hazeState = LocalFloatingNavigationHaze.current
+    val tint = Color.White.copy(alpha = if (elevated) 0.14f else 0.09f)
+    val glassStyle =
+        remember(shape, tint, accent) {
+            GlassStyle.clear
+                .then {
+                    shape(shape)
+                    tint(tint)
+                    specularIntensity(if (elevated) 0.68f else 0.55f)
+                }
+        }
+    if (hazeState != null) {
+        return this.hazeGlass(input = HazeInput.Backdrop(hazeState), style = glassStyle)
+    }
     val base = if (elevated) Aureon.GlassSurfaceElevated else Aureon.GlassSurface
-    val bodyAlpha = if (elevated) 0.86f else 0.78f
     return this
         .clip(shape)
         .background(
             Brush.verticalGradient(
-                0f to base.copy(alpha = bodyAlpha),
-                1f to Color(0xFF07080D).copy(alpha = bodyAlpha + 0.08f),
+                0f to base.copy(alpha = 0.52f),
+                1f to Color(0xFF07080D).copy(alpha = 0.60f),
             ),
             shape,
         )
         .border(
             width = borderWidth,
             brush =
-                if (ChristmasTheme.ENABLED) {
-                    Brush.linearGradient(
-                        0f to ChristmasTheme.CandyRed.copy(alpha = 0.42f),
-                        0.32f to Color.White.copy(alpha = 0.28f),
-                        0.68f to ChristmasTheme.IceBlue.copy(alpha = 0.26f),
-                        1f to ChristmasTheme.PineLight.copy(alpha = 0.34f),
-                    )
-                } else {
-                    Brush.linearGradient(
-                        0f to Color.White.copy(alpha = 0.24f),
-                        0.38f to accent.copy(alpha = 0.28f),
-                        0.75f to Color.White.copy(alpha = 0.08f),
-                        1f to Color.White.copy(alpha = 0.14f),
-                    )
-                },
+                Brush.linearGradient(
+                    0f to Color.White.copy(alpha = 0.30f),
+                    0.38f to accent.copy(alpha = 0.28f),
+                    0.75f to Color.White.copy(alpha = 0.10f),
+                    1f to Color.White.copy(alpha = 0.18f),
+                ),
             shape = shape,
         )
-        .drawWithCache {
-            val w = size.width
-            val topBrush =
-                Brush.horizontalGradient(
-                    0f to Color.Transparent,
-                    0.25f to Color.White.copy(alpha = 0.22f),
-                    0.65f to accent.copy(alpha = 0.20f),
-                    1f to Color.Transparent,
-                )
-            val strokePx = 1.dp.toPx()
-            val halfStroke = strokePx * 0.5f
-            val start = Offset(0f, halfStroke)
-            val end = Offset(w, halfStroke)
-            onDrawWithContent {
-                drawContent()
-                if (w > 0f) {
-                    drawLine(
-                        brush = topBrush,
-                        start = start,
-                        end = end,
-                        strokeWidth = strokePx,
-                    )
-                }
-            }
-        }
 }
 
-/**
- * Dynamic iridescent glass rim: crisp specular white drifting through the currently playing
- * artwork's accent colour and a whisper of cool silver-ice sheen.
- */
-private fun Modifier.glassRim(
-    shape: Shape,
-    accent: Color,
-): Modifier =
-    this.border(
-        width = 1.dp,
-        brush =
-            Brush.sweepGradient(
-                0f to Color.White.copy(alpha = 0.42f),
-                0.24f to accent.copy(alpha = 0.46f),
-                0.5f to Color.White.copy(alpha = 0.10f),
-                0.76f to Color.White.copy(alpha = 0.26f),
-                1f to Color.White.copy(alpha = 0.42f),
-            ),
-        shape = shape,
-    )
+/** Opacity of menu sheets, which sit in their own window and show the dimmed page through them. */
+const val GlassSheetAlpha = 0.88f
 
 /**
- * Glass reflection painted over the panel: top catchlight, soft diagonal specular streak and
- * faint bottom bounce. With `shimmer`, a highlight slowly sweeps across the surface.
+ * Sheen for glass that cannot refract the app behind it because it lives in a separate window,
+ * such as menu sheets: a soft highlight along the top edge and a thin bright rim all around.
+ */
+fun Modifier.glassSheetSheen(): Modifier =
+    this.drawWithCache {
+        val sheen = size.minDimension * 0.06f
+        val sheenBrush =
+            Brush.verticalGradient(
+                listOf(Color.White.copy(alpha = 0.12f), Color.Transparent),
+                startY = 0f,
+                endY = sheen,
+            )
+        onDrawWithContent {
+            drawContent()
+            drawRect(brush = sheenBrush)
+        }
+    }
+
+/**
+ * Glass reflection painted over the fallback panel: top catchlight, soft diagonal specular streak
+ * and faint bottom bounce. With `shimmer`, a highlight slowly sweeps across the surface.
  */
 @Composable
 private fun Modifier.glassReflection(shimmer: Boolean): Modifier {
@@ -220,25 +230,3 @@ private fun Modifier.glassReflection(shimmer: Boolean): Modifier {
         }
     }
 }
-
-/** Opacity of menu sheets, which sit in their own window and show the dimmed page through them. */
-const val GlassSheetAlpha = 0.88f
-
-/**
- * Sheen for glass that cannot refract the app behind it because it lives in a separate window,
- * such as menu sheets: a soft highlight along the top edge and a thin bright rim all around.
- */
-fun Modifier.glassSheetSheen(): Modifier =
-    this.drawWithCache {
-        val sheen = size.minDimension * 0.06f
-        val sheenBrush =
-            Brush.verticalGradient(
-                listOf(Color.White.copy(alpha = 0.12f), Color.Transparent),
-                startY = 0f,
-                endY = sheen,
-            )
-        onDrawWithContent {
-            drawContent()
-            drawRect(brush = sheenBrush)
-        }
-    }

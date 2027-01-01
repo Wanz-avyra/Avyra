@@ -30,7 +30,6 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.metrolist.shared.ui.christmas.candyCaneBorder
 import com.metrolist.shared.ui.theme.Aureon
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.chip_content_description
@@ -166,11 +165,6 @@ fun ExpressiveFilterChip(
                     shape = ToggleButtonDefaults.shape,
                     tintAlpha = if (selected) 0.72f else 0.34f,
                     rim = selected,
-                )
-                .candyCaneBorder(
-                    cornerRadius = 20.dp,
-                    strokeWidth = if (selected) 1.6.dp else 1.1.dp,
-                    alpha = if (selected) 0.96f else 0.58f,
                 )
                 .height(ButtonDefaults.ExtraSmallContainerHeight)
                 .tvFocusHighlight(ToggleButtonDefaults.shape)

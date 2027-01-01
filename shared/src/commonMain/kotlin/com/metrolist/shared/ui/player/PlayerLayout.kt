@@ -2163,7 +2163,7 @@ internal fun PlayerActionRow(
                         Icon(
                             MetrolistIcons.Outlined.AutoAwesome,
                             contentDescription = null,
-                            tint = Color(0xFFE8C678),
+                            tint = Color(0xFF20CE5E),
                             modifier = Modifier.size(19.dp),
                         )
                     }

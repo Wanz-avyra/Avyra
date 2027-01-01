@@ -17,8 +17,6 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import com.metrolist.shared.ui.christmas.candyCaneBorder
-import com.metrolist.shared.ui.christmas.snowCap
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -66,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.update_available_title
 import com.metrolist.shared.ui.components.focusOutline
+import com.metrolist.shared.ui.components.liquidGlass
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.settings.settingsRowContainerColor
@@ -94,12 +93,11 @@ fun Material3SettingsGroup(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Box(Modifier.size(width = 4.dp, height = 14.dp).background(MaterialTheme.colorScheme.primary, CircleShape))
                 Text(
-                    text = it,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    text = it.uppercase(),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Start,
                     modifier = Modifier.semantics { heading() },
                 )
@@ -114,21 +112,17 @@ fun Material3SettingsGroup(
             label = "itemsTransition",
         ) { currentItems ->
             if (currentItems.isNotEmpty()) {
-                // One modern card per section: soft 26dp container, hairline separators between
-                // the rows instead of a border on every single row.
+                // One Liquid Glass card per section with blurred backdrop and hairline separators.
                 Column(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .snowCap(cornerRadius = 26.dp, snowHeight = 9.dp, seed = 7)
-                            .candyCaneBorder(cornerRadius = 26.dp, strokeWidth = 1.6.dp, alpha = 0.78f)
-                            .clip(RoundedCornerShape(26.dp))
-                            .background(MaterialTheme.colorScheme.settingsRowContainerColor()),
+                            .liquidGlass(shape = RoundedCornerShape(14.dp), tintAlpha = 0.10f),
                 ) {
                     currentItems.forEachIndexed { index, item ->
                         if (index > 0) {
                             HorizontalDivider(
-                                modifier = Modifier.padding(start = horizontalPadding + 68.dp),
+                                modifier = Modifier.padding(start = horizontalPadding + 56.dp),
                                 thickness = 1.dp,
                                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.18f),
                             )

@@ -53,7 +53,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -77,6 +76,7 @@ import com.metrolist.shared.api.comic.ComicReadHistory
 import com.metrolist.shared.api.comic.ComicSummary
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.components.obsidianGlassCard
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -627,9 +627,7 @@ private fun ComicFloatingBottomNav(
             modifier
                 .fillMaxWidth()
                 .height(60.dp)
-                .clip(RoundedCornerShape(30.dp))
-                .background(Color(0xFF151210).copy(alpha = 0.92f))
-                .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(30.dp))
+                .obsidianGlassCard(shape = RoundedCornerShape(30.dp), accent = ComicAccent)
                 .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceEvenly,
@@ -822,7 +820,7 @@ private fun ComicHeroCard(
             model = comic.cover,
             contentDescription = comic.title,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize().blur(10.dp),
+            modifier = Modifier.fillMaxSize(),
         )
         Box(
             Modifier
@@ -1267,26 +1265,20 @@ private fun ComicDetailPage(
 
     Box(modifier = Modifier.fillMaxSize().background(ComicBg)) {
         val cover = detail?.cover?.ifBlank { fallbackCover } ?: fallbackCover
-        if (cover.isNotBlank()) {
-            AsyncImage(
-                model = cover,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxWidth().height(340.dp).blur(24.dp),
-            )
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(340.dp)
-                    .background(
-                        Brush.verticalGradient(
-                            0.0f to Color.Black.copy(alpha = 0.40f),
-                            0.65f to ComicBg.copy(alpha = 0.86f),
-                            1.0f to ComicBg,
-                        ),
+        // Lightweight ambient glass glow (no full-screen blur): keeps reading pages snappy.
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(340.dp)
+                .background(
+                    Brush.verticalGradient(
+                        0.0f to ComicAccent.copy(alpha = 0.15f),
+                        0.45f to ComicAccentAlt.copy(alpha = 0.07f),
+                        0.75f to ComicBg.copy(alpha = 0.90f),
+                        1.0f to ComicBg,
                     ),
-            )
-        }
+                ),
+        )
 
         Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
             Row(
