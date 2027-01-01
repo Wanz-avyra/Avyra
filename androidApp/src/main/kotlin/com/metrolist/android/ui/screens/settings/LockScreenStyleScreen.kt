@@ -126,7 +126,7 @@ internal data class LockPreviewData(
     val durationMs: Long,
 )
 
-private val sampleLockLines: List<LockLyricLine> =
+internal val sampleLockLines: List<LockLyricLine> =
     listOf(
         LockLyricLine(0L, "Baris lirik pembuka yang tenang"),
         LockLyricLine(5_000L, "Baris yang sedang dinyanyikan sekarang"),
@@ -238,25 +238,46 @@ internal fun rememberLockPreviewData(): LockPreviewData {
     )
 }
 
-/** A fake playback clock for previews: lyric position + wall-clock time, advancing live. */
+/**
+ * Preview clock. When [followPlayerPosition] is set (real synced lines loaded), the lyric
+ * position mirrors the actual player position in realtime; otherwise it advances a fake
+ * clock over the sample lines. Seeking in the preview switches to manual mode so the
+ * gesture is not fought by the sync loop.
+ */
 internal class LockPreviewClockState {
     val clock = LockLyricClock()
     var playing by mutableStateOf(true)
     var wallNowMs by mutableLongStateOf(System.currentTimeMillis())
+    var manualPosition by mutableStateOf(false)
 }
 
 @Composable
-internal fun rememberLockPreviewClock(): LockPreviewClockState {
+internal fun rememberLockPreviewClock(followPlayerPosition: Boolean = false): LockPreviewClockState {
     val state =
         remember {
             LockPreviewClockState().apply { clock.nowMs = 31_000L }
         }
-    LaunchedEffect(Unit) {
+    val player by
+        produceState<AndroidPlaybackPlayer?>(null) {
+            var found = MusicService.instance?.player
+            var tries = 0
+            while (found == null && tries < 10) {
+                delay(200)
+                found = MusicService.instance?.player
+                tries++
+            }
+            value = found
+        }
+    LaunchedEffect(followPlayerPosition, player) {
         while (true) {
-            delay(200)
+            delay(100)
             state.wallNowMs = System.currentTimeMillis()
-            if (state.playing) {
-                state.clock.nowMs += 200L
+            val activePlayer = player
+            if (followPlayerPosition && !state.manualPosition && activePlayer != null) {
+                state.clock.nowMs = activePlayer.currentPosition.value
+                state.playing = activePlayer.isPlaying.value
+            } else if (state.playing) {
+                state.clock.nowMs += 100L
             }
         }
     }
@@ -316,9 +337,18 @@ internal fun rememberLockPreviewCallbacks(
     remember(previewClock, durationMs) {
         LockStyleCallbacks(
             onPlayPause = { previewClock.playing = !previewClock.playing },
-            onPrevious = { previewClock.clock.nowMs = 0L },
-            onNext = { previewClock.clock.nowMs = (previewClock.clock.nowMs + 15_000L).coerceAtMost(durationMs) },
-            onSeek = { positionMs -> previewClock.clock.nowMs = positionMs },
+            onPrevious = {
+                previewClock.manualPosition = true
+                previewClock.clock.nowMs = 0L
+            },
+            onNext = {
+                previewClock.manualPosition = true
+                previewClock.clock.nowMs = (previewClock.clock.nowMs + 15_000L).coerceAtMost(durationMs)
+            },
+            onSeek = { positionMs ->
+                previewClock.manualPosition = true
+                previewClock.clock.nowMs = positionMs
+            },
         )
     }
 
@@ -740,7 +770,8 @@ private fun LockStylePickerScreen(
 ) {
     val context = LocalContext.current
     val previewData = rememberLockPreviewData()
-    val previewClock = rememberLockPreviewClock()
+    val previewClock =
+        rememberLockPreviewClock(followPlayerPosition = previewData.lines !== sampleLockLines)
     val calls = rememberLockPreviewCallbacks(previewClock, previewData.durationMs)
     val is24HourSystem = remember { android.text.format.DateFormat.is24HourFormat(context) }
     val tick = remember { mutableIntStateOf(0) }
@@ -928,7 +959,8 @@ private fun LockStyleCustomizeScreen(
 ) {
     val context = LocalContext.current
     val previewData = rememberLockPreviewData()
-    val previewClock = rememberLockPreviewClock()
+    val previewClock =
+        rememberLockPreviewClock(followPlayerPosition = previewData.lines !== sampleLockLines)
     val calls = rememberLockPreviewCallbacks(previewClock, previewData.durationMs)
     val is24HourSystem = remember { android.text.format.DateFormat.is24HourFormat(context) }
     var config by remember(style) { mutableStateOf(loadLockStyleConfig(style)) }

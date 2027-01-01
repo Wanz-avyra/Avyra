@@ -132,7 +132,8 @@ fun LockScreenCustomEditorScreen(
 ) {
     val context = LocalContext.current
     val previewData = rememberLockPreviewData()
-    val previewClock = rememberLockPreviewClock()
+    val previewClock =
+        rememberLockPreviewClock(followPlayerPosition = previewData.lines !== sampleLockLines)
     val calls = rememberLockPreviewCallbacks(previewClock, previewData.durationMs)
     val is24HourSystem = remember { android.text.format.DateFormat.is24HourFormat(context) }
 

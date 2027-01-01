@@ -479,8 +479,10 @@ internal fun LockFlowingLine(
     entrance: LockLyricEntrance = LockLyricEntrance.RISE,
 ) {
     val line = state.lines.getOrNull(lineIndex) ?: return
-    // Same timebase shift the classic style's karaoke uses.
-    val nowMs = state.lyricClock.nowMs + state.lyricOffsetMs
+    // Line progress follows the same timebase as active-line selection; word timings
+    // use the classic karaoke shift (nowMs + lyricOffsetMs) like the in-app player.
+    val nowMs = state.lyricClock.nowMs
+    val wordNowMs = nowMs + state.lyricOffsetMs
     val nextLine = state.lines.getOrNull(lineIndex + 1)
     val lineEndMs = nextLine?.timeMs ?: (line.timeMs + 4_000L)
     val lineSpan = (lineEndMs - line.timeMs).toFloat()
@@ -497,7 +499,7 @@ internal fun LockFlowingLine(
                 val word =
                     line.words?.firstOrNull { charIndex >= it.startChar && charIndex < it.endChar }
                 val progress =
-                    word?.let { lyricWordProgress(nowMs, it) }
+                    word?.let { lyricWordProgress(wordNowMs, it) }
                         ?: (lineProgress * textLength - charIndex).coerceIn(0f, 1f)
                 withStyle(SpanStyle(color = lerp(baseColor, filledColor, progress))) {
                     append(char)
@@ -893,7 +895,7 @@ private fun RaksasaLockStyle(
                         top = (84f * state.uiScale).dp,
                         bottom = (150f * state.uiScale).dp,
                     ),
-            fontSizeSp = 40f * state.uiScale,
+            fontSizeSp = 48f * state.uiScale,
             weight = 800,
             anchorFraction = 0.40f,
             textAlign = TextAlign.Start,
@@ -952,7 +954,7 @@ private fun PosterLockStyle(
         state.timeText.split(".", ":").map { part -> part.filter { it.isDigit() } }.filter { it.isNotEmpty() }
     val hourPart = timeParts.getOrNull(0) ?: state.timeText
     val minutePart = timeParts.getOrNull(1) ?: ""
-    val clockSize = 88f * config.clockSizePct / 100f * state.uiScale
+    val clockSize = 100f * config.clockSizePct / 100f * state.uiScale
     val currentLine = state.lines.getOrNull(state.activeLineIndex)
     val previousLine = state.lines.getOrNull(state.activeLineIndex - 1)
     val nextLine = state.lines.getOrNull(state.activeLineIndex + 1)
@@ -1247,7 +1249,7 @@ private fun PosterLockStyle(
                             Modifier
                                 .size(46.dp)
                                 .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primary)
+                                .background(Color.White)
                                 .clickable(onClick = callbacks.onPlayPause),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -1259,7 +1261,7 @@ private fun PosterLockStyle(
                                     MetrolistIcons.Rounded.PlayArrow
                                 },
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimary,
+                            tint = Color(0xFF14161C),
                             modifier = Modifier.size(24.dp),
                         )
                     }
