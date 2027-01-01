@@ -46,7 +46,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.PaddingValues
+import androidx.compose.foundation.layout.PaddingValues
 import com.metrolist.shared.ui.theme.Aureon
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
