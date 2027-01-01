@@ -125,6 +125,7 @@ import kotlin.time.TimeSource
 import com.metrolist.shared.ui.components.GlassButton
 import com.metrolist.shared.ui.components.GlassIconButton
 import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.GlassCheckbox
 
 @Composable
 internal fun MobileAlbumScreen(
@@ -269,7 +270,7 @@ internal fun MobileAlbumScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (selection.active) {
                             val key = occurrenceKey(song)
-                            Checkbox(checked = selection.isSelected(key), onCheckedChange = { selection.toggle(key) })
+                            GlassCheckbox(checked = selection.isSelected(key), onCheckedChange = { selection.toggle(key) })
                         } else {
                             GlassIconButton(
                                 modifier = Modifier.navigationPopupSource(),
@@ -945,7 +946,7 @@ internal fun MobilePlaylistScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (selection.active) {
                             val occurrenceKey = displayedRows[index].second
-                            Checkbox(checked = selection.isSelected(occurrenceKey), onCheckedChange = { selection.toggle(occurrenceKey) })
+                            GlassCheckbox(checked = selection.isSelected(occurrenceKey), onCheckedChange = { selection.toggle(occurrenceKey) })
                         } else {
                             GlassIconButton(
                                 modifier = Modifier.navigationPopupSource(),

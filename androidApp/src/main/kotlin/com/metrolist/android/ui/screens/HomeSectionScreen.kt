@@ -213,7 +213,7 @@ internal fun HomeSectionActions(
             GlassButton(
                 onClick = onShuffle,
                 modifier = Modifier.weight(1f).tvFocusHighlight()) {
-                Icon(MetrolistIcons.Rounded.Shuffle, contentDescription = null)
+                Icon(IosTabIcons.Shuffle, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(Res.string.shuffle))
             }

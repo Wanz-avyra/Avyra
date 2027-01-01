@@ -158,7 +158,7 @@ fun HistoryFilterBar(
                 Box(Modifier.trackPressPosition { sortMenuOffset = it.round() }) {
                     SplitButtonLayout(
                         leadingButton = {
-                            SplitButtonDefaults.TonalLeadingButton(
+                            GlassTextButton(
                                 onClick = { sortExpanded = true },
                                 modifier =
                                     Modifier
@@ -169,8 +169,7 @@ fun HistoryFilterBar(
                                                 topEnd = 4.dp,
                                                 bottomEnd = 4.dp,
                                             ),
-                                        ).menuAnchorSemantics(sortExpanded),
-                            ) {
+                                        ).menuAnchorSemantics(sortExpanded)) {
                                 Text(
                                     text = text.sortLabels.getValue(sort),
                                     maxLines = 1,
@@ -180,9 +179,7 @@ fun HistoryFilterBar(
                             }
                         },
                         trailingButton = {
-                            SplitButtonDefaults.TrailingButton(
-                                colors = ButtonDefaults.filledTonalButtonColors(),
-                                elevation = ButtonDefaults.filledTonalButtonElevation(),
+                            GlassTextButton(
                                 onClick = {
                                     onSortDirectionChange(
                                         if (sortDirection ==
@@ -210,9 +207,7 @@ fun HistoryFilterBar(
                                                 topEnd = 24.dp,
                                                 bottomEnd = 24.dp,
                                             ),
-                                        ),
-                                shapes = SplitButtonDefaults.trailingButtonShapesFor(SplitButtonDefaults.SmallContainerHeight),
-                            ) {
+                                        )) {
                                 val rotation by animateFloatAsState(
                                     targetValue = if (sortDirection == SortDirection.ASCENDING) 180f else 0f,
                                     label = "History sort arrow",

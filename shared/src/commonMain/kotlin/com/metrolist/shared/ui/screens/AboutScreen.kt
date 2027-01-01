@@ -92,6 +92,7 @@ import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.getAppArchitecture
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -261,7 +262,7 @@ fun AboutScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Box(modifier = Modifier.size(38.dp).background(colorScheme.primary.copy(alpha = 0.14f), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
-                        Icon(MetrolistIcons.Outlined.Info, null, tint = colorScheme.primary, modifier = Modifier.size(21.dp))
+                        Icon(IosTabIcons.InfoFill, null, tint = colorScheme.primary, modifier = Modifier.size(21.dp))
                     }
                     Text(
                         text = text.licenseDescription,
@@ -269,7 +270,7 @@ fun AboutScreen(
                         color = colorScheme.onSurface,
                         modifier = Modifier.weight(1f),
                     )
-                    Icon(MetrolistIcons.Outlined.ChevronRight, null, tint = colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                    Icon(IosTabIcons.ChevronRight, null, tint = colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
                 }
             }
 
@@ -502,7 +503,7 @@ private fun CollaboratorsList(
                         }
                         Box(modifier = Modifier.size(30.dp).background(colorScheme.surfaceContainerHighest, CircleShape), contentAlignment = Alignment.Center) {
                             Icon(
-                                imageVector = MetrolistIcons.Outlined.ChevronRight,
+                                imageVector = IosTabIcons.ChevronRight,
                                 contentDescription = null,
                                 tint = colorScheme.primary,
                                 modifier = Modifier.size(18.dp),

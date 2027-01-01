@@ -72,6 +72,8 @@ import com.metrolist.shared.ui.settings.ClientAccessLabel
 import com.metrolist.shared.ui.settings.ClientCapabilityChips
 import org.jetbrains.compose.resources.stringResource
 import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.GlassRadioButton
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -196,7 +198,7 @@ private fun DevtoolsMasterCard(onTurnOff: () -> Unit) {
                 Material3SettingsItem(
                     title = { Text(stringResource(Res.string.cd_devtools)) },
                     description = { Text(stringResource(Res.string.devtools_switch_description)) },
-                    icon = MetrolistIcons.Default.Settings,
+                    icon = IosTabIcons.Gear,
                     checked = true,
                     trailingContent = { ExpressiveSwitch(checked = true, onCheckedChange = null) },
                     onClick = onTurnOff,
@@ -214,8 +216,8 @@ private fun PlaybackBenchmarkEntry(onOpen: () -> Unit) {
                 Material3SettingsItem(
                     title = { Text(stringResource(Res.string.devtools_playback_benchmark_title)) },
                     description = { Text(stringResource(Res.string.devtools_playback_benchmark_description)) },
-                    icon = MetrolistIcons.Default.Speed,
-                    trailingContent = { Icon(MetrolistIcons.Outlined.ChevronRight, contentDescription = null) },
+                    icon = IosTabIcons.Gauge,
+                    trailingContent = { Icon(IosTabIcons.ChevronRight, contentDescription = null) },
                     onClick = onOpen,
                 ),
             ),
@@ -330,7 +332,7 @@ private fun ClientOptionRow(
             Text(option.description, style = MaterialTheme.typography.labelMedium, color = muted)
             option.manifest?.let { ClientCapabilityChips(it) }
         }
-        RadioButton(selected = selected, enabled = option.enabled, onClick = null)
+        GlassRadioButton(selected = selected, enabled = option.enabled, onClick = null)
     }
 }
 

@@ -184,6 +184,7 @@ import org.koin.core.parameter.parametersOf
 import java.io.File
 import com.metrolist.shared.ui.components.GlassIconButton
 import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.GlassCheckbox
 
 @OptIn(ExperimentalMaterial3Api::class)
 @UnstableApi
@@ -949,10 +950,9 @@ fun PlaylistScreen(
                             { song, _ ->
                                 val key = occurrenceKey(song)
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Checkbox(
+                                    GlassCheckbox(
                                         checked = selection.isSelected(key),
-                                        onCheckedChange = { selection.toggle(key) },
-                                    )
+                                        onCheckedChange = { selection.toggle(key) })
                                 }
                             }
                         } else {
@@ -1089,7 +1089,7 @@ fun PlaylistScreen(
                         if (!canEditSingle) {
                             listOf(
                                 PlayerMenuAction(
-                                    icon = MetrolistIcons.Outlined.Edit,
+                                    icon = IosTabIcons.Pencil,
                                     title = stringResource(Res.string.edit_playlist_cover),
                                     onClick = { openFullEdit() },
                                 ),

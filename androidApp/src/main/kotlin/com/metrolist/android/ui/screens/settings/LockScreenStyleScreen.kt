@@ -37,7 +37,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
+import com.metrolist.shared.ui.components.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Slider
@@ -393,7 +393,7 @@ internal fun LockBackPill(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            imageVector = MetrolistIcons.Filled.ChevronLeft,
+            imageVector = IosTabIcons.ChevronLeft,
             contentDescription = null,
             tint = Color.White,
             modifier = Modifier.size(18.dp),
@@ -493,7 +493,7 @@ internal fun LockSettingRow(
             Spacer(modifier = Modifier.width(6.dp))
         }
         Icon(
-            imageVector = MetrolistIcons.Filled.ChevronRight,
+            imageVector = IosTabIcons.ChevronRight,
             contentDescription = null,
             tint = Color.White.copy(alpha = 0.5f),
             modifier = Modifier.size(18.dp),
@@ -620,7 +620,6 @@ internal fun LockOptionDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = Color(0xFF17171C),
         title = { Text(text = title, color = Color.White) },
         text = {
             Column {

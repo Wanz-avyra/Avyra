@@ -111,7 +111,7 @@ private fun AccountPickerItem(
                     )
                 }
             }
-            RadioButton(selected = isSelected, onClick = null)
+            GlassRadioButton(selected = isSelected, onClick = null)
         }
     }
 }

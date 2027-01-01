@@ -295,6 +295,7 @@ import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 import com.metrolist.shared.ui.components.GlassIconButton
 import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.GlassToggleButton
 
 private const val ARTWORK_TRACK_CHANGE_TIMEOUT_MS = 5_000L
 private const val ARTWORK_RESTART_POSITION_DELTA_MS = 1_000L
@@ -870,7 +871,7 @@ internal fun SeekFeedbackOverlay(
             Box(modifier = Modifier.size(32.dp)) {
                 if (supportsBlur) {
                     Icon(
-                        imageVector = MetrolistIcons.Outlined.FastForward,
+                        imageVector = IosTabIcons.FastForward,
                         contentDescription = null,
                         tint = Color.Black.copy(alpha = 0.45f),
                         modifier =
@@ -885,7 +886,7 @@ internal fun SeekFeedbackOverlay(
                     )
                 }
                 Icon(
-                    imageVector = MetrolistIcons.Outlined.FastForward,
+                    imageVector = IosTabIcons.FastForward,
                     contentDescription = null,
                     tint = Color.White,
                     modifier =
@@ -1514,9 +1515,9 @@ fun PlayerScreen(
                                 PlayerMenuAction(
                                     icon =
                                         if (isVideoModeActive) {
-                                            MetrolistIcons.Outlined.Headphones
+                                            IosTabIcons.Headphones
                                         } else {
-                                            MetrolistIcons.Outlined.SmartDisplay
+                                            IosTabIcons.TvPlay
                                         },
                                     title =
                                         stringResource(
@@ -1533,7 +1534,7 @@ fun PlayerScreen(
                         if (!isListenTogetherGuest && platform.supportsCasting && Settings.shared.isPlayerCastButtonVisible) {
                             add(
                                 PlayerMenuAction(
-                                    icon = if (castState.isConnected) MetrolistIcons.Filled.Cast else MetrolistIcons.Outlined.Cast,
+                                    icon = if (castState.isConnected) IosTabIcons.TvPlay else IosTabIcons.TvPlay,
                                     title = stringResource(Res.string.cast),
                                     onClick = {
                                         showPlayerMenu = false
@@ -2197,7 +2198,7 @@ fun PlayerScreen(
                                                             customItem(
                                                                 buttonGroupContent = {
                                                                     val interactionSource = remember { MutableInteractionSource() }
-                                                                    ToggleButton(
+                                                                    GlassToggleButton(
                                                                         interactionSource = interactionSource,
                                                                         checked = songSelected,
                                                                         enabled = !isVideoResolving,
@@ -2205,28 +2206,14 @@ fun PlayerScreen(
                                                                             hapticManager.perform(HapticEvent.PRESS)
                                                                             playerConnection?.setVideoMode(false)
                                                                         },
-                                                                        shapes = staticConnectedLeadingButtonShapes(),
                                                                         contentPadding = PaddingValues(0.dp),
-                                                                        colors =
-                                                                            ToggleButtonDefaults.colors(
-                                                                                containerColor = topActionContainerColor,
-                                                                                contentColor =
-                                                                                topActionContentColor,
-                                                                                checkedContainerColor = MaterialTheme.colorScheme.primary,
-                                                                                checkedContentColor = MaterialTheme.colorScheme.onPrimary,
-                                                                                disabledContainerColor =
-                                                                                topActionContainerColor,
-                                                                                disabledContentColor =
-                                                                                    MaterialTheme.colorScheme.onSecondaryContainer,
-                                                                            ),
                                                                         modifier =
                                                                             Modifier
                                                                                 .size(
                                                                                     width = 46.dp,
                                                                                     height = 40.dp,
                                                                                 ).animateWidth(interactionSource, 12.dp)
-                                                                                .playerControlBlend(),
-                                                                    ) {
+                                                                                .playerControlBlend()) {
                                                                         if (isResolvingToSong && LocalPlayerContentActive.current) {
                                                                             LoadingIndicator(
                                                                                 modifier = Modifier.size(18.dp),
@@ -2236,9 +2223,9 @@ fun PlayerScreen(
                                                                             Icon(
                                                                                 imageVector =
                                                                                     if (songSelected) {
-                                                                                        MetrolistIcons.Filled.Headphones
+                                                                                        IosTabIcons.Headphones
                                                                                     } else {
-                                                                                        MetrolistIcons.Outlined.Headphones
+                                                                                        IosTabIcons.Headphones
                                                                                     },
                                                                                 contentDescription = songText,
                                                                                 modifier = Modifier.size(20.dp),
@@ -2259,9 +2246,9 @@ fun PlayerScreen(
                                                                                     Icon(
                                                                                         imageVector =
                                                                                             if (songSelected) {
-                                                                                                MetrolistIcons.Filled.Headphones
+                                                                                                IosTabIcons.Headphones
                                                                                             } else {
-                                                                                                MetrolistIcons.Outlined.Headphones
+                                                                                                IosTabIcons.Headphones
                                                                                             },
                                                                                         contentDescription = null,
                                                                                     )
@@ -2281,7 +2268,7 @@ fun PlayerScreen(
                                                             customItem(
                                                                 buttonGroupContent = {
                                                                     val interactionSource = remember { MutableInteractionSource() }
-                                                                    ToggleButton(
+                                                                    GlassToggleButton(
                                                                         interactionSource = interactionSource,
                                                                         checked = isVideoActive,
                                                                         enabled = showVideoButton && !isVideoResolving,
@@ -2289,28 +2276,14 @@ fun PlayerScreen(
                                                                             hapticManager.perform(HapticEvent.PRESS)
                                                                             playerConnection?.setVideoMode(true)
                                                                         },
-                                                                        shapes = staticConnectedTrailingButtonShapes(),
                                                                         contentPadding = PaddingValues(0.dp),
-                                                                        colors =
-                                                                            ToggleButtonDefaults.colors(
-                                                                                containerColor = topActionContainerColor,
-                                                                                contentColor =
-                                                                                topActionContentColor,
-                                                                                checkedContainerColor = MaterialTheme.colorScheme.primary,
-                                                                                checkedContentColor = MaterialTheme.colorScheme.onPrimary,
-                                                                                disabledContainerColor =
-                                                                                topActionContainerColor,
-                                                                                disabledContentColor =
-                                                                                    MaterialTheme.colorScheme.onSecondaryContainer,
-                                                                            ),
                                                                         modifier =
                                                                             Modifier
                                                                                 .size(
                                                                                     width = 46.dp,
                                                                                     height = 40.dp,
                                                                                 ).animateWidth(interactionSource, 12.dp)
-                                                                                .playerControlBlend(),
-                                                                    ) {
+                                                                                .playerControlBlend()) {
                                                                         if (isResolvingToVideo && LocalPlayerContentActive.current) {
                                                                             LoadingIndicator(
                                                                                 modifier = Modifier.size(18.dp),
@@ -2320,9 +2293,9 @@ fun PlayerScreen(
                                                                             Icon(
                                                                                 imageVector =
                                                                                     if (isVideoActive) {
-                                                                                        MetrolistIcons.Filled.SmartDisplay
+                                                                                        IosTabIcons.TvPlay
                                                                                     } else {
-                                                                                        MetrolistIcons.Outlined.SmartDisplay
+                                                                                        IosTabIcons.TvPlay
                                                                                     },
                                                                                 contentDescription = videoText,
                                                                                 modifier = Modifier.size(20.dp),
@@ -2345,9 +2318,9 @@ fun PlayerScreen(
                                                                                     Icon(
                                                                                         imageVector =
                                                                                             if (isVideoActive) {
-                                                                                                MetrolistIcons.Filled.SmartDisplay
+                                                                                                IosTabIcons.TvPlay
                                                                                             } else {
-                                                                                                MetrolistIcons.Outlined.SmartDisplay
+                                                                                                IosTabIcons.TvPlay
                                                                                             },
                                                                                         contentDescription = null,
                                                                                     )
@@ -2443,9 +2416,9 @@ fun PlayerScreen(
                                                                 Icon(
                                                                     imageVector =
                                                                         if (castState.isConnected) {
-                                                                            MetrolistIcons.Filled.Cast
+                                                                            IosTabIcons.TvPlay
                                                                         } else {
-                                                                            MetrolistIcons.Outlined.Cast
+                                                                            IosTabIcons.TvPlay
                                                                         },
                                                                     contentDescription = stringResource(Res.string.cast),
                                                                     modifier = Modifier.size(20.dp),
@@ -3126,7 +3099,7 @@ fun PlayerScreen(
                                                             contentAlignment = Alignment.Center,
                                                         ) {
                                                             Icon(
-                                                                MetrolistIcons.AutoMirrored.Filled.QueueMusic,
+                                                                IosTabIcons.MusicNoteList,
                                                                 stringResource(Res.string.queue),
                                                                 tint = playerControlContentColor(),
                                                                 modifier = Modifier.size(26.dp),
@@ -3189,7 +3162,7 @@ fun PlayerScreen(
                                                         contentAlignment = Alignment.Center,
                                                     ) {
                                                         Icon(
-                                                            MetrolistIcons.Outlined.Tune,
+                                                            IosTabIcons.SlidersHorizontal,
                                                             stringResource(Res.string.sound_sheet_title),
                                                             tint = Color(0xFF23281A),
                                                             modifier = Modifier.size(24.dp),

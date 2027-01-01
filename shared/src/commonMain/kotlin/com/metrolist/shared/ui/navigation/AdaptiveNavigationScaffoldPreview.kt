@@ -96,8 +96,8 @@ private fun AdaptiveNavigationPreview(formFactor: AdaptiveFormFactor) {
                 AdaptiveNavigationItem(
                     key = "library",
                     label = stringResource(Res.string.filter_library),
-                    icon = MetrolistIcons.Outlined.LibraryMusic,
-                    selectedIcon = MetrolistIcons.Filled.LibraryMusic,
+                    icon = IosTabIcons.MusicNoteList,
+                    selectedIcon = IosTabIcons.MusicNoteList,
                 ),
             )
         AdaptiveNavigationScaffold(

@@ -860,14 +860,14 @@ fun MobileApp(
             AdaptiveNavigationItem<MobileRoute>(
                 MobileRoute.ListenTogether(),
                 stringResource(Res.string.listen_together),
-                MetrolistIcons.Outlined.Group,
-                MetrolistIcons.Outlined.Group,
+                IosTabIcons.Person2,
+                IosTabIcons.Person2,
             ),
             AdaptiveNavigationItem<MobileRoute>(
                 MobileRoute.EasterEgg,
                 stringResource(Res.string.mysterious_fourth_tab),
-                MetrolistIcons.Filled.QuestionMark,
-                MetrolistIcons.Filled.QuestionMark,
+                IosTabIcons.QuestionMark,
+                IosTabIcons.QuestionMark,
             ),
         ).filter { it.key in visibleTabRoutes }
 
@@ -988,7 +988,7 @@ fun MobileApp(
                                         GlassIconButton(
                                             onClick = { open(MobileRoute.Settings(initialPage = SettingsPageId.DEVTOOLS)) }) {
                                             Icon(
-                                                MetrolistIcons.Outlined.Settings,
+                                                IosTabIcons.Gear,
                                                 contentDescription = stringResource(Res.string.devtools_title),
                                                 modifier = Modifier.size(24.dp),
                                             )
@@ -997,7 +997,7 @@ fun MobileApp(
                                     if (Settings.shared.listenTogetherEnabled) {
                                         GlassIconButton(onClick = { open(MobileRoute.ListenTogether()) }) {
                                             Icon(
-                                                MetrolistIcons.Outlined.Group,
+                                                IosTabIcons.Person2,
                                                 contentDescription = stringResource(Res.string.listen_together),
                                                 modifier = Modifier.size(24.dp),
                                             )
@@ -1008,7 +1008,7 @@ fun MobileApp(
                                             modifier = Modifier.navigationPopupSource(),
                                             onClick = { showAccountMenu = true }) {
                                             Icon(
-                                                MetrolistIcons.Outlined.AccountCircle,
+                                                IosTabIcons.PersonCircle,
                                                 contentDescription = stringResource(Res.string.account),
                                                 modifier = Modifier.size(24.dp),
                                             )
@@ -2401,7 +2401,7 @@ private fun MobileHomeShuffleFab(
             containerColor = Color.Transparent,
         ) {
             Icon(
-                MetrolistIcons.Rounded.Shuffle,
+                IosTabIcons.Shuffle,
                 contentDescription = stringResource(Res.string.shuffle),
             )
         }

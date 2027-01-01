@@ -164,7 +164,7 @@ fun HistoryEntryRow(
             }
             if (isSelectMode) {
                 Spacer(Modifier.width(8.dp))
-                Checkbox(checked = isSelected, onCheckedChange = null)
+                GlassCheckbox(checked = isSelected, onCheckedChange = null)
             }
             Spacer(Modifier.width(4.dp))
             if (showInlineMenu && !isSelectMode) {
@@ -194,7 +194,7 @@ fun HistoryEntryRow(
                                     },
                                     leadingIcon = {
                                         Icon(
-                                            MetrolistIcons.Outlined.Edit,
+                                            IosTabIcons.Pencil,
                                             contentDescription = null,
                                             modifier = Modifier.size(18.dp),
                                         )

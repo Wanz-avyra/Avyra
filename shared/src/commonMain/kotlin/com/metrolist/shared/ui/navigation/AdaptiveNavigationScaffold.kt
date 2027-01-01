@@ -101,6 +101,9 @@ import dev.chrisbanes.haze.rememberHazeState
 import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
+import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.components.GlassCheckbox
 
 class AdaptiveNavigationItem<T>(
     val key: T,
@@ -549,13 +552,11 @@ private fun <T> DesktopWideNavigationRail(
                                     modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    IconButton(
+                                    GlassIconButton(
                                         onClick = onToggleSidebar,
-                                        modifier = Modifier.size(48.dp),
-                                        shapes = IconButtonDefaults.shapes(),
-                                    ) {
+                                        modifier = Modifier.size(48.dp)) {
                                         Icon(
-                                            MetrolistIcons.Filled.Menu,
+                                            IosTabIcons.SidebarLeft,
                                             contentDescription = stringResource(Res.string.expand_sidebar),
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.size(24.dp),
@@ -817,17 +818,13 @@ private fun <T> EditingSidebarNavItem(
                 modifier = Modifier.weight(1f),
             )
 
-            Checkbox(
+            GlassCheckbox(
                 checked = item.visible,
-                onCheckedChange = { onToggleVisibility() },
-                colors = CheckboxDefaults.colors(checkedColor = colorScheme.primary),
-            )
+                onCheckedChange = { onToggleVisibility() })
         } else {
-            IconButton(
+            GlassIconButton(
                 onClick = onToggleVisibility,
-                modifier = Modifier.size(40.dp),
-                shapes = IconButtonDefaults.shapes(),
-            ) {
+                modifier = Modifier.size(40.dp)) {
                 Icon(
                     item.icon,
                     contentDescription = item.label,
@@ -839,7 +836,7 @@ private fun <T> EditingSidebarNavItem(
         }
 
         Icon(
-            MetrolistIcons.Default.DragIndicator,
+            IosTabIcons.DragDots,
             contentDescription = stringResource(Res.string.drag_to_reorder_x, item.label),
             tint = if (isDragging || isHandleHovered) colorScheme.primary else colorScheme.onSurfaceVariant,
             modifier =

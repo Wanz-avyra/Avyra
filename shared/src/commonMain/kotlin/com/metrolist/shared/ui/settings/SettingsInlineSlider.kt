@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
 import org.jetbrains.compose.resources.stringResource
 import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 internal fun SettingsGroupRegistryBuilder.inlineSlider(
     id: String,
@@ -105,7 +106,7 @@ internal fun SettingsResetButton(
     onClick: () -> Unit,
 ) {
     GlassIconButton(onClick = onClick, enabled = enabled) {
-        Icon(MetrolistIcons.Outlined.Replay, contentDescription = stringResource(Res.string.settings_reset_to_default))
+        Icon(IosTabIcons.ArrowCounterclockwise, contentDescription = stringResource(Res.string.settings_reset_to_default))
     }
 }
 

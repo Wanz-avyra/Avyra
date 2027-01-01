@@ -18,11 +18,21 @@ import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import com.metrolist.shared.ui.icons.IosTabIcons
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.IconToggleButton
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,6 +49,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.PaddingValues
 import com.metrolist.shared.ui.theme.Aureon
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 
 /**
  * Shared press behaviour for glass buttons: the button settles slightly under the finger and a highlight
@@ -150,19 +172,219 @@ fun GlassIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    checked: Boolean? = null,
+    onCheckedChange: ((Boolean) -> Unit)? = null,
     interactionSource: InteractionSource? = null,
     content: @Composable () -> Unit,
 ) {
     val ownInteractionSource = remember { MutableInteractionSource() }
     val interactionSource = interactionSource ?: ownInteractionSource
+    val glassModifier = modifier.glassPress(interactionSource).liquidGlass(shape = RoundedCornerShape(50), tintAlpha = 0.45f)
+    if (checked != null && onCheckedChange != null) {
+        IconToggleButton(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            modifier = glassModifier,
+            enabled = enabled,
+            colors =
+                IconButtonDefaults.iconToggleButtonColors(
+                    contentColor = Color.White,
+                    checkedContentColor = Color.White,
+                ),
+            interactionSource = interactionSource,
+            content = content,
+        )
+        return
+    }
     IconButton(
         onClick = onClick,
-        modifier = modifier.glassPress(interactionSource).liquidGlass(shape = RoundedCornerShape(50), tintAlpha = 0.45f),
+        modifier = glassModifier,
         enabled = enabled,
         colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White),
         interactionSource = interactionSource,
         content = content,
     )
+}
+
+/** Toggle glass button: luminous accent tint when checked, smoked glass at rest (segmented controls, chips, player toggles). */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun GlassToggleButton(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    shape: Shape = RoundedCornerShape(50),
+    accent: Color = MaterialTheme.colorScheme.primary,
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    interactionSource: InteractionSource? = null,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val ownInteractionSource = remember { MutableInteractionSource() }
+    val interactionSource = interactionSource ?: ownInteractionSource
+    ToggleButton(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        modifier =
+            modifier
+                .glassPress(interactionSource)
+                .liquidGlass(shape = shape, tintAlpha = if (checked) 0.55f else 0.3f, rim = false)
+                .border(BorderStroke(1.dp, if (checked) accent.copy(alpha = 0.58f) else Color.White.copy(alpha = 0.22f)), shape),
+        enabled = enabled,
+        colors =
+            ToggleButtonDefaults.colors(
+                containerColor = Color.Transparent,
+                contentColor = Color.White,
+                checkedContainerColor = accent.copy(alpha = 0.18f),
+                checkedContentColor = Color.White,
+            ),
+        contentPadding = contentPadding,
+        interactionSource = interactionSource,
+        content = content,
+    )
+}
+
+/** Glass filter chip: luminous pill when selected, smoked glass at rest. Minimum 44dp touch target. */
+@Composable
+fun GlassChip(
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    shape: Shape = RoundedCornerShape(50),
+    label: @Composable () -> Unit,
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    Row(
+        modifier =
+            modifier
+                .heightIn(min = 44.dp)
+                .glassPress(interactionSource)
+                .liquidGlass(shape = shape, tintAlpha = if (selected) 0.55f else 0.3f, rim = false)
+                .border(BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.58f) else Color.White.copy(alpha = 0.22f)), shape)
+                .clickable(interactionSource = interactionSource, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
+                .semantics { this.selected = selected }
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+        content = {
+            CompositionLocalProvider(
+                LocalContentColor provides if (enabled) Color.White else Color.White.copy(alpha = 0.4f),
+            ) { label() }
+        },
+    )
+}
+
+/** iOS-style glass checkbox: rounded square that fills with accent + white checkmark when on, minus when indeterminate. */
+@Composable
+fun GlassCheckbox(
+    checked: Boolean?,
+    onCheckedChange: ((Boolean) -> Unit)?,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
+) {
+    val isChecked = checked == true
+    val boxShape = RoundedCornerShape(8.dp)
+    Box(
+        modifier =
+            modifier
+                .size(44.dp)
+                .then(
+                    if (onCheckedChange != null) {
+                        Modifier.toggleable(
+                            value = isChecked,
+                            enabled = enabled,
+                            role = Role.Checkbox,
+                            interactionSource = interactionSource,
+                            indication = null,
+                            onValueChange = onCheckedChange,
+                        )
+                    } else {
+                        Modifier
+                    },
+                ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier =
+                Modifier
+                    .size(26.dp)
+                    .glassPress(interactionSource)
+                    .liquidGlass(shape = boxShape, tintAlpha = if (isChecked) 0.55f else 0.3f, rim = false)
+                    .border(
+                        BorderStroke(1.dp, if (isChecked) MaterialTheme.colorScheme.primary.copy(alpha = 0.58f) else Color.White.copy(alpha = 0.35f)),
+                        boxShape,
+                    )
+                    .background(if (isChecked) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f) else Color.Transparent, boxShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            when {
+                checked == null ->
+                    androidx.compose.material3.Icon(
+                        IosTabIcons.Minus,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(15.dp),
+                    )
+                isChecked ->
+                    androidx.compose.material3.Icon(
+                        IosTabIcons.Check,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(16.dp),
+                    )
+            }
+        }
+    }
+}
+
+/** iOS-style glass radio button: glass ring with a white centre dot when selected. */
+@Composable
+fun GlassRadioButton(
+    selected: Boolean,
+    onClick: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
+) {
+    Box(
+        modifier =
+            modifier
+                .size(44.dp)
+                .then(
+                    if (onClick != null) {
+                        Modifier.selectable(
+                            selected = selected,
+                            enabled = enabled,
+                            role = Role.RadioButton,
+                            interactionSource = interactionSource,
+                            indication = null,
+                            onClick = onClick,
+                        )
+                    } else {
+                        Modifier
+                    },
+                ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier =
+                Modifier
+                    .size(26.dp)
+                    .glassPress(interactionSource)
+                    .liquidGlass(shape = CircleShape, tintAlpha = if (selected) 0.55f else 0.3f, rim = false)
+                    .border(
+                        BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.6f) else Color.White.copy(alpha = 0.35f)),
+                        CircleShape,
+                    ),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (selected) {
+                Box(Modifier.size(12.dp).background(Color.White, CircleShape))
+            }
+        }
+    }
 }
 
 /** Turns any floating action button into a sleek Obsidian Liquid Glass pill with dynamic rim. */

@@ -63,7 +63,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.AlertDialog
+import com.metrolist.shared.ui.components.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -404,7 +404,7 @@ fun ProfileScreen(
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            imageVector = MetrolistIcons.Filled.QuestionMark,
+                            imageVector = IosTabIcons.QuestionMark,
                             contentDescription = stringResource(Res.string.about),
                             tint = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(20.dp),
@@ -422,7 +422,7 @@ fun ProfileScreen(
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            imageVector = MetrolistIcons.Outlined.Settings,
+                            imageVector = IosTabIcons.Gear,
                             contentDescription = stringResource(Res.string.settings),
                             tint = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(20.dp),
@@ -523,13 +523,13 @@ fun ProfileScreen(
                 ScrollReveal {
                 GroupedCard {
                     ProfileRow(
-                        icon = MetrolistIcons.Outlined.LibraryAdd,
+                        icon = IosTabIcons.ListPlus,
                         title = stringResource(Res.string.profile_import_library),
                         onClick = onOpenPlaylistImport,
                     )
                     GroupDivider()
                     ProfileRow(
-                        icon = MetrolistIcons.Outlined.Image,
+                        icon = IosTabIcons.Photo,
                         title = stringResource(Res.string.profile_change_banner),
                         subtitle = if (bannerPath.isNotBlank()) stringResource(Res.string.profile_banner_set) else null,
                         onClick = pickBanner,
@@ -547,7 +547,7 @@ fun ProfileScreen(
                 ScrollReveal {
                 GroupedCard(accent = MaterialTheme.colorScheme.tertiary) {
                     ProfileRow(
-                        icon = MetrolistIcons.Outlined.Link,
+                        icon = IosTabIcons.Link,
                         title = stringResource(Res.string.profile_spotify),
                         subtitle =
                             stringResource(
@@ -557,20 +557,20 @@ fun ProfileScreen(
                     )
                     GroupDivider()
                     ProfileRow(
-                        icon = MetrolistIcons.Outlined.Extension,
+                        icon = IosTabIcons.Puzzle,
                         title = stringResource(Res.string.integrations),
                         subtitle = stringResource(Res.string.profile_integrations_summary),
                         onClick = onOpenIntegrations,
                     )
                     GroupDivider()
                     ProfileRow(
-                        icon = MetrolistIcons.Outlined.SsidChart,
+                        icon = IosTabIcons.ChartBars,
                         title = stringResource(Res.string.statistics),
                         onClick = onOpenStatistics,
                     )
                     GroupDivider()
                     ProfileRow(
-                        icon = MetrolistIcons.Outlined.Settings,
+                        icon = IosTabIcons.Gear,
                         title = stringResource(Res.string.settings),
                         onClick = onOpenSettings,
                     )
@@ -682,7 +682,7 @@ private fun ProfileRow(
 ) {
     val iconTint = when {
         destructive -> MaterialTheme.colorScheme.error
-        icon == MetrolistIcons.Outlined.Link || icon == MetrolistIcons.Outlined.Extension -> MaterialTheme.colorScheme.tertiary
+        icon == IosTabIcons.Link || icon == IosTabIcons.Puzzle -> MaterialTheme.colorScheme.tertiary
         else -> MaterialTheme.colorScheme.primary
     }
     Row(
@@ -738,7 +738,7 @@ private fun ProfileRow(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = MetrolistIcons.Outlined.ChevronRight,
+                imageVector = IosTabIcons.ChevronRight,
                 contentDescription = null,
                 tint = if (destructive) iconTint else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(17.dp),
@@ -845,7 +845,7 @@ private fun ProfileHeader(
                     )
                     GlassPill(
                         text = stringResource(Res.string.profile_change_banner),
-                        icon = MetrolistIcons.Outlined.Image,
+                        icon = IosTabIcons.Photo,
                         onClick = onBannerClick,
                         modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
                     )
@@ -889,7 +889,7 @@ private fun ProfileHeader(
                     )
                     GlassPill(
                         text = stringResource(Res.string.profile_change_banner),
-                        icon = MetrolistIcons.Outlined.Image,
+                        icon = IosTabIcons.Photo,
                         onClick = onBannerClick,
                         modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
                     )
@@ -976,7 +976,7 @@ private fun ProfileHeader(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = MetrolistIcons.Filled.Edit,
+                        imageVector = IosTabIcons.Pencil,
                         contentDescription = changePhoto,
                         tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(12.dp),
@@ -1000,7 +1000,7 @@ private fun ProfileHeader(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Icon(
-                        imageVector = MetrolistIcons.Filled.Verified,
+                        imageVector = IosTabIcons.SealCheck,
                         contentDescription = null,
                         tint = Color(0xFF1D9BF0),
                         modifier = Modifier.size(19.dp),
@@ -1027,14 +1027,14 @@ private fun ProfileHeader(
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             if (listenTogetherEnabled) {
                 ProfilePill(
-                    icon = MetrolistIcons.Outlined.Group,
+                    icon = IosTabIcons.Person2,
                     text = stringResource(Res.string.listen_together),
                     onClick = onOpenListenTogether,
                     modifier = Modifier.weight(1f),
                 )
             }
             ProfilePill(
-                icon = MetrolistIcons.Filled.Edit,
+                icon = IosTabIcons.Pencil,
                 text = stringResource(Res.string.profile_edit),
                 onClick = onEditProfile,
                 modifier = Modifier.weight(1f),
@@ -1134,7 +1134,7 @@ private fun LevelCard(
                     )
                 }
                 Icon(
-                    imageVector = MetrolistIcons.Outlined.ChevronRight,
+                    imageVector = IosTabIcons.ChevronRight,
                     contentDescription = stringResource(Res.string.statistics),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(24.dp),
@@ -1209,7 +1209,7 @@ private fun TodayListenCard(
                 )
                 Spacer(Modifier.width(2.dp))
                 Icon(
-                    imageVector = MetrolistIcons.Outlined.ChevronRight,
+                    imageVector = IosTabIcons.ChevronRight,
                     contentDescription = null,
                     tint = colors.onSurfaceVariant,
                     modifier = Modifier.size(16.dp),
@@ -1270,7 +1270,7 @@ private fun TodayListenCard(
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            imageVector = MetrolistIcons.Outlined.MusicNote,
+                            imageVector = IosTabIcons.MusicNote,
                             contentDescription = null,
                             tint = colors.onSurfaceVariant,
                             modifier = Modifier.size(24.dp),
@@ -1314,7 +1314,7 @@ private fun WeekListenCard(
                 )
                 Spacer(Modifier.weight(1f))
                 Icon(
-                    imageVector = MetrolistIcons.Outlined.ChevronRight,
+                    imageVector = IosTabIcons.ChevronRight,
                     contentDescription = null,
                     tint = colors.onSurfaceVariant,
                     modifier = Modifier.size(20.dp),
@@ -1482,7 +1482,7 @@ private fun ListeningPatternCard(
         Column(modifier = Modifier.background(Brush.verticalGradient(listOf(colors.primary.copy(alpha = 0.10f), Color.Transparent))).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(Modifier.size(36.dp).background(colors.primary.copy(alpha = 0.14f), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
-                    Icon(MetrolistIcons.Outlined.BarChart, null, tint = colors.primary, modifier = Modifier.size(21.dp))
+                    Icon(IosTabIcons.ChartBars, null, tint = colors.primary, modifier = Modifier.size(21.dp))
                 }
                 Text(
                     text = stringResource(Res.string.profile_pattern_title),
@@ -1492,7 +1492,7 @@ private fun ListeningPatternCard(
                     modifier = Modifier.weight(1f),
                 )
                 Icon(
-                    imageVector = MetrolistIcons.Outlined.ChevronRight,
+                    imageVector = IosTabIcons.ChevronRight,
                     contentDescription = null,
                     tint = colors.primary,
                     modifier = Modifier.size(22.dp),
@@ -1522,7 +1522,7 @@ private fun ListeningPatternCard(
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
-                                imageVector = MetrolistIcons.Outlined.MusicNote,
+                                imageVector = IosTabIcons.MusicNote,
                                 contentDescription = null,
                                 tint = colors.onSurfaceVariant,
                                 modifier = Modifier.size(22.dp),
@@ -1800,7 +1800,7 @@ private fun MissionsCard() {
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = MetrolistIcons.Outlined.EmojiEvents,
+                        imageVector = IosTabIcons.Trophy,
                         contentDescription = null,
                         tint = colors.tertiary,
                         modifier = Modifier.size(24.dp),
@@ -1854,11 +1854,11 @@ private fun MissionRow(
         }
     val icon =
         when (spec.type) {
-            ListenerMissionType.SONGS -> MetrolistIcons.Outlined.MusicNote
-            ListenerMissionType.MINUTES -> MetrolistIcons.Outlined.Headphones
-            ListenerMissionType.ARTISTS -> MetrolistIcons.Outlined.PeopleOutline
-            ListenerMissionType.SHUFFLE -> MetrolistIcons.Outlined.Shuffle
-            ListenerMissionType.UNIQUE_SONGS -> MetrolistIcons.Outlined.Star
+            ListenerMissionType.SONGS -> IosTabIcons.MusicNote
+            ListenerMissionType.MINUTES -> IosTabIcons.Headphones
+            ListenerMissionType.ARTISTS -> IosTabIcons.Person2
+            ListenerMissionType.SHUFFLE -> IosTabIcons.Shuffle
+            ListenerMissionType.UNIQUE_SONGS -> IosTabIcons.Star
         }
     Row(
         modifier =
@@ -2168,7 +2168,7 @@ private fun ProfileStatsCard(
                     modifier = Modifier.weight(1f).padding(start = 12.dp),
                     value = formatProfileListeningTime(listeningMinutes),
                     label = stringResource(Res.string.profile_stats_time),
-                    icon = MetrolistIcons.Outlined.Headphones,
+                    icon = IosTabIcons.Headphones,
                 )
             }
             Box(Modifier.padding(vertical = 12.dp).fillMaxWidth().height(1.dp).background(divider))
@@ -2177,14 +2177,14 @@ private fun ProfileStatsCard(
                     modifier = Modifier.weight(1f),
                     value = formatProfileStatCount(uniqueSongs),
                     label = stringResource(Res.string.profile_stats_unique_songs),
-                    icon = MetrolistIcons.Outlined.MusicNote,
+                    icon = IosTabIcons.MusicNote,
                 )
                 Box(Modifier.width(1.dp).height(34.dp).background(divider))
                 ProfileStatCell(
                     modifier = Modifier.weight(1f).padding(start = 12.dp),
                     value = formatProfileStatCount(uniqueArtists),
                     label = stringResource(Res.string.profile_stats_unique_artists),
-                    icon = MetrolistIcons.Outlined.Person,
+                    icon = IosTabIcons.Person,
                 )
             }
         }

@@ -190,7 +190,7 @@ fun LyricsMenu(
                 actions =
                     listOf(
                         PlayerMenuAction(
-                            icon = MetrolistIcons.Outlined.Edit,
+                            icon = IosTabIcons.Pencil,
                             title = stringResource(Res.string.edit),
                             onClick = {
                                 editText = TextFieldValue(LyricsUtils.lyricsForEditing(lyricsUiState.rawLyrics, lyricsUiState.lyrics))
@@ -199,7 +199,7 @@ fun LyricsMenu(
                             },
                         ),
                         PlayerMenuAction(
-                            icon = MetrolistIcons.Outlined.Cached,
+                            icon = IosTabIcons.Repeat,
                             title = stringResource(Res.string.refetch),
                             onClick = {
                                 onRefetch(queryTitle, queryArtist)
@@ -224,7 +224,7 @@ fun LyricsMenu(
                             description = { Text("Full lagu · 11 gaya · pilih durasi & putih sinkron vokal") },
                             icon = {
                                 Icon(
-                                    imageVector = MetrolistIcons.Outlined.AutoAwesome,
+                                    imageVector = IosTabIcons.Sparkles,
                                     contentDescription = null,
                                 )
                             },
@@ -238,7 +238,7 @@ fun LyricsMenu(
                                 title = { Text(stringResource(Res.string.ai_translation_for_track)) },
                                 icon = {
                                     Icon(
-                                        imageVector = MetrolistIcons.Outlined.Translate,
+                                        imageVector = IosTabIcons.Globe,
                                         contentDescription = null,
                                     )
                                 },
@@ -270,7 +270,7 @@ fun LyricsMenu(
                                     description = { Text(stringResource(Res.string.ai_translation_new_desc)) },
                                     icon = {
                                         Icon(
-                                            imageVector = MetrolistIcons.Outlined.Cached,
+                                            imageVector = IosTabIcons.Repeat,
                                             contentDescription = null,
                                         )
                                     },
@@ -288,7 +288,7 @@ fun LyricsMenu(
                                 title = { Text(stringResource(Res.string.lyrics_show_translations)) },
                                 icon = {
                                     Icon(
-                                        imageVector = MetrolistIcons.Outlined.Translate,
+                                        imageVector = IosTabIcons.Globe,
                                         contentDescription = null,
                                     )
                                 },
@@ -319,7 +319,7 @@ fun LyricsMenu(
                             },
                             icon = {
                                 Icon(
-                                    imageVector = MetrolistIcons.Outlined.Translate,
+                                    imageVector = IosTabIcons.Globe,
                                     contentDescription = null,
                                 )
                             },
@@ -352,7 +352,7 @@ fun LyricsMenu(
                                 },
                                 icon = {
                                     Icon(
-                                        imageVector = MetrolistIcons.Outlined.FastForward,
+                                        imageVector = IosTabIcons.FastForward,
                                         contentDescription = null,
                                     )
                                 },
@@ -378,7 +378,7 @@ fun LyricsMenu(
                             },
                             icon = {
                                 Icon(
-                                    imageVector = MetrolistIcons.Outlined.ContentCopy,
+                                    imageVector = IosTabIcons.DocOnDoc,
                                     contentDescription = null,
                                 )
                             },
@@ -399,7 +399,7 @@ fun LyricsMenu(
                             title = { Text(stringResource(Res.string.open_lyrics_settings)) },
                             icon = {
                                 Icon(
-                                    imageVector = MetrolistIcons.Outlined.Settings,
+                                    imageVector = IosTabIcons.Gear,
                                     contentDescription = null,
                                 )
                             },

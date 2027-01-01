@@ -543,7 +543,7 @@ private fun SearchEmptyState(
                                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                                 ) {
                                     Icon(
-                                        MetrolistIcons.Outlined.History,
+                                        IosTabIcons.History,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(24.dp),
@@ -1409,7 +1409,7 @@ private fun TopResultCard(
                                             horizontalArrangement = Arrangement.Center,
                                         ) {
                                             Icon(
-                                                MetrolistIcons.Rounded.Shuffle,
+                                                IosTabIcons.Shuffle,
                                                 contentDescription = null,
                                                 modifier = Modifier.size(20.dp),
                                             )
@@ -1442,7 +1442,7 @@ private fun TopResultCard(
                                             horizontalArrangement = Arrangement.Center,
                                         ) {
                                             Icon(
-                                                MetrolistIcons.Outlined.Sensors,
+                                                IosTabIcons.Wifi,
                                                 contentDescription = null,
                                                 modifier = Modifier.size(20.dp),
                                             )
@@ -1733,7 +1733,7 @@ private fun TopResultCard(
                                                     horizontalArrangement = Arrangement.Center,
                                                 ) {
                                                     Icon(
-                                                        MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd,
+                                                        IosTabIcons.ListPlus,
                                                         null,
                                                         modifier = Modifier.size(20.dp),
                                                     )
@@ -1798,7 +1798,7 @@ private fun TopResultCard(
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.Center,
                                         ) {
-                                            Icon(MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd, null, modifier = Modifier.size(18.dp))
+                                            Icon(IosTabIcons.ListPlus, null, modifier = Modifier.size(18.dp))
                                             Spacer(Modifier.width(8.dp))
                                             Text(saveLabel, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                                         }

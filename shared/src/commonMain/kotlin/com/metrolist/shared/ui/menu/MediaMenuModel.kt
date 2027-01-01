@@ -161,7 +161,7 @@ fun artistNavigationMenuAction(
 
     if (onGoToArtist == null || artists.isEmpty()) return null
     return PlayerMenuAction(
-        MetrolistIcons.Outlined.Person,
+        IosTabIcons.Person,
         if (artists.size > 1) viewArtistsLabel else viewArtistLabel,
         description = artists.displayNames(),
         onClick = {
@@ -220,7 +220,7 @@ fun songMediaMenuModel(
         if (showLibraryAction && SongLibraryState.canToggle(song)) {
             val inLibrary = SongLibraryState.isInLibraryAsState(song)
             action(
-                if (inLibrary) MetrolistIcons.Outlined.LibraryMusic else MetrolistIcons.Outlined.LibraryAdd,
+                if (inLibrary) IosTabIcons.MusicNoteList else IosTabIcons.ListPlus,
                 stringResource(if (inLibrary) Res.string.remove_from_library else Res.string.add_to_library),
                 onDismiss,
                 { SongLibraryState.toggle(song) },
@@ -277,7 +277,7 @@ fun songMediaMenuModel(
     val detailsAction =
         onShowDetails?.let {
             PlayerMenuAction(
-                MetrolistIcons.Outlined.Info,
+                IosTabIcons.InfoFill,
                 stringResource(if (isPlayerMenu) Res.string.song_details else Res.string.details),
                 onClick = it,
             )
@@ -299,10 +299,10 @@ fun songMediaMenuModel(
                 entryActions +
                     listOfNotNull(
                         onMoveUp?.let {
-                            action(MetrolistIcons.Default.ChevronLeft, moveUpLabel, onDismiss, it)
+                            action(IosTabIcons.ChevronLeft, moveUpLabel, onDismiss, it)
                         },
                         onMoveDown?.let {
-                            action(MetrolistIcons.Default.ChevronRight, moveDownLabel, onDismiss, it)
+                            action(IosTabIcons.ChevronRight, moveDownLabel, onDismiss, it)
                         },
                         onRemove?.let {
                             action(
@@ -326,7 +326,7 @@ fun songMediaMenuModel(
                     deleteUploadAction,
                     onEdit?.let {
                         PlayerMenuAction(
-                            MetrolistIcons.Outlined.Edit,
+                            IosTabIcons.Pencil,
                             editLabel,
                             editDesc,
                             onClick = it,
@@ -452,7 +452,7 @@ fun albumMediaMenuModel(
                 listOfNotNull(
                     onAddToPlaylist?.let {
                         action(
-                            MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd,
+                            IosTabIcons.ListPlus,
                             addToPlaylistLabel,
                             onDismiss,
                             it,
@@ -461,7 +461,7 @@ fun albumMediaMenuModel(
                 ),
                 listOfNotNull(
                     onExport?.let {
-                        action(MetrolistIcons.Outlined.Share, exportAlbumLabel, onDismiss, it)
+                        action(IosTabIcons.Share, exportAlbumLabel, onDismiss, it)
                     },
                 ),
                 if (onGoToArtist == null) {
@@ -470,7 +470,7 @@ fun albumMediaMenuModel(
                     album.artists.mapNotNull { artist ->
                         artist.id?.let { artistId ->
                             action(
-                                MetrolistIcons.Outlined.Person,
+                                IosTabIcons.Person,
                                 viewArtistLabel,
                                 onDismiss,
                                 description = artist.displayName,
@@ -522,7 +522,7 @@ fun artistMediaMenuModel(
             monthlyAudienceText(artist.monthlyListeners, stringResource(Res.string.monthly_audience_short))
                 ?: parseAudienceCount(artist.subscribers)?.withLabel { "${stringResource(Res.string.subscribers)}: $it" },
         thumbnail = artist.thumbnail,
-        fallbackIcon = MetrolistIcons.Outlined.AccountCircle,
+        fallbackIcon = IosTabIcons.PersonCircle,
         artistId = artist.id,
         description = artist.description,
         primaryActions = primaryActions(onDismiss, onPlay, onShuffle, onShare),
@@ -534,16 +534,16 @@ fun artistMediaMenuModel(
                     *pinMoveActions(onDismiss, pinMoves),
                     onBlock?.let {
                         action(
-                            if (isBlocked) MetrolistIcons.Filled.Remove else MetrolistIcons.Outlined.Block,
+                            if (isBlocked) IosTabIcons.Minus else IosTabIcons.Ban,
                             if (isBlocked) unblockLabel else blockArtistLabel,
                             onDismiss,
                             it,
                         )
                     },
-                    PlayerMenuAction(MetrolistIcons.Outlined.Edit, editArtistLabel, onClick = { editingAlias = true }),
+                    PlayerMenuAction(IosTabIcons.Pencil, editArtistLabel, onClick = { editingAlias = true }),
                     onToggleSubscription?.let {
                         action(
-                            if (isSubscribed == true) MetrolistIcons.Outlined.NotificationsNone else MetrolistIcons.Outlined.AddAlert,
+                            if (isSubscribed == true) IosTabIcons.Bell else IosTabIcons.BellPlus,
                             if (isSubscribed == true) unsubscribeLabel else subscribeLabel,
                             onDismiss,
                             it,
@@ -619,17 +619,17 @@ fun playlistMediaMenuModel(
             listOf(
                 listOfNotNull(
                     onExport?.let {
-                        action(MetrolistIcons.Outlined.Share, exportPlaylistLabel, onDismiss, it)
+                        action(IosTabIcons.Share, exportPlaylistLabel, onDismiss, it)
                     },
                     syncPlaylistAction,
                 ),
                 listOfNotNull(
                     onSelect?.let {
-                        action(MetrolistIcons.Outlined.LibraryMusic, selectSongsLabel, onDismiss, it)
+                        action(IosTabIcons.MusicNoteList, selectSongsLabel, onDismiss, it)
                     },
                     onRename?.let {
                         action(
-                            MetrolistIcons.Outlined.Edit,
+                            IosTabIcons.Pencil,
                             renameLabel,
                             onDismiss,
                             it,
@@ -697,11 +697,11 @@ fun podcastMediaMenuModel(
         onDownload = onDownload,
         onHideFromLibrary = onRemoveFromLibrary,
         downloadIsPodcast = true,
-        extraPrimaryAction = onPlayOldestFirst?.let { action(MetrolistIcons.Outlined.History, playOldestFirstLabel, onDismiss, it) },
+        extraPrimaryAction = onPlayOldestFirst?.let { action(IosTabIcons.History, playOldestFirstLabel, onDismiss, it) },
         extraLibraryAction =
             onToggleSaved?.let {
                 action(
-                    MetrolistIcons.Outlined.LibraryAdd,
+                    IosTabIcons.ListPlus,
                     if (isSaved == true) removeFromSavedPodcastsLabel else savePodcastLabel,
                     onDismiss,
                     it,
@@ -766,9 +766,9 @@ private fun collectionMediaMenuModel(
             ),
         primaryActions =
             listOfNotNull(
-                onShuffle?.let { action(MetrolistIcons.Rounded.Shuffle, shuffleLabel, onDismiss, it) },
+                onShuffle?.let { action(IosTabIcons.Shuffle, shuffleLabel, onDismiss, it) },
                 extraPrimaryAction,
-                onShare?.let { action(MetrolistIcons.Outlined.Share, shareLabel, onDismiss, it) },
+                onShare?.let { action(IosTabIcons.Share, shareLabel, onDismiss, it) },
             ),
         actionGroups =
             listOf(
@@ -797,10 +797,10 @@ private fun primaryActions(
     val shareLabel = stringResource(Res.string.share)
     return listOfNotNull(
         onPlay?.let { action(IosTabIcons.PlayFill, playLabel, onDismiss, it) },
-        onShuffle?.let { action(MetrolistIcons.Rounded.Shuffle, shuffleLabel, onDismiss, it) },
+        onShuffle?.let { action(IosTabIcons.Shuffle, shuffleLabel, onDismiss, it) },
         onShare?.let {
             action(
-                icon = MetrolistIcons.Outlined.Share,
+                icon = IosTabIcons.Share,
                 title = shareLabel,
                 onDismiss = onDismiss,
                 onClick = it,
@@ -822,7 +822,7 @@ internal fun queueActions(
     return listOfNotNull(
         onPlayNext?.let {
             action(
-                MetrolistIcons.AutoMirrored.Filled.PlaylistPlay,
+                IosTabIcons.ListBullet,
                 playNextLabel,
                 onDismiss,
                 it,
@@ -830,7 +830,7 @@ internal fun queueActions(
         },
         onAddToQueue?.let {
             action(
-                MetrolistIcons.AutoMirrored.Outlined.QueueMusic,
+                IosTabIcons.MusicNoteList,
                 addToQueueLabel,
                 onDismiss,
                 it,
@@ -849,7 +849,7 @@ internal fun pinAction(
     val pinLabel = stringResource(Res.string.pin_to_speed_dial)
     return onTogglePin?.let {
         action(
-            if (isPinned) MetrolistIcons.Outlined.KeepOff else MetrolistIcons.Filled.PushPin,
+            if (isPinned) IosTabIcons.Bookmark else IosTabIcons.Pin,
             if (isPinned) unpinLabel else pinLabel,
             onDismiss,
             it,
@@ -878,7 +878,7 @@ private fun hideAction(
 ): PlayerMenuAction? {
     val hideLabel = stringResource(Res.string.hide_from_library)
     return onHide?.let {
-        action(MetrolistIcons.Filled.VisibilityOff, label ?: hideLabel, onDismiss, it)
+        action(IosTabIcons.EyeSlash, label ?: hideLabel, onDismiss, it)
     }
 }
 
@@ -906,7 +906,7 @@ internal fun downloadAction(
         when (state) {
             MediaDownloadState.NOT_DOWNLOADED -> {
                 action(
-                    MetrolistIcons.Outlined.Download,
+                    IosTabIcons.Download,
                     downloadActionLabel,
                     onDismiss,
                     it,
@@ -916,7 +916,7 @@ internal fun downloadAction(
 
             MediaDownloadState.DOWNLOADING -> {
                 PlayerMenuAction(
-                    MetrolistIcons.Outlined.Download,
+                    IosTabIcons.Download,
                     downloadingPercentLabel,
                     enabled = false,
                 ) {}
@@ -924,7 +924,7 @@ internal fun downloadAction(
 
             MediaDownloadState.DOWNLOADED -> {
                 action(
-                    MetrolistIcons.Outlined.OfflinePin,
+                    IosTabIcons.Pin,
                     removeLabel,
                     onDismiss,
                     it,

@@ -463,7 +463,7 @@ fun MiniPlayer(
                     },
                 playbackActionIcon =
                     if (isListenTogetherGuest) {
-                        if (isMuted) MetrolistIcons.AutoMirrored.Filled.VolumeOff else MetrolistIcons.AutoMirrored.Filled.VolumeUp
+                        if (isMuted) IosTabIcons.VolumeOff else IosTabIcons.VolumeUp
                     } else {
                         null
                     },
@@ -1284,8 +1284,8 @@ private fun VintageMiniPlayerContent(
                 Icon(
                     imageVector =
                         when {
-                            isListenTogetherGuest && isMuted -> MetrolistIcons.AutoMirrored.Filled.VolumeOff
-                            isListenTogetherGuest -> MetrolistIcons.AutoMirrored.Filled.VolumeUp
+                            isListenTogetherGuest && isMuted -> IosTabIcons.VolumeOff
+                            isListenTogetherGuest -> IosTabIcons.VolumeUp
                             isPlaying -> IosTabIcons.PauseFill
                             else -> IosTabIcons.PlayFill
                         },
@@ -1426,9 +1426,9 @@ private fun PlayButtonWithProgress(
                     imageVector =
                         if (isListenTogetherGuest) {
                             if (isMuted) {
-                                MetrolistIcons.AutoMirrored.Filled.VolumeOff
+                                IosTabIcons.VolumeOff
                             } else {
-                                MetrolistIcons.AutoMirrored.Filled.VolumeUp
+                                IosTabIcons.VolumeUp
                             }
                         } else {
                             IosTabIcons.PlayFill

@@ -110,6 +110,7 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 import kotlin.math.sin
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 internal fun wrappedMotionEnabled(): Boolean {
@@ -796,7 +797,7 @@ internal fun WrappedShapedArtwork(
         contentAlignment = Alignment.Center,
     ) {
         if (item.thumbnailUrl == null) {
-            Icon(MetrolistIcons.Outlined.MusicNote, null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
+            Icon(IosTabIcons.MusicNote, null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
         } else {
             AsyncImage(item.thumbnailUrl, Modifier.fillMaxSize(), contentDescription = null)
         }
@@ -850,7 +851,7 @@ internal fun WrappedArtwork(
 ) {
     Box(modifier.background(MaterialTheme.colorScheme.secondaryContainer, shape), contentAlignment = Alignment.Center) {
         if (item.thumbnailUrl == null) {
-            Icon(MetrolistIcons.Outlined.MusicNote, null, Modifier.size(28.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
+            Icon(IosTabIcons.MusicNote, null, Modifier.size(28.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
         } else {
             AsyncImage(item.thumbnailUrl, Modifier.fillMaxSize(), contentDescription = null, shape = shape)
         }

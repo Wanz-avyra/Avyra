@@ -259,7 +259,7 @@ fun libraryAutoPlaylists(
                         "downloaded",
                         title,
                         subtitle,
-                        MetrolistIcons.Outlined.Download,
+                        IosTabIcons.Download,
                         thumbnailUrl = coverUrls["downloaded"],
                     ),
                 )
@@ -271,7 +271,7 @@ fun libraryAutoPlaylists(
                         "top100",
                         title,
                         subtitle,
-                        MetrolistIcons.AutoMirrored.Outlined.TrendingUp,
+                        IosTabIcons.ChartLineUp,
                         thumbnailUrl = coverUrls["top100"],
                     ),
                 )
@@ -283,7 +283,7 @@ fun libraryAutoPlaylists(
                         "cached",
                         title,
                         subtitle,
-                        MetrolistIcons.Outlined.Cached,
+                        IosTabIcons.Repeat,
                         thumbnailUrl = coverUrls["cached"],
                     ),
                 )
@@ -295,7 +295,7 @@ fun libraryAutoPlaylists(
                         "uploaded",
                         title,
                         subtitle,
-                        MetrolistIcons.Outlined.CloudUpload,
+                        IosTabIcons.CloudUpload,
                         badge = newLabel.takeIf { hasNewUploads },
                         thumbnailUrl = coverUrls["uploaded"],
                     ),

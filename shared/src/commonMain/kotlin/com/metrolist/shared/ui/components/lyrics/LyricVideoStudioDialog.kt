@@ -452,7 +452,7 @@ fun LyricVideoStudioDialog(
                             artwork = artwork,
                             modifier = Modifier.fillMaxSize(),
                             fallback = {
-                                Icon(MetrolistIcons.Filled.MusicNote, null, tint = Color.White.copy(alpha = 0.72f), modifier = Modifier.size(18.dp))
+                                Icon(IosTabIcons.MusicNote, null, tint = Color.White.copy(alpha = 0.72f), modifier = Modifier.size(18.dp))
                             },
                         )
                     }

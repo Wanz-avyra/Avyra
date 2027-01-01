@@ -96,6 +96,7 @@ import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 import androidx.compose.ui.window.Popup as PlatformPopup
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun AccountMenu(
@@ -281,7 +282,7 @@ internal fun AccountMenuContent(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
-                    MetrolistIcons.Outlined.Token,
+                    IosTabIcons.Ticket,
                     contentDescription = null,
                     tint = colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp),
@@ -301,7 +302,7 @@ internal fun AccountMenuContent(
                 if (showHistory) {
                     SettingsNavigationRow(
                         title = stringResource(Res.string.menu_history),
-                        icon = MetrolistIcons.Filled.MusicHistory,
+                        icon = IosTabIcons.History,
                         iconSize = 28.dp,
                         iconTint = colorScheme.primary,
                         trailingContent = null,
@@ -316,7 +317,7 @@ internal fun AccountMenuContent(
                 if (statisticsVisible) {
                     SettingsNavigationRow(
                         title = stringResource(Res.string.statistics),
-                        icon = MetrolistIcons.Filled.SsidChart,
+                        icon = IosTabIcons.ChartBars,
                         iconSize = 28.dp,
                         iconTint = colorScheme.primary,
                         trailingContent = null,
@@ -335,7 +336,7 @@ internal fun AccountMenuContent(
             if (showIntegrations) {
                 SettingsNavigationRow(
                     title = stringResource(Res.string.integrations),
-                    icon = MetrolistIcons.Outlined.Api,
+                    icon = IosTabIcons.CodeBracket,
                     iconSize = 28.dp,
                     iconTint = colorScheme.primary,
                     trailingContent = null,
@@ -349,7 +350,7 @@ internal fun AccountMenuContent(
             }
             SettingsNavigationRow(
                 title = stringResource(Res.string.settings),
-                icon = MetrolistIcons.Outlined.Settings,
+                icon = IosTabIcons.Gear,
                 iconSize = 28.dp,
                 iconTint = colorScheme.primary,
                 trailingContent = null,
@@ -524,7 +525,7 @@ private fun AccountMenuHero(
                 )
             } else {
                 Icon(
-                    MetrolistIcons.Outlined.AccountCircle,
+                    IosTabIcons.PersonCircle,
                     contentDescription = null,
                     tint = colorScheme.onPrimary,
                     modifier = Modifier.size(32.dp),
@@ -557,7 +558,7 @@ private fun AccountMenuHero(
                 enabled = !isLoggingOut,
                 modifier = Modifier.size(48.dp).then(focusModifier(CircleShape)).navigationPopupSource()) {
                 Icon(
-                    MetrolistIcons.AutoMirrored.Outlined.Logout,
+                    IosTabIcons.RectangleArrowRight,
                     contentDescription = stringResource(Res.string.action_logout),
                 )
             }

@@ -185,6 +185,7 @@ import sh.calvin.reorderable.rememberReorderableLazyGridState
 import com.metrolist.shared.ui.utils.ScrollReveal
 import com.metrolist.shared.ui.components.GlassTextButton
 import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.GlassToggleButton
 
 enum class LibraryFilter {
     TRACKS,
@@ -901,7 +902,7 @@ private fun LibraryHeader(
                 Box(Modifier.weight(1f, fill = false).trackPressPosition { sortMenuOffset = it.round() }) {
                     SplitButtonLayout(
                         leadingButton = {
-                            SplitButtonDefaults.TonalLeadingButton(
+                            GlassTextButton(
                                 onClick = { sortExpanded = true },
                                 modifier =
                                     Modifier
@@ -912,8 +913,7 @@ private fun LibraryHeader(
                                                 topEnd = 4.dp,
                                                 bottomEnd = 4.dp,
                                             ),
-                                        ).menuAnchorSemantics(sortExpanded),
-                            ) {
+                                        ).menuAnchorSemantics(sortExpanded)) {
                                 Text(
                                     text = text.sortLabels.getValue(sortType),
                                     maxLines = 1,
@@ -923,9 +923,7 @@ private fun LibraryHeader(
                             }
                         },
                         trailingButton = {
-                            SplitButtonDefaults.TrailingButton(
-                                colors = ButtonDefaults.filledTonalButtonColors(),
-                                elevation = ButtonDefaults.filledTonalButtonElevation(),
+                            GlassTextButton(
                                 onClick = {
                                     Settings.shared.setLibrarySorting(
                                         sortingFilter,
@@ -949,9 +947,7 @@ private fun LibraryHeader(
                                                 topEnd = 24.dp,
                                                 bottomEnd = 24.dp,
                                             ),
-                                        ),
-                                shapes = SplitButtonDefaults.trailingButtonShapesFor(SplitButtonDefaults.MediumContainerHeight),
-                            ) {
+                                        )) {
                                 val rotation by animateFloatAsState(
                                     if (ascending) {
                                         180f
@@ -1022,7 +1018,7 @@ private fun LibraryHeader(
                         modifier = Modifier.size(40.dp).tvFocusHighlight(CircleShape).menuAnchorSemantics(gridSizeExpanded),
                         shapes = IconButtonDefaults.shapes(),
                     ) {
-                        Icon(MetrolistIcons.Outlined.Tune, contentDescription = stringResource(Res.string.display_density))
+                        Icon(IosTabIcons.SlidersHorizontal, contentDescription = stringResource(Res.string.display_density))
                     }
                     ExpressiveSelectionMenu(
                         expanded = gridSizeExpanded,
@@ -1040,20 +1036,18 @@ private fun LibraryHeader(
                 horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
             ) {
                 listOf(false, true).forEachIndexed { index, grid ->
-                    val icon = if (grid) MetrolistIcons.Default.GridView else MetrolistIcons.AutoMirrored.Outlined.List
+                    val icon = if (grid) IosTabIcons.Grid else IosTabIcons.ListBullet
                     val label = if (grid) text.grid else text.list
                     customItem(
                         buttonGroupContent = {
                             val interactionSource = remember { MutableInteractionSource() }
                             val shapes = if (index == 0) staticConnectedLeadingButtonShapes() else staticConnectedTrailingButtonShapes()
-                            ToggleButton(
+                            GlassToggleButton(
                                 checked = isGridView == grid,
                                 interactionSource = interactionSource,
                                 onCheckedChange = { onGridViewChange(grid) },
                                 modifier = Modifier.size(40.dp).animateWidth(interactionSource, 12.dp).tvFocusHighlight(shapes.shape),
-                                shapes = shapes,
-                                contentPadding = PaddingValues(0.dp),
-                            ) {
+                                contentPadding = PaddingValues(0.dp)) {
                                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                     Icon(icon, contentDescription = label, modifier = Modifier.size(20.dp))
                                 }

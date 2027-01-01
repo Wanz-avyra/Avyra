@@ -215,7 +215,7 @@ private fun WrappedHomeCardContent(
                         horizontalArrangement = Arrangement.spacedBy(5.dp),
                     ) {
                         Icon(
-                            MetrolistIcons.Filled.Star,
+                            IosTabIcons.StarFill,
                             null,
                             tint = content,
                             modifier = Modifier.size(13.dp),

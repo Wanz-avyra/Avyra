@@ -314,7 +314,7 @@ fun SoundShapeScreen(
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            MetrolistIcons.Filled.Headphones,
+                            IosTabIcons.Headphones,
                             null,
                             tint = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(20.dp),
@@ -407,7 +407,7 @@ fun SoundShapeScreen(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        MetrolistIcons.Outlined.Tune,
+                        IosTabIcons.SlidersHorizontal,
                         null,
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(20.dp),
@@ -421,7 +421,7 @@ fun SoundShapeScreen(
                     modifier = Modifier.weight(1f),
                 )
                 Icon(
-                    MetrolistIcons.Outlined.ChevronRight,
+                    IosTabIcons.ChevronRight,
                     null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

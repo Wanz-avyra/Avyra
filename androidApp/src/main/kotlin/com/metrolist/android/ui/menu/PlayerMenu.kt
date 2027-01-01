@@ -140,6 +140,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import kotlin.math.roundToInt
 import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -451,7 +452,7 @@ fun PlayerMenu(
                                             )?.let(::add)
                                             add(
                                                 PlayerMenuAction(
-                                                    icon = MetrolistIcons.Outlined.Info,
+                                                    icon = IosTabIcons.InfoFill,
                                                     title = stringResource(Res.string.song_details),
                                                     onClick = onShowSongDetails,
                                                 ),
@@ -466,7 +467,7 @@ fun PlayerMenu(
                                         actions =
                                             listOf(
                                                 PlayerMenuAction(
-                                                    icon = MetrolistIcons.Outlined.Tune,
+                                                    icon = IosTabIcons.SlidersHorizontal,
                                                     title = stringResource(Res.string.music_video_resolution),
                                                     description = stringResource(Res.string.music_video_resolution_desc),
                                                     onClick = { showVideoResolution = true },
@@ -484,9 +485,9 @@ fun PlayerMenu(
                                                 PlayerMenuAction(
                                                     icon =
                                                         if (isDownloaded) {
-                                                            MetrolistIcons.Outlined.OfflinePin
+                                                            IosTabIcons.Pin
                                                         } else {
-                                                            MetrolistIcons.Outlined.Download
+                                                            IosTabIcons.Download
                                                         },
                                                     title =
                                                         stringResource(
@@ -573,7 +574,7 @@ fun PlayerMenu(
                                         actions =
                                             listOf(
                                                 PlayerMenuAction(
-                                                    icon = MetrolistIcons.Default.Groups,
+                                                    icon = IosTabIcons.Person2,
                                                     title = stringResource(Res.string.listen_together),
                                                     onClick = {
                                                         onDismiss()
@@ -601,7 +602,7 @@ fun PlayerMenu(
                                             tempoPitchMenuAction(Settings.shared.varispeed) { showPlaybackSpeed = true },
                                             playerSession?.takeUnless { isGuest || hasSleepTimerButton }?.let {
                                                 PlayerMenuAction(
-                                                    icon = MetrolistIcons.Outlined.Bedtime,
+                                                    icon = IosTabIcons.Moon,
                                                     title = stringResource(Res.string.sleep_timer),
                                                     onClick = { showSleepTimer = true },
                                                 )
@@ -682,7 +683,7 @@ private fun VideoResolutionPage(
                 actions =
                     selectableQualities.map { quality ->
                         PlayerMenuAction(
-                            icon = MetrolistIcons.Outlined.Tune,
+                            icon = IosTabIcons.SlidersHorizontal,
                             title = quality.displayName(),
                             description =
                                 if (

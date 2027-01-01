@@ -30,6 +30,7 @@ import kotlinx.datetime.format.char
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 private const val MIN_REMOTE_API_PORT = 1024
 private const val MAX_REMOTE_API_PORT = 65535
@@ -77,7 +78,7 @@ internal fun SettingsUiRegistryBuilder.remoteApiPage(
         id = SettingsPageId.REMOTE_API,
         title = stringResource(Res.string.remote_api_title),
         subtitle = settingsPageSubtitle(stringResource(Res.string.settings_remote_api_overview), integrationStatus(enabled)),
-        icon = MetrolistIcons.Outlined.Api,
+        icon = IosTabIcons.CodeBracket,
         tone = SettingsTone.PURPLE,
     ) {
         group("remoteApiMaster", "") {

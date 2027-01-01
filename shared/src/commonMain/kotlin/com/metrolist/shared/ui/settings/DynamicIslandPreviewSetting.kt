@@ -64,6 +64,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 /**
  * Live preview of the floating Dynamic Island pill on a mock phone with a centred punch-hole
@@ -522,7 +523,7 @@ internal fun DynamicIslandPreviewSetting(onSettingValueChanged: () -> Unit) {
                                     ),
                         )
                         Icon(
-                            imageVector = MetrolistIcons.Outlined.MusicNote,
+                            imageVector = IosTabIcons.MusicNote,
                             contentDescription = null,
                             tint = Color.White,
                             modifier = Modifier.size(17.dp),

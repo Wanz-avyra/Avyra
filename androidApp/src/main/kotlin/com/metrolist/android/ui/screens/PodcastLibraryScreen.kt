@@ -126,6 +126,7 @@ import org.koin.compose.koinInject
 import com.metrolist.shared.ui.utils.ScrollReveal
 import com.metrolist.shared.ui.components.GlassIconButton
 import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.GlassTextButton
 
 internal enum class PodcastLibraryTab { EPISODES, CHANNELS, DOWNLOADED }
 
@@ -246,7 +247,7 @@ internal fun PodcastLibraryScreen(
                         type = "podcasts",
                         title = stringResource(Res.string.new_episodes),
                         subtitle = stringResource(Res.string.auto_playlist),
-                        icon = MetrolistIcons.Outlined.Podcasts,
+                        icon = IosTabIcons.Podcast,
                         onClick = { onNavigateToAutoPlaylist("podcasts") },
                     )
                     }
@@ -257,7 +258,7 @@ internal fun PodcastLibraryScreen(
                         type = "SE",
                         title = stringResource(Res.string.episodes_for_later),
                         subtitle = stringResource(Res.string.auto_playlist),
-                        icon = MetrolistIcons.AutoMirrored.Outlined.QueueMusic,
+                        icon = IosTabIcons.MusicNoteList,
                         onClick = { onNavigateToAutoPlaylist("SE") },
                     )
                     }
@@ -391,7 +392,7 @@ internal fun PodcastLibraryScreen(
                         finite = true,
                     )
                 },
-                icon = { Icon(MetrolistIcons.Rounded.Shuffle, contentDescription = null) },
+                icon = { Icon(IosTabIcons.Shuffle, contentDescription = null) },
                 text = { Text(stringResource(Res.string.shuffle)) },
                 modifier =
                     Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = bottomInset + 16.dp)
@@ -486,7 +487,7 @@ private fun AutoPlaylistCard(
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             BuiltinPlaylist.fromId("auto:$type")?.let { BuiltinPlaylistMenuButton(it, koinInject<MusicDatabase>()) }
-            Icon(MetrolistIcons.Outlined.ChevronRight, contentDescription = null)
+            Icon(IosTabIcons.ChevronRight, contentDescription = null)
         }
     }
 }
@@ -538,7 +539,7 @@ private fun PodcastShowRow(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Icon(MetrolistIcons.Outlined.ChevronRight, contentDescription = null)
+            Icon(IosTabIcons.ChevronRight, contentDescription = null)
         }
     }
 }
@@ -571,7 +572,7 @@ private fun PodcastLibraryChannelRow(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            Icon(MetrolistIcons.Outlined.ChevronRight, contentDescription = null)
+            Icon(IosTabIcons.ChevronRight, contentDescription = null)
         }
     }
 }
@@ -601,7 +602,7 @@ private fun DownloadSortHeader(
             Box(Modifier.weight(1f, fill = false)) {
                 SplitButtonLayout(
                     leadingButton = {
-                        SplitButtonDefaults.TonalLeadingButton(
+                        GlassTextButton(
                             onClick = { expanded = true },
                             modifier =
                                 Modifier
@@ -612,8 +613,7 @@ private fun DownloadSortHeader(
                                             topEnd = 4.dp,
                                             bottomEnd = 4.dp,
                                         ),
-                                    ).menuAnchorSemantics(expanded),
-                        ) {
+                                    ).menuAnchorSemantics(expanded)) {
                             Text(
                                 text =
                                     when (sort) {
@@ -628,9 +628,7 @@ private fun DownloadSortHeader(
                         }
                     },
                     trailingButton = {
-                        SplitButtonDefaults.TrailingButton(
-                            colors = ButtonDefaults.filledTonalButtonColors(),
-                            elevation = ButtonDefaults.filledTonalButtonElevation(),
+                        GlassTextButton(
                             onClick = onToggleDirection,
                             modifier =
                                 Modifier
@@ -648,9 +646,7 @@ private fun DownloadSortHeader(
                                             topEnd = 24.dp,
                                             bottomEnd = 24.dp,
                                         ),
-                                    ),
-                            shapes = SplitButtonDefaults.trailingButtonShapesFor(SplitButtonDefaults.MediumContainerHeight),
-                        ) {
+                                    )) {
                             Icon(
                                 if (descending) IosTabIcons.ChevronDown else IosTabIcons.ChevronUp,
                                 contentDescription =
@@ -797,7 +793,7 @@ private fun PodcastLibraryEpisodeRow(
                                 expanded = false
                                 onPlayNext()
                             },
-                            leadingIcon = { Icon(MetrolistIcons.AutoMirrored.Filled.PlaylistPlay, contentDescription = null) },
+                            leadingIcon = { Icon(IosTabIcons.ListBullet, contentDescription = null) },
                         )
                         onDownload?.let { download ->
                             DropdownMenuItem(
@@ -807,7 +803,7 @@ private fun PodcastLibraryEpisodeRow(
                                     expanded = false
                                     download()
                                 },
-                                leadingIcon = { Icon(MetrolistIcons.Outlined.Download, contentDescription = null) },
+                                leadingIcon = { Icon(IosTabIcons.Download, contentDescription = null) },
                             )
                         }
                     }

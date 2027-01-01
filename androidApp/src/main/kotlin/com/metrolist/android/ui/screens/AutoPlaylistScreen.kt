@@ -212,6 +212,7 @@ import kotlin.time.Clock
 import com.metrolist.shared.ui.components.GlassIconButton
 import com.metrolist.shared.ui.components.GlassTextButton
 import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.GlassCheckbox
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -811,7 +812,7 @@ fun AutoPlaylistScreen(
                         GlassIconButton(
                             onClick = { editingCover = currentType },
                             modifier = Modifier.tvFocusHighlight(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape)) {
-                            Icon(MetrolistIcons.Outlined.Edit, contentDescription = stringResource(Res.string.edit_playlist_cover))
+                            Icon(IosTabIcons.Pencil, contentDescription = stringResource(Res.string.edit_playlist_cover))
                         }
                         val action =
                             when (currentType) {
@@ -861,7 +862,7 @@ fun AutoPlaylistScreen(
                                         imageVector =
                                             when (currentType) {
                                                 "downloaded", "cached" -> IosTabIcons.Trash
-                                                "uploaded" -> MetrolistIcons.Outlined.CloudUpload
+                                                "uploaded" -> IosTabIcons.CloudUpload
                                                 else -> IosTabIcons.Ellipsis
                                             },
                                         contentDescription =
@@ -954,7 +955,7 @@ fun AutoPlaylistScreen(
                     trackTrailingContent = { song, _ ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (selection.active) {
-                                Checkbox(checked = selection.isSelected(song.id), onCheckedChange = { selection.toggle(song.id) })
+                                GlassCheckbox(checked = selection.isSelected(song.id), onCheckedChange = { selection.toggle(song.id) })
                             } else {
                                 GlassIconButton(
                                     modifier = Modifier.navigationPopupSource(),

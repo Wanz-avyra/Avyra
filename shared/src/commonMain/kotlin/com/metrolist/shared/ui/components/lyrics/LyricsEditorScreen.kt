@@ -272,13 +272,13 @@ fun LyricsEditorScreen(
                         }
                     }, enabled = ready && !busy && editor.canUndo) {
                         Icon(
-                            MetrolistIcons.Outlined.Replay,
+                            IosTabIcons.ArrowCounterclockwise,
                             stringResource(Res.string.lyrics_editor_undo),
                         )
                     }
                     GlassIconButton(onClick = { update { editor.redo() } }, enabled = ready && !busy && editor.canRedo) {
                         Icon(
-                            MetrolistIcons.Outlined.Replay,
+                            IosTabIcons.ArrowCounterclockwise,
                             stringResource(Res.string.lyrics_editor_redo),
                             Modifier.graphicsLayer {
                                 scaleX =

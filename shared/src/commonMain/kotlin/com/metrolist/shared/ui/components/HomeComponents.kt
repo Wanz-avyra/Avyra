@@ -160,14 +160,14 @@ fun SectionTitle(
                     )
                 }
                 SectionActionButton(
-                    icon = MetrolistIcons.Outlined.ChevronRight,
+                    icon = IosTabIcons.ChevronRight,
                     contentDescription = null,
                     isWide = isWide,
                 )
             }
         } else if (onShuffleClick != null) {
             SectionActionButton(
-                icon = MetrolistIcons.Rounded.Shuffle,
+                icon = IosTabIcons.Shuffle,
                 contentDescription = shuffleLabel,
                 onClick = onShuffleClick,
                 isWide = isWide,

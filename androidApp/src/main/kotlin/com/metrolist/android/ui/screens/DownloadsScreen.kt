@@ -105,6 +105,7 @@ import com.metrolist.shared.ui.utils.ScrollReveal
 import com.metrolist.shared.ui.components.GlassIconButton
 import com.metrolist.shared.ui.components.GlassTextButton
 import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.GlassChip
 
 @Composable
 fun DownloadsScreen(
@@ -162,16 +163,14 @@ fun DownloadsScreen(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                FilterChip(
+                GlassChip(
                     selected = hubTab == DownloadsHubTab.QUEUE,
                     onClick = { hubTab = DownloadsHubTab.QUEUE },
-                    label = { Text(stringResource(Res.string.downloads_tab_queue)) },
-                )
-                FilterChip(
+                    label = { Text(stringResource(Res.string.downloads_tab_queue)) })
+                GlassChip(
                     selected = hubTab == DownloadsHubTab.LIBRARY,
                     onClick = { hubTab = DownloadsHubTab.LIBRARY },
-                    label = { Text(stringResource(Res.string.downloads_tab_library)) },
-                )
+                    label = { Text(stringResource(Res.string.downloads_tab_library)) })
             }
             when (hubTab) {
                 DownloadsHubTab.QUEUE -> {
@@ -215,21 +214,18 @@ fun DownloadsScreen(
                             modifier = Modifier.padding(vertical = 8.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            FilterChip(
+                            GlassChip(
                                 selected = downloadedSort == DownloadsSort.NAME,
                                 onClick = { downloadedSort = DownloadsSort.NAME },
-                                label = { Text(stringResource(Res.string.downloads_sort_name)) },
-                            )
-                            FilterChip(
+                                label = { Text(stringResource(Res.string.downloads_sort_name)) })
+                            GlassChip(
                                 selected = downloadedSort == DownloadsSort.DATE,
                                 onClick = { downloadedSort = DownloadsSort.DATE },
-                                label = { Text(stringResource(Res.string.downloads_sort_date)) },
-                            )
-                            FilterChip(
+                                label = { Text(stringResource(Res.string.downloads_sort_date)) })
+                            GlassChip(
                                 selected = downloadedSort == DownloadsSort.SIZE,
                                 onClick = { downloadedSort = DownloadsSort.SIZE },
-                                label = { Text(stringResource(Res.string.downloads_sort_size)) },
-                            )
+                                label = { Text(stringResource(Res.string.downloads_sort_size)) })
                         }
                         Text(
                             text =
@@ -335,7 +331,7 @@ private fun DownloadsEmptyState(modifier: Modifier = Modifier) {
             ) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Icon(
-                        MetrolistIcons.Outlined.Download,
+                        IosTabIcons.Download,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier.size(52.dp),

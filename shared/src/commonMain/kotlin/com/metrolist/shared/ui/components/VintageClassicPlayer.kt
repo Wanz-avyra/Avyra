@@ -67,6 +67,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 data class VintageClassicControlsText(
     val repeat: String,
@@ -120,14 +121,11 @@ fun VintageClassicControls(
         modifier = modifier.fillMaxWidth(),
     ) {
         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            IconButton(
+            GlassIconButton(
                 onClick = onToggleRepeat,
-                colors = iconColors,
-                modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape).alpha(if (repeatMode == 0) 0.5f else 1f),
-                shapes = IconButtonDefaults.shapes(),
-            ) {
+                modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape).alpha(if (repeatMode == 0) 0.5f else 1f)) {
                 Icon(
-                    imageVector = if (repeatMode == 1) MetrolistIcons.Rounded.RepeatOne else MetrolistIcons.Rounded.Repeat,
+                    imageVector = if (repeatMode == 1) IosTabIcons.RepeatOne else IosTabIcons.Repeat,
                     contentDescription = text.repeat,
                     modifier = Modifier.size(24.dp),
                 )
@@ -135,19 +133,16 @@ fun VintageClassicControls(
         }
 
         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            IconButton(
+            GlassIconButton(
                 onClick = { onSkipPrevious?.invoke() },
                 enabled = onSkipPrevious != null,
-                colors = iconColors,
                 modifier =
                     Modifier
                         .size(48.dp)
                         .tvFocusHighlight(CircleShape)
-                        .episodeLongPress(onSkipPrevious != null, forward = false, action = onLongSkipPrevious),
-                shapes = IconButtonDefaults.shapes(),
-            ) {
+                        .episodeLongPress(onSkipPrevious != null, forward = false, action = onLongSkipPrevious)) {
                 Icon(
-                    imageVector = MetrolistIcons.Rounded.SkipPrevious,
+                    imageVector = IosTabIcons.SkipPreviousFill,
                     contentDescription = text.previous,
                     modifier = Modifier.size(32.dp),
                 )
@@ -181,7 +176,7 @@ fun VintageClassicControls(
                 )
             } else {
                 Icon(
-                    imageVector = if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
+                    imageVector = if (isPlaying) IosTabIcons.PauseFill else IosTabIcons.PlayFill,
                     contentDescription = null,
                     tint = onButtonColor,
                     modifier = Modifier.size(IconButtonDefaults.extraLargeIconSize.coerceAtMost(buttonSize)),
@@ -192,19 +187,16 @@ fun VintageClassicControls(
         Spacer(Modifier.width(8.dp))
 
         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            IconButton(
+            GlassIconButton(
                 onClick = { onSkipNext?.invoke() },
                 enabled = onSkipNext != null,
-                colors = iconColors,
                 modifier =
                     Modifier
                         .size(48.dp)
                         .tvFocusHighlight(CircleShape)
-                        .episodeLongPress(onSkipNext != null, forward = true, action = onLongSkipNext),
-                shapes = IconButtonDefaults.shapes(),
-            ) {
+                        .episodeLongPress(onSkipNext != null, forward = true, action = onLongSkipNext)) {
                 Icon(
-                    imageVector = MetrolistIcons.Rounded.SkipNext,
+                    imageVector = IosTabIcons.SkipNextFill,
                     contentDescription = text.next,
                     modifier = Modifier.size(32.dp),
                 )
@@ -212,17 +204,11 @@ fun VintageClassicControls(
         }
 
         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            IconButton(
+            GlassIconButton(
                 onClick = onToggleLike,
-                colors =
-                    IconButtonDefaults.iconButtonColors(
-                        contentColor = favoriteContentColor ?: if (isLiked) MaterialTheme.colorScheme.error else contentColor,
-                    ),
-                modifier = favoriteModifier.size(48.dp).tvFocusHighlight(CircleShape),
-                shapes = IconButtonDefaults.shapes(),
-            ) {
+                modifier = favoriteModifier.size(48.dp).tvFocusHighlight(CircleShape)) {
                 Icon(
-                    imageVector = if (isLiked) MetrolistIcons.Rounded.Favorite else MetrolistIcons.Rounded.FavoriteBorder,
+                    imageVector = if (isLiked) IosTabIcons.HeartFill else IosTabIcons.Heart,
                     contentDescription = if (isLiked) text.unlike else text.like,
                     modifier = Modifier.size(24.dp),
                 )
@@ -262,7 +248,7 @@ fun VintageClassicActionButtons(
             if (showLyrics) {
                 if (showExpandButton) {
                     VintageCircleButton(
-                        icon = if (isLyricsExpanded) MetrolistIcons.Default.FullscreenExit else MetrolistIcons.Default.Fullscreen,
+                        icon = if (isLyricsExpanded) IosTabIcons.Compress else IosTabIcons.Expand,
                         description = if (isLyricsExpanded) collapseDescription else expandDescription,
                         onClick = onToggleLyricsExpanded,
                         buttonColor = if (adaptive) actionButtonColor else buttonColor,
@@ -271,7 +257,7 @@ fun VintageClassicActionButtons(
                 }
             } else if (!isTv) {
                 VintageCircleButton(
-                    icon = MetrolistIcons.Default.Share,
+                    icon = IosTabIcons.Share,
                     description = shareDescription,
                     onClick = onShareClick,
                     buttonColor = actionButtonColor,
@@ -282,7 +268,7 @@ fun VintageClassicActionButtons(
 
         AnimatedContent(targetState = isLyricsVisible, label = "VintageSecondAction") { showLyrics ->
             VintageCircleButton(
-                icon = MetrolistIcons.Default.MoreHoriz,
+                icon = IosTabIcons.Ellipsis,
                 description = if (showLyrics) moreLyricsDescription else moreDescription,
                 onClick = if (showLyrics) onShowLyricsMenu else onShowPlayerMenu,
                 buttonColor = actionButtonColor,
@@ -306,8 +292,7 @@ private fun VintageCircleButton(
             Modifier
                 .size(40.dp)
                 .navigationPopupSource()
-                .clip(RoundedCornerShape(24.dp))
-                .background(buttonColor)
+                .obsidianGlassCard(shape = RoundedCornerShape(24.dp), accent = buttonColor)
                 .tvFocusHighlight(CircleShape, color = onButtonColor)
                 .semantics { contentDescription = description }
                 .navigationPopupSource()
@@ -396,7 +381,7 @@ fun VintageClassicBottomBar(
                     .padding(horizontal = spec.outerPadding, vertical = verticalPadding),
         ) {
             VintageBottomBarItem(
-                icon = MetrolistIcons.AutoMirrored.Filled.QueueMusic,
+                icon = IosTabIcons.MusicNoteList,
                 label = queueText,
                 showLabel = spec.showLabels,
                 spec = spec,
@@ -406,7 +391,7 @@ fun VintageClassicBottomBar(
             )
             if (onSleepTimerClick != null) {
                 VintageBottomBarItem(
-                    icon = MetrolistIcons.Default.Bedtime,
+                    icon = IosTabIcons.Moon,
                     label = sleepLabel,
                     showLabel = spec.showLabels || sleepTimerActive,
                     spec = spec,
@@ -417,7 +402,7 @@ fun VintageClassicBottomBar(
                 )
             }
             VintageBottomBarItem(
-                icon = MetrolistIcons.Default.Lyrics,
+                icon = IosTabIcons.ListBullet,
                 label = lyricsText,
                 showLabel = spec.showLabels,
                 spec = spec,
@@ -441,21 +426,14 @@ private fun VintageBottomBarItem(
     modifier: Modifier = Modifier,
 ) {
     if (showLabel) {
-        TextButton(
+        GlassTextButton(
             onClick = onClick,
-            colors =
-                ButtonDefaults.textButtonColors(
-                    contentColor = labelColor,
-                    disabledContentColor = labelColor.copy(alpha = 0.38f),
-                ),
             contentPadding =
                 PaddingValues(
                     horizontal = if (spec.showLabels) spec.itemPadding else 6.dp,
                     vertical = 8.dp,
                 ),
-            modifier = modifier.tvFocusHighlight(CircleShape),
-            shapes = ButtonDefaults.shapes(),
-        ) {
+            modifier = modifier.tvFocusHighlight(CircleShape)) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
@@ -472,16 +450,9 @@ private fun VintageBottomBarItem(
             )
         }
     } else {
-        IconButton(
+        GlassIconButton(
             onClick = onClick,
-            colors =
-                IconButtonDefaults.iconButtonColors(
-                    contentColor = iconColor,
-                    disabledContentColor = iconColor.copy(alpha = 0.38f),
-                ),
-            modifier = modifier.tvFocusHighlight(CircleShape),
-            shapes = IconButtonDefaults.shapes(),
-        ) {
+            modifier = modifier.tvFocusHighlight(CircleShape)) {
             Icon(imageVector = icon, contentDescription = label, modifier = Modifier.size(24.dp))
         }
     }
@@ -563,7 +534,7 @@ fun VintageAudioVideoModeSwitcher(
             selected = !isVideoActive,
             enabled = !isResolving,
             description = songDescription,
-            icon = if (isVideoActive) MetrolistIcons.Outlined.Headphones else MetrolistIcons.Filled.Headphones,
+            icon = if (isVideoActive) IosTabIcons.Headphones else IosTabIcons.Headphones,
             showProgress = isResolving && isVideoActive,
             contentColor = iconColor,
             selectedContentColor = selectedIconColor,
@@ -575,7 +546,7 @@ fun VintageAudioVideoModeSwitcher(
             selected = isVideoActive,
             enabled = !isResolving,
             description = videoDescription,
-            icon = if (isVideoActive) MetrolistIcons.Filled.SmartDisplay else MetrolistIcons.Outlined.SmartDisplay,
+            icon = if (isVideoActive) IosTabIcons.TvPlay else IosTabIcons.TvPlay,
             showProgress = isResolving && !isVideoActive,
             contentColor = iconColor,
             selectedContentColor = selectedIconColor,

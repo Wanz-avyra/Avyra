@@ -329,7 +329,7 @@ private fun ProfilesPage(
                     var selectingProfile by remember { mutableStateOf(false) }
                     ListItem(
                         modifier = Modifier.clip(MaterialTheme.shapes.large).clickable { selectingProfile = true },
-                        trailingContent = { Icon(MetrolistIcons.Outlined.ChevronRight, contentDescription = null) },
+                        trailingContent = { Icon(IosTabIcons.ChevronRight, contentDescription = null) },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     ) {
                         Text(
@@ -925,7 +925,7 @@ private fun EqualizerGraph(
                     var choosingBand by remember { mutableStateOf(false) }
                     ListItem(
                         modifier = Modifier.clip(MaterialTheme.shapes.medium).clickable { choosingBand = true },
-                        trailingContent = { Icon(MetrolistIcons.Outlined.ChevronRight, contentDescription = null) },
+                        trailingContent = { Icon(IosTabIcons.ChevronRight, contentDescription = null) },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     ) {
                         Text(
@@ -1286,7 +1286,7 @@ private fun AutoEqRow(
                 }
 
                 showChevron -> {
-                    { Icon(MetrolistIcons.Outlined.ChevronRight, contentDescription = null) }
+                    { Icon(IosTabIcons.ChevronRight, contentDescription = null) }
                 }
 
                 else -> {

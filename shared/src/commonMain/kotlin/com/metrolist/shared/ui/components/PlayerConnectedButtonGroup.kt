@@ -89,14 +89,14 @@ fun PlayerConnectedButtonGroup(
     val actions =
         listOfNotNull(
             PlayerControlAction(
-                icon = MetrolistIcons.AutoMirrored.Rounded.QueueMusic,
+                icon = IosTabIcons.MusicNoteList,
                 contentDescription = stringResource(Res.string.queue),
                 onClick = onQueueClick,
                 checked = isQueueActive,
             ),
             onSleepTimerClick?.let {
                 PlayerControlAction(
-                    icon = MetrolistIcons.Default.Bedtime,
+                    icon = IosTabIcons.Moon,
                     contentDescription = sleepTimerContentDescription ?: stringResource(Res.string.sleep_timer),
                     onClick = it,
                     checked = isSleepTimerActive,
@@ -105,7 +105,7 @@ fun PlayerConnectedButtonGroup(
             },
             onShuffleClick?.let {
                 PlayerControlAction(
-                    icon = MetrolistIcons.Rounded.Shuffle,
+                    icon = IosTabIcons.Shuffle,
                     contentDescription = stringResource(Res.string.shuffle),
                     onClick = it,
                     checked = isShuffled,
@@ -113,7 +113,7 @@ fun PlayerConnectedButtonGroup(
             },
             onLyricsClick?.let {
                 PlayerControlAction(
-                    icon = MetrolistIcons.Default.Lyrics,
+                    icon = IosTabIcons.ListBullet,
                     contentDescription = stringResource(Res.string.lyrics),
                     onClick = it,
                     checked = isLyricsActive,
@@ -121,7 +121,7 @@ fun PlayerConnectedButtonGroup(
             },
             onRepeatClick?.let {
                 PlayerControlAction(
-                    icon = if (repeatMode == RepeatMode.ONE) MetrolistIcons.Rounded.RepeatOne else MetrolistIcons.Rounded.Repeat,
+                    icon = if (repeatMode == RepeatMode.ONE) IosTabIcons.RepeatOne else IosTabIcons.Repeat,
                     contentDescription = repeatContentDescription(repeatMode),
                     onClick = it,
                     checked = repeatMode != RepeatMode.OFF,
@@ -129,7 +129,7 @@ fun PlayerConnectedButtonGroup(
             },
             onCastClick?.takeIf { !LocalIsTv.current && Settings.shared.isPlayerCastButtonVisible }?.let {
                 PlayerControlAction(
-                    icon = MetrolistIcons.Outlined.Cast,
+                    icon = IosTabIcons.TvPlay,
                     contentDescription = stringResource(Res.string.cast),
                     onClick = it,
                     checked = isCasting,
@@ -139,9 +139,9 @@ fun PlayerConnectedButtonGroup(
                 PlayerControlAction(
                     icon =
                         if (isDeviceConnectActive) {
-                            MetrolistIcons.Filled.Devices
+                            IosTabIcons.TvPlay
                         } else {
-                            MetrolistIcons.Outlined.Devices
+                            IosTabIcons.TvPlay
                         },
                     contentDescription = stringResource(Res.string.device_connect_title),
                     onClick = it,
@@ -150,7 +150,7 @@ fun PlayerConnectedButtonGroup(
             },
             onVideoClick?.takeIf { Settings.shared.showPlayerVideoButton }?.let {
                 PlayerControlAction(
-                    icon = MetrolistIcons.Filled.Movie,
+                    icon = IosTabIcons.TvPlay,
                     contentDescription = stringResource(Res.string.video_viewer),
                     onClick = it,
                     checked = isVideoActive,
@@ -159,7 +159,7 @@ fun PlayerConnectedButtonGroup(
             },
             onSubtitleClick?.let {
                 PlayerControlAction(
-                    icon = MetrolistIcons.Default.ClosedCaption,
+                    icon = IosTabIcons.CaptionsRect,
                     contentDescription = stringResource(Res.string.subtitles),
                     onClick = it,
                     checked = isSubtitleActive,
@@ -167,7 +167,7 @@ fun PlayerConnectedButtonGroup(
             },
             onFullscreenClick?.let {
                 PlayerControlAction(
-                    icon = if (isFullscreen) MetrolistIcons.Default.FullscreenExit else MetrolistIcons.Default.Fullscreen,
+                    icon = if (isFullscreen) IosTabIcons.Compress else IosTabIcons.Expand,
                     contentDescription = stringResource(Res.string.fullscreen),
                     onClick = it,
                     checked = isFullscreen,

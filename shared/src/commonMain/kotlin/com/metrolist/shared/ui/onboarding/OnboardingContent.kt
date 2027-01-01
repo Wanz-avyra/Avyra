@@ -319,9 +319,9 @@ private fun OnboardingPageLayout(
                                     when (pageContent.page) {
                                         OnboardingPage.CRASH_REPORTS -> {
                                             listOf(
-                                                MetrolistIcons.Outlined.Tune to stringResource(Res.string.onboarding_sentry_opt_in),
-                                                MetrolistIcons.Outlined.Info to stringResource(Res.string.onboarding_sentry_diagnostics),
-                                                MetrolistIcons.Rounded.Lock to stringResource(Res.string.onboarding_sentry_private),
+                                                IosTabIcons.SlidersHorizontal to stringResource(Res.string.onboarding_sentry_opt_in),
+                                                IosTabIcons.InfoFill to stringResource(Res.string.onboarding_sentry_diagnostics),
+                                                IosTabIcons.Lock to stringResource(Res.string.onboarding_sentry_private),
                                             )
                                         }
 
@@ -329,11 +329,11 @@ private fun OnboardingPageLayout(
                                             listOf(
                                                 IosTabIcons.PlayFill to
                                                     stringResource(Res.string.onboarding_notification_playback),
-                                                MetrolistIcons.Outlined.Download to
+                                                IosTabIcons.Download to
                                                     stringResource(Res.string.onboarding_notification_downloads),
-                                                MetrolistIcons.Rounded.Lock to
+                                                IosTabIcons.Lock to
                                                     stringResource(Res.string.onboarding_notification_lockscreen),
-                                                MetrolistIcons.Outlined.MusicNote to
+                                                IosTabIcons.MusicNote to
                                                     stringResource(Res.string.onboarding_notification_island),
                                             )
                                         }

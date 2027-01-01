@@ -51,6 +51,7 @@ import com.metrolist.shared.ui.navigation.navigationPopupSource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.GlassCheckbox
 
 /**
  * The one selection top bar used by every screen: close (X), "N selected", a select-all
@@ -121,14 +122,13 @@ fun SelectionTopBar(
             )
         }
         if (showSelectAll) {
-            Checkbox(
+            GlassCheckbox(
                 modifier =
                     Modifier.semantics(mergeDescendants = true) {
                         contentDescription = selectAllLabel
                     },
                 checked = selectAllChecked,
-                onCheckedChange = { onSelectAll() },
-            )
+                onCheckedChange = { onSelectAll() })
         }
         Box(
             modifier =

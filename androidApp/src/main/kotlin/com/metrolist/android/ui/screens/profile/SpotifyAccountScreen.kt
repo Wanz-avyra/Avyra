@@ -94,6 +94,8 @@ import org.koin.compose.koinInject
 import com.metrolist.shared.ui.utils.ScrollReveal
 import com.metrolist.shared.ui.components.GlassButton
 import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.GlassCheckbox
 
 /**
  * Connects a Spotify account through the official web session and imports the chosen playlists.
@@ -392,7 +394,7 @@ fun SpotifyAccountScreen(onNavigateBack: () -> Unit) {
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Icon(
-                                        imageVector = MetrolistIcons.Outlined.LibraryMusic,
+                                        imageVector = IosTabIcons.MusicNoteList,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.primary,
                                     )
@@ -413,12 +415,11 @@ fun SpotifyAccountScreen(onNavigateBack: () -> Unit) {
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
-                            Checkbox(
+                            GlassCheckbox(
                                 checked = checked,
                                 onCheckedChange = { isChecked ->
                                     selected = if (isChecked) selected + playlist.uri else selected - playlist.uri
-                                },
-                            )
+                                })
                         }
                     }
                     }

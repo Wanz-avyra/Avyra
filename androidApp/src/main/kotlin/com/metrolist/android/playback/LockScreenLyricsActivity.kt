@@ -784,7 +784,7 @@ private fun LockScreenLyricsRoot(onExit: () -> Unit) {
             ) {
                 if (lockConfig.showLockIcon) {
                     Icon(
-                        imageVector = MetrolistIcons.Rounded.Lock,
+                        imageVector = IosTabIcons.Lock,
                         contentDescription = null,
                         tint = Color.White.copy(alpha = 0.95f),
                         modifier = Modifier.size(24.dp),
@@ -1051,7 +1051,7 @@ private fun LockScreenPlayerCard(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = MetrolistIcons.Filled.Shuffle,
+                        imageVector = IosTabIcons.Shuffle,
                         contentDescription = null,
                         tint = if (shuffleEnabled) Color.White else Color.White.copy(alpha = 0.68f),
                         modifier = Modifier.size(15.dp),
@@ -1068,7 +1068,7 @@ private fun LockScreenPlayerCard(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = MetrolistIcons.Filled.Bedtime,
+                        imageVector = IosTabIcons.Moon,
                         contentDescription = null,
                         tint = if (sleepActive) Color.White else Color.White.copy(alpha = 0.68f),
                         modifier = Modifier.size(15.dp),

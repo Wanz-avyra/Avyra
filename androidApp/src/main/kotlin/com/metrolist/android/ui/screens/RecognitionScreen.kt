@@ -224,6 +224,7 @@ import com.metrolist.shared.ui.components.GlassButton
 import com.metrolist.shared.ui.components.GlassIconButton
 import com.metrolist.shared.ui.components.GlassTextButton
 import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.GlassToggleButton
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -385,7 +386,7 @@ fun RecognitionScreen(
         actions = {
             GlassIconButton(onClick = onNavigateToHistory) {
                 Icon(
-                    imageVector = MetrolistIcons.Outlined.History,
+                    imageVector = IosTabIcons.History,
                     contentDescription = stringResource(Res.string.recognition_history),
                 )
             }
@@ -737,7 +738,7 @@ private fun RecognitionHistoryEmptyState(isSearching: Boolean) {
         verticalArrangement = Arrangement.Center,
     ) {
         RecognitionBlobIcon(
-            icon = MetrolistIcons.Outlined.History,
+            icon = IosTabIcons.History,
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             blobSize = 140.dp,
@@ -932,10 +933,10 @@ private fun RecognitionHero(
                 Crossfade(targetState = kind, animationSpec = tween(250), label = "hero_icon") { target ->
                     val icon =
                         when (target) {
-                            HeroKind.Capture, HeroKind.NoMic -> MetrolistIcons.Rounded.Mic
-                            HeroKind.Processing -> MetrolistIcons.Rounded.MusicNote
-                            HeroKind.NoMatch -> MetrolistIcons.Filled.SearchOff
-                            HeroKind.Error -> MetrolistIcons.Filled.Error
+                            HeroKind.Capture, HeroKind.NoMic -> IosTabIcons.Mic
+                            HeroKind.Processing -> IosTabIcons.MusicNote
+                            HeroKind.NoMatch -> IosTabIcons.MagnifierSlash
+                            HeroKind.Error -> IosTabIcons.ErrorOctagon
                             HeroKind.None -> null
                         }
                     val tint =
@@ -1291,12 +1292,10 @@ private fun ConnectedResultButton(
     contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp),
     content: @Composable RowScope.() -> Unit,
 ) {
-    ToggleButton(
+    GlassToggleButton(
         checked = checked,
         onCheckedChange = { onAction() },
         enabled = enabled,
-        shapes = shapes,
-        colors = colors,
         contentPadding = contentPadding,
         modifier =
             modifier
@@ -1316,8 +1315,7 @@ private fun ConnectedResultButton(
                         }
                     },
                 ),
-        content = content,
-    )
+        content = content)
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -1462,7 +1460,7 @@ private fun RecognitionResultActions(
                     modifier = Modifier.width(ResultIconButtonWidth),
                 ) {
                     Icon(
-                        imageVector = MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd,
+                        imageVector = IosTabIcons.ListPlus,
                         contentDescription = null,
                         modifier = Modifier.size(24.dp),
                     )
@@ -1483,7 +1481,7 @@ private fun RecognitionResultActions(
                 modifier = Modifier.weight(1f),
             ) {
                 Icon(
-                    imageVector = MetrolistIcons.Rounded.Mic,
+                    imageVector = IosTabIcons.Mic,
                     contentDescription = null,
                     modifier = Modifier.size(20.dp),
                 )

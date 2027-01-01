@@ -142,6 +142,7 @@ import kotlin.time.Instant
 import com.metrolist.shared.ui.components.GlassButton
 import com.metrolist.shared.ui.components.GlassTextButton
 import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.GlassCheckbox
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -525,7 +526,7 @@ private fun EmptyHistory(onRefresh: (() -> Unit)?) {
         verticalArrangement = Arrangement.Center,
     ) {
         Icon(
-            MetrolistIcons.Outlined.History,
+            IosTabIcons.History,
             null,
             modifier = Modifier.size(MdSpacing.xl),
             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
@@ -665,7 +666,7 @@ private fun RemoteDeleteOption(
 ) {
     if (canDeleteRemote) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(checked, onCheckedChange)
+            GlassCheckbox(checked, onCheckedChange)
             Spacer(Modifier.width(MdSpacing.xxs))
             Text(stringResource(Res.string.history_also_delete_from_youtube))
         }

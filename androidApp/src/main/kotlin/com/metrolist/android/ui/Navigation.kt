@@ -89,11 +89,11 @@ val Screen.icon: ImageVector?
             Screen.Home -> IosTabIcons.House
             Screen.Library -> IosTabIcons.MusicNoteList
             Screen.Search -> IosTabIcons.Magnifier
-            Screen.Settings -> MetrolistIcons.Outlined.Settings
+            Screen.Settings -> IosTabIcons.Gear
             Screen.Profile -> IosTabIcons.PersonCircle
-            Screen.History -> MetrolistIcons.Outlined.History
-            Screen.Statistics -> MetrolistIcons.Outlined.SsidChart
-            Screen.ListenTogether -> MetrolistIcons.Outlined.Group
+            Screen.History -> IosTabIcons.History
+            Screen.Statistics -> IosTabIcons.ChartBars
+            Screen.ListenTogether -> IosTabIcons.Person2
             else -> null
         }
 
@@ -103,12 +103,12 @@ val Screen.iconFilled: ImageVector?
             Screen.Home -> IosTabIcons.HouseFill
             Screen.Library -> IosTabIcons.MusicNoteList
             Screen.Search -> IosTabIcons.Magnifier
-            Screen.EasterEgg -> MetrolistIcons.Filled.QuestionMark
-            Screen.Settings -> MetrolistIcons.Filled.Settings
+            Screen.EasterEgg -> IosTabIcons.QuestionMark
+            Screen.Settings -> IosTabIcons.Gear
             Screen.Profile -> IosTabIcons.PersonCircleFill
-            Screen.History -> MetrolistIcons.Filled.History
-            Screen.Statistics -> MetrolistIcons.Filled.SsidChart
-            Screen.ListenTogether -> MetrolistIcons.Outlined.Group
+            Screen.History -> IosTabIcons.History
+            Screen.Statistics -> IosTabIcons.ChartBars
+            Screen.ListenTogether -> IosTabIcons.Person2
             else -> null
         }
 

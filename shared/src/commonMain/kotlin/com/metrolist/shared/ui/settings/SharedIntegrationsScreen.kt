@@ -640,7 +640,7 @@ private fun buildIntegrationsRegistry(
                     requiresAccount = true,
                 ),
             ),
-        icon = MetrolistIcons.Outlined.MusicHistory,
+        icon = IosTabIcons.History,
         tone = SettingsTone.ROSE,
         searchTerms = scrobbleProviderNames.values.toList(),
     ) {
@@ -795,7 +795,7 @@ private fun buildIntegrationsRegistry(
                 stringResource(Res.string.settings_listen_together_overview),
                 integrationStatus(settings.listenTogetherEnabled, settings.listenTogetherUsername, requiresAccount = true),
             ),
-            MetrolistIcons.Outlined.Headphones,
+            IosTabIcons.Headphones,
             SettingsTone.BLUE,
             searchTerms =
                 listOf(
@@ -815,7 +815,7 @@ private fun buildIntegrationsRegistry(
             SettingsPageId.CAR_LIGHTS,
             stringResource(Res.string.car_lights_title),
             stringResource(Res.string.settings_car_lights_overview),
-            MetrolistIcons.Outlined.DirectionsCar,
+            IosTabIcons.Car,
             SettingsTone.ORANGE,
             searchTerms =
                 listOf(
@@ -1006,7 +1006,7 @@ private fun DiscordErrorPanel(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(MetrolistIcons.Outlined.Warning, null, tint = MaterialTheme.colorScheme.error)
+            Icon(IosTabIcons.WarningTriangle, null, tint = MaterialTheme.colorScheme.error)
             Spacer(Modifier.width(12.dp))
             Text(message, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.error)
             GlassIconButton(onClick = DiscordRpcManager::clearLastError, enabled = enabled) {
@@ -1014,7 +1014,7 @@ private fun DiscordErrorPanel(
             }
         }
         GlassTextButton(onClick = { host.onCopyText(errorTitle, message) }, enabled = enabled) {
-            Icon(MetrolistIcons.Outlined.ContentCopy, null)
+            Icon(IosTabIcons.DocOnDoc, null)
             Spacer(Modifier.width(8.dp))
             Text(stringResource(Res.string.copy))
         }
@@ -1141,7 +1141,7 @@ private fun ScrobbleLoginDialog(
                             ),
                         )
                         Spacer(Modifier.width(8.dp))
-                        Icon(MetrolistIcons.AutoMirrored.Filled.OpenInNew, stringResource(Res.string.open_website))
+                        Icon(IosTabIcons.ArrowUpRightSquare, stringResource(Res.string.open_website))
                     }
                 }
                 GlassTextButton(
@@ -1157,7 +1157,7 @@ private fun ScrobbleLoginDialog(
                     }) {
                     Text(stringResource(Res.string.scrobble_create_account))
                     Spacer(Modifier.width(8.dp))
-                    Icon(MetrolistIcons.AutoMirrored.Filled.OpenInNew, stringResource(Res.string.open_website))
+                    Icon(IosTabIcons.ArrowUpRightSquare, stringResource(Res.string.open_website))
                 }
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }

@@ -676,7 +676,7 @@ private fun SettingsAccountSection(
                 }
             }
             Icon(
-                MetrolistIcons.Outlined.ChevronRight,
+                IosTabIcons.ChevronRight,
                 null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp),
@@ -776,7 +776,7 @@ private fun SettingsHomeList(
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            imageVector = MetrolistIcons.Outlined.AutoAwesome,
+                            imageVector = IosTabIcons.Sparkles,
                             contentDescription = null,
                             tint = Aureon.Green,
                             modifier = Modifier.size(21.dp),
@@ -813,7 +813,7 @@ private fun SettingsHomeList(
                         )
                     }
                     Icon(
-                        imageVector = MetrolistIcons.Outlined.ChevronRight,
+                        imageVector = IosTabIcons.ChevronRight,
                         contentDescription = null,
                         tint = Aureon.Green,
                         modifier = Modifier.size(20.dp),
@@ -1291,7 +1291,7 @@ private fun SettingsDashboardPersonalize(
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(stringResource(Res.string.settings_dashboard_personalize), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         }
-        Icon(MetrolistIcons.Outlined.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(IosTabIcons.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -1363,7 +1363,7 @@ internal fun SettingsNavigationRow(
     iconTint: Color? = null,
     titleFontSize: TextUnit = TextUnit.Unspecified,
     trailingContent: (@Composable () -> Unit)? = {
-        Icon(MetrolistIcons.Outlined.ChevronRight, null, tint = iconTint ?: MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(IosTabIcons.ChevronRight, null, tint = iconTint ?: MaterialTheme.colorScheme.onSurfaceVariant)
     },
     focusModifier: @Composable (Shape) -> Modifier = { Modifier },
     grouped: Boolean = false,
@@ -1690,7 +1690,7 @@ private fun SettingsItemRow(
                                     IosTabIcons.ChevronDown
                                 }
                             } else {
-                                MetrolistIcons.Outlined.ChevronRight
+                                IosTabIcons.ChevronRight
                             },
                         contentDescription = null,
                         tint = descriptionColor.copy(alpha = if (item.enabled) 1f else 0.38f),
@@ -1708,7 +1708,7 @@ private fun SettingsItemRow(
                         )
                         Spacer(Modifier.width(8.dp))
                     }
-                    Icon(MetrolistIcons.Outlined.ChevronRight, null, tint = descriptionColor)
+                    Icon(IosTabIcons.ChevronRight, null, tint = descriptionColor)
                 }
 
                 SettingsControl.ACTION -> {

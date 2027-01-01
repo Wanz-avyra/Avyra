@@ -71,6 +71,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import com.metrolist.shared.db.entities.toSongItem as storedSongToSongItem
 import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 private suspend fun loadPlaylistMenuSongs(
     item: PlaylistItem,
@@ -307,7 +308,7 @@ internal fun MobileItemMenu(
                             if (!canEditPlaylist && !item.id.startsWith("auto:")) {
                                 listOf(
                                     action(
-                                        MetrolistIcons.Outlined.Edit,
+                                        IosTabIcons.Pencil,
                                         stringResource(Res.string.edit_playlist_cover),
                                         onDismiss,
                                         { onRenamePlaylist(item) },

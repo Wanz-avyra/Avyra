@@ -107,6 +107,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import com.metrolist.shared.ui.components.GlassButton
 import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.GlassCheckbox
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -425,7 +426,7 @@ private fun BenchmarkClientRow(
             )
             ClientCapabilityChips(option.manifest)
         }
-        Checkbox(checked = selected, enabled = enabled, onCheckedChange = null)
+        GlassCheckbox(checked = selected, enabled = enabled, onCheckedChange = null)
     }
 }
 
@@ -524,7 +525,7 @@ private fun BenchmarkRunCard(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        MetrolistIcons.Default.Speed,
+                        IosTabIcons.Gauge,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(24.dp),

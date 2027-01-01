@@ -148,7 +148,7 @@ private fun FinishActions(
         GlassTextButton(
             onClick = onRestore,
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-            Icon(MetrolistIcons.Outlined.SettingsBackupRestore, contentDescription = null)
+            Icon(IosTabIcons.Gear, contentDescription = null)
             Text(stringResource(Res.string.onboarding_restore_backup), modifier = Modifier.padding(start = 10.dp))
         }
         Text(
@@ -170,7 +170,7 @@ private fun MigratedAccountsCard(
                 if (accounts.isEmpty()) {
                     listOf(
                         Material3SettingsItem(
-                            icon = MetrolistIcons.Filled.Info,
+                            icon = IosTabIcons.InfoFill,
                             title = { Text(stringResource(Res.string.onboarding_no_saved_accounts)) },
                         ),
                     )
@@ -236,7 +236,7 @@ private fun OnboardingAccountAvatar(
             modifier = Modifier.size(21.dp).align(Alignment.BottomEnd),
         ) {
             Icon(
-                if (migrated) IosTabIcons.Check else MetrolistIcons.Filled.Info,
+                if (migrated) IosTabIcons.Check else IosTabIcons.InfoFill,
                 contentDescription = stringResource(if (migrated) Res.string.migrated else Res.string.ready_to_migrate),
                 modifier = Modifier.padding(4.dp),
             )

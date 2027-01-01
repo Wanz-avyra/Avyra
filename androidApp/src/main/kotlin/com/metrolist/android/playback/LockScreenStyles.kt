@@ -734,7 +734,7 @@ private fun ClassicLockStyle(
             Spacer(modifier = Modifier.height((52f * s).dp))
             if (config.showLockIcon) {
                 Icon(
-                    imageVector = MetrolistIcons.Rounded.Lock,
+                    imageVector = IosTabIcons.Lock,
                     contentDescription = null,
                     tint = Color.White.copy(alpha = 0.9f),
                     modifier = Modifier.size((20f * s).dp),
@@ -1304,7 +1304,7 @@ private fun SinemaLockStyle(
             ) {
                 if (config.showLockIcon) {
                     Icon(
-                        imageVector = MetrolistIcons.Rounded.Lock,
+                        imageVector = IosTabIcons.Lock,
                         contentDescription = null,
                         tint = Color.White.copy(alpha = 0.95f),
                         modifier = Modifier.size(22.dp),

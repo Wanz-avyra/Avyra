@@ -117,6 +117,7 @@ import org.koin.core.parameter.parametersOf
 import java.util.IdentityHashMap
 import com.metrolist.shared.ui.components.GlassIconButton
 import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.GlassCheckbox
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -389,7 +390,7 @@ fun AlbumScreen(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     if (selection.active) {
                                         val key = occurrenceKey(song)
-                                        Checkbox(checked = selection.isSelected(key), onCheckedChange = { selection.toggle(key) })
+                                        GlassCheckbox(checked = selection.isSelected(key), onCheckedChange = { selection.toggle(key) })
                                     } else {
                                         GlassIconButton(
                                             modifier = Modifier.navigationPopupSource(),

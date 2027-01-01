@@ -153,6 +153,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
 import com.metrolist.shared.ui.components.GlassButton
 import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 private const val LYRICS_ANCHOR_RATIO = 0.5f
 private const val MAX_PRE_CENTER_STAGGER_LINES = 4
@@ -1701,7 +1702,7 @@ fun LyricsView(
                     isAutoScrollEnabled = true
                 }) {
                 Icon(
-                    imageVector = MetrolistIcons.Default.Sync,
+                    imageVector = IosTabIcons.Repeat,
                     contentDescription = null,
                     modifier = Modifier.size(20.dp),
                 )

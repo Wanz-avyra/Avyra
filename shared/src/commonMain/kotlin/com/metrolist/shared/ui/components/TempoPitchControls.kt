@@ -233,7 +233,7 @@ private fun TempoPitchSlider(
         GlassIconButton(
             onClick = { onValueChange(stepTempoPitchValue(value, -0.05f, range)) },
             enabled = enabled && value > range.start) {
-            Icon(MetrolistIcons.Filled.Remove, stringResource(Res.string.tempo_pitch_decrease, label))
+            Icon(IosTabIcons.Minus, stringResource(Res.string.tempo_pitch_decrease, label))
         }
         val sliderState = rememberSliderState(value = value.coerceIn(range), trackRange = range, steps = steps)
         sliderState.shouldAutoSnap = false

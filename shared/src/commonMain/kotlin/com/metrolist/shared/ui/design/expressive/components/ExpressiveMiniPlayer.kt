@@ -384,7 +384,7 @@ fun ExpressiveMiniPlayer(
 
                                 ExpressiveMiniPlayerButton.PLAYLIST -> {
                                     ExpressiveMiniButton(
-                                        icon = MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd,
+                                        icon = IosTabIcons.ListPlus,
                                         description = stringResource(Res.string.add_to_playlist),
                                         background = scheme.onPrimary,
                                         tint = scheme.primary,
@@ -400,9 +400,9 @@ fun ExpressiveMiniPlayer(
                                     ExpressiveMiniButton(
                                         icon =
                                             if (isArtistSubscribed) {
-                                                MetrolistIcons.Filled.PersonRemove
+                                                IosTabIcons.PersonMinus
                                             } else {
-                                                MetrolistIcons.Filled.PersonAdd
+                                                IosTabIcons.PersonPlus
                                             },
                                         description =
                                             stringResource(

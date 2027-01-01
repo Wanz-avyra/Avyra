@@ -280,9 +280,9 @@ internal fun PlayerBottomControls(
                         Icon(
                             imageVector =
                                 if (volume > 0.01f) {
-                                    MetrolistIcons.AutoMirrored.Filled.VolumeUp
+                                    IosTabIcons.VolumeUp
                                 } else {
-                                    MetrolistIcons.AutoMirrored.Filled.VolumeOff
+                                    IosTabIcons.VolumeOff
                                 },
                             contentDescription = stringResource(if (volume > 0.01f) Res.string.mute else Res.string.unmute),
                             modifier = Modifier.size(22.dp),

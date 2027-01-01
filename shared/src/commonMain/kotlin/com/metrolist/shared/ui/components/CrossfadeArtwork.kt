@@ -35,6 +35,7 @@ import coil3.size.Scale
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.player.LocalPlayerTrackArtwork
 import com.metrolist.shared.ui.player.ShareMiniPlayerArtwork
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun CrossfadeArtwork(
@@ -90,7 +91,7 @@ private fun LoadingArtwork(
                 )
             } else {
                 Icon(
-                    imageVector = MetrolistIcons.Outlined.MusicNote,
+                    imageVector = IosTabIcons.MusicNote,
                     contentDescription = contentDescription,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(28.dp),
@@ -151,7 +152,7 @@ private fun LoadingArtwork(
         )
         if (state is AsyncImagePainter.State.Error) {
             Icon(
-                imageVector = MetrolistIcons.Outlined.MusicNote,
+                imageVector = IosTabIcons.MusicNote,
                 contentDescription = contentDescription,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(28.dp),

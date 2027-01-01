@@ -34,7 +34,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import com.metrolist.shared.ui.components.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroup
@@ -408,7 +408,7 @@ private fun CrashScreen(
                 shape = FloatingActionButtonDefaults.extendedFabShape,
                 icon = {
                     Icon(
-                        MetrolistIcons.Outlined.Share,
+                        IosTabIcons.Share,
                         contentDescription = null,
                     )
                 },

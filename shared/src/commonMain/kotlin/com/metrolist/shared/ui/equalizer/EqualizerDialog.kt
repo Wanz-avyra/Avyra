@@ -85,6 +85,7 @@ import com.metrolist.shared.ui.components.GlassButton
 import com.metrolist.shared.ui.components.GlassIconButton
 import com.metrolist.shared.ui.components.GlassTextButton
 import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.GlassRadioButton
 
 @Composable
 fun EqualizerDialog(
@@ -201,7 +202,7 @@ private fun EqualizerProfileDialog(
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Icon(
-                                        MetrolistIcons.Outlined.BarChart,
+                                        IosTabIcons.ChartBars,
                                         null,
                                         Modifier.size(36.dp),
                                         tint = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -330,7 +331,7 @@ private fun EqualizerProfileRow(
         Modifier.fillMaxWidth().selectable(selected = selected, role = Role.RadioButton, onClick = onSelect).padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RadioButton(selected = selected, onClick = null, modifier = Modifier.padding(12.dp))
+        GlassRadioButton(selected = selected, onClick = null, modifier = Modifier.padding(12.dp))
         Text(name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
         if (onEdit != null && onDelete != null) {
             Box {
@@ -342,7 +343,7 @@ private fun EqualizerProfileRow(
                     Text(name, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), style = MaterialTheme.typography.labelLarge)
                     DropdownMenuItem(
                         text = { Text(stringResource(Res.string.edit_in_metroeq)) },
-                        leadingIcon = { Icon(MetrolistIcons.Outlined.Tune, null) },
+                        leadingIcon = { Icon(IosTabIcons.SlidersHorizontal, null) },
                         onClick = {
                             expanded = false
                             onEdit()

@@ -184,6 +184,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
+import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.GlassCheckbox
 
 @OptIn(
     ExperimentalMaterial3Api::class,
@@ -838,7 +840,7 @@ fun LibraryScreen(
                         actionGroups =
                             listOf(
                                 listOf(
-                                    PlayerMenuAction(MetrolistIcons.Filled.VisibilityOff, stringResource(Res.string.hide_from_library)) {
+                                    PlayerMenuAction(IosTabIcons.EyeSlash, stringResource(Res.string.hide_from_library)) {
                                         hideFromLibrary()
                                         menuItem = null
                                     },
@@ -964,7 +966,7 @@ fun LibraryScreen(
                             ),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Checkbox(checked = createLocally, onCheckedChange = null)
+                        GlassCheckbox(checked = createLocally, onCheckedChange = null)
                         Text(stringResource(Res.string.local_playlist))
                     }
                 }

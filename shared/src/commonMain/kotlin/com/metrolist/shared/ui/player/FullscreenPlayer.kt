@@ -544,7 +544,7 @@ private fun FullscreenControlsOverlay(
                                 onClick = onToggleFullscreen,
                                 modifier = Modifier.size(40.dp, 32.dp)) {
                                 Icon(
-                                    imageVector = MetrolistIcons.Default.FullscreenExit,
+                                    imageVector = IosTabIcons.Compress,
                                     contentDescription = stringResource(Res.string.exit_fullscreen),
                                     tint = Color.White,
                                     modifier = Modifier.size(20.dp),

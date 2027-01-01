@@ -77,10 +77,10 @@ fun songSelectionMenuModel(
     val primaryActions =
         listOfNotNull(
             onShuffle?.takeUnless { isGuest }?.let {
-                action(MetrolistIcons.Outlined.Shuffle, shuffleLabel, onDismiss, it)
+                action(IosTabIcons.Shuffle, shuffleLabel, onDismiss, it)
             },
             onAddToPlaylist?.let {
-                PlayerMenuAction(MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd, addToPlaylistLabel, onClick = it)
+                PlayerMenuAction(IosTabIcons.ListPlus, addToPlaylistLabel, onClick = it)
             },
         )
 
@@ -100,7 +100,7 @@ fun songSelectionMenuModel(
         title = title,
         subtitle = null,
         thumbnail = songs.firstOrNull()?.previewThumbnailUrlOrNull(),
-        fallbackIcon = MetrolistIcons.AutoMirrored.Outlined.QueueMusic,
+        fallbackIcon = IosTabIcons.MusicNoteList,
         headerActions = headerActions,
         primaryActions = primaryActions,
         actionGroups = actionGroups,

@@ -133,6 +133,7 @@ import com.metrolist.android.ui.screens.settings.daysUntilBirthday
 import com.metrolist.android.ui.screens.settings.isBirthdayToday
 import com.metrolist.android.ui.screens.settings.birthdayDisplayName
 import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 private val AlwaysEnabledHomeItem: (YTItem) -> Boolean = { true }
 
@@ -549,7 +550,7 @@ private fun HomeFloatingActions(
                 contentColor = MaterialTheme.colorScheme.primary,
             ) {
                 Icon(
-                    imageVector = MetrolistIcons.Outlined.AudioCapture,
+                    imageVector = IosTabIcons.Mic,
                     contentDescription = stringResource(Res.string.recognize_music),
                 )
             }
@@ -561,7 +562,7 @@ private fun HomeFloatingActions(
                 contentColor = MaterialTheme.colorScheme.primary,
             ) {
                 Icon(
-                    imageVector = MetrolistIcons.Rounded.Shuffle,
+                    imageVector = IosTabIcons.Shuffle,
                     contentDescription = stringResource(Res.string.shuffle),
                 )
             }
@@ -580,12 +581,12 @@ private fun HomeSpeedDialSurpriseMenu(
             title = stringResource(Res.string.shuffle),
             subtitle = null,
             thumbnail = null,
-            fallbackIcon = MetrolistIcons.Rounded.Shuffle,
+            fallbackIcon = IosTabIcons.Shuffle,
             actionGroups =
                 listOf(
                     listOf(
                         PlayerMenuAction(
-                            icon = if (isPinned) MetrolistIcons.Outlined.KeepOff else MetrolistIcons.Filled.PushPin,
+                            icon = if (isPinned) IosTabIcons.Bookmark else IosTabIcons.Pin,
                             title = stringResource(if (isPinned) Res.string.unpin_from_speed_dial else Res.string.pin_to_speed_dial),
                         ) {
                             onSetPinned(!isPinned)

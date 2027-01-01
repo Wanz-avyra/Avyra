@@ -49,6 +49,7 @@ import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import org.jetbrains.compose.resources.stringResource
 import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.components.GlassCheckbox
 
 @Composable
 fun CsvColumnMappingDialog(
@@ -105,7 +106,7 @@ fun CsvColumnMappingDialog(
                         ),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Checkbox(checked = mapping.hasHeader, onCheckedChange = null)
+                    GlassCheckbox(checked = mapping.hasHeader, onCheckedChange = null)
                     Text(stringResource(Res.string.csv_first_row_header))
                 }
                 Text(stringResource(Res.string.csv_mapping_hint), style = MaterialTheme.typography.bodySmall)

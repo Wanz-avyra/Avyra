@@ -55,6 +55,7 @@ import kotlin.math.roundToInt
 import com.metrolist.shared.ui.components.GlassButton
 import com.metrolist.shared.ui.components.GlassIconButton
 import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 internal fun SettingsDialogSurface(
@@ -144,7 +145,7 @@ internal fun SettingsTextDialog(
                     trailingIcon = {
                         GlassIconButton(onClick = { secretVisible = !secretVisible }) {
                             Icon(
-                                imageVector = if (secretVisible) MetrolistIcons.Filled.VisibilityOff else MetrolistIcons.Filled.Visibility,
+                                imageVector = if (secretVisible) IosTabIcons.EyeSlash else IosTabIcons.Eye,
                                 contentDescription =
                                     stringResource(
                                         if (secretVisible) Res.string.settings_hide_secret else Res.string.settings_show_secret,

@@ -447,14 +447,14 @@ fun SharedTransitionScope.ArtistPhotoViewer(
                 }
                 ViewerPageButton(
                     visible = pageButtons && pagerState.currentPage > 0,
-                    icon = MetrolistIcons.Filled.ChevronLeft,
+                    icon = IosTabIcons.ChevronLeft,
                     label = stringResource(Res.string.previous),
                     modifier = Modifier.align(Alignment.CenterStart).padding(horizontal = 12.dp),
                     onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) } },
                 )
                 ViewerPageButton(
                     visible = pageButtons && pagerState.currentPage < photos.lastIndex,
-                    icon = MetrolistIcons.Filled.ChevronRight,
+                    icon = IosTabIcons.ChevronRight,
                     label = stringResource(Res.string.next),
                     modifier = Modifier.align(Alignment.CenterEnd).padding(horizontal = 12.dp),
                     onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) } },
@@ -531,7 +531,7 @@ private fun ViewerTopBar(
             modifier = Modifier.align(Alignment.CenterEnd),
             shapes = IconButtonDefaults.shapes(),
         ) {
-            Icon(MetrolistIcons.Outlined.Image, stringResource(Res.string.artist_photo_open_original))
+            Icon(IosTabIcons.Photo, stringResource(Res.string.artist_photo_open_original))
         }
     }
 }
@@ -640,7 +640,7 @@ private fun PhotoDetailsSheet(
                     Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.size(40.dp)) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                if (details?.authorName != null) MetrolistIcons.Outlined.Person else MetrolistIcons.Outlined.Image,
+                                if (details?.authorName != null) IosTabIcons.Person else IosTabIcons.Photo,
                                 null,
                                 Modifier.size(24.dp),
                             )
@@ -673,7 +673,7 @@ private fun PhotoDetailsSheet(
                 if (loading) ContainedLoadingIndicator(Modifier.size(24.dp))
                 photo.pageUrl?.let { pageUrl ->
                     GlassIconButton(onClick = { val _ = runCatching { uriHandler.openUri(pageUrl) } }) {
-                        Icon(MetrolistIcons.AutoMirrored.Filled.OpenInNew, stringResource(Res.string.artist_photo_view_on_lastfm))
+                        Icon(IosTabIcons.ArrowUpRightSquare, stringResource(Res.string.artist_photo_view_on_lastfm))
                     }
                 }
             }
@@ -711,7 +711,7 @@ private fun PhotoDetailsSheet(
                     onClick = { actions.share(photo.pageUrl ?: photo.url) },
                     modifier = Modifier.size(56.dp),
                     shapes = IconButtonDefaults.shapes(),
-                ) { Icon(MetrolistIcons.Outlined.Share, stringResource(Res.string.share)) }
+                ) { Icon(IosTabIcons.Share, stringResource(Res.string.share)) }
                 GlassButton(
                     onClick = onSave,
                     enabled = !saving,
@@ -720,7 +720,7 @@ private fun PhotoDetailsSheet(
                     if (saving) {
                         ContainedLoadingIndicator(Modifier.size(ButtonDefaults.IconSize))
                     } else {
-                        Icon(MetrolistIcons.Outlined.Download, null, Modifier.size(ButtonDefaults.IconSize))
+                        Icon(IosTabIcons.Download, null, Modifier.size(ButtonDefaults.IconSize))
                     }
                     Spacer(Modifier.size(ButtonDefaults.IconSpacing))
                     Text(stringResource(Res.string.action_download), style = MaterialTheme.typography.titleMedium)

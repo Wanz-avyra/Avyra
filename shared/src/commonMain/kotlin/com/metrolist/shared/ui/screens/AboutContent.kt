@@ -69,6 +69,7 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.icons.MetrolistIconsBrand
 import org.jetbrains.compose.resources.stringResource as sharedStringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun rememberAboutScreenText(): AboutScreenText =
@@ -260,7 +261,7 @@ internal fun CommunitySection(
                         AboutCommunityLinkKind.REPOSITORY -> MetrolistIconsBrand.Github
                         AboutCommunityLinkKind.WHATSAPP_CHANNEL -> MetrolistIconsBrand.WhatsApp
                         AboutCommunityLinkKind.WHATSAPP_CHAT -> MetrolistIconsBrand.WhatsApp
-                        AboutCommunityLinkKind.LICENSE -> MetrolistIcons.Outlined.Info
+                        AboutCommunityLinkKind.LICENSE -> IosTabIcons.InfoFill
                     }
                     val shape = RoundedCornerShape(20.dp)
                     Surface(
@@ -286,7 +287,7 @@ internal fun CommunitySection(
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f),
                             )
-                            Icon(MetrolistIcons.Outlined.ChevronRight, null, tint = colors.onSurfaceVariant, modifier = Modifier.size(16.dp))
+                            Icon(IosTabIcons.ChevronRight, null, tint = colors.onSurfaceVariant, modifier = Modifier.size(16.dp))
                         }
                     }
                 }
@@ -371,7 +372,7 @@ fun AuthorInfoSheet(
                         horizontalArrangement = Arrangement.Center,
                     ) {
                         Icon(
-                            imageVector = MetrolistIcons.Outlined.Language,
+                            imageVector = IosTabIcons.Globe,
                             contentDescription = null,
                             tint = colorScheme.onTertiaryContainer,
                             modifier = Modifier.size(20.dp),

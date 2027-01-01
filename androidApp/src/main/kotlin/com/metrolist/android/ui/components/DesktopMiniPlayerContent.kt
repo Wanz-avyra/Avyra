@@ -67,6 +67,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.utils.formatDuration
 import org.jetbrains.compose.resources.stringResource
 import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 internal val DesktopMiniPlayerHeight = 112.dp
 
@@ -159,14 +160,14 @@ internal fun DesktopMiniPlayerContent(
                 volumeSliderState.value = volume
                 GlassIconButton(onClick = player::toggleShuffle, enabled = !isGuest) {
                     Icon(
-                        MetrolistIcons.Rounded.Shuffle,
+                        IosTabIcons.Shuffle,
                         stringResource(Res.string.shuffle),
                         tint = if (shuffled) MaterialTheme.colorScheme.primary else secondaryContentColor,
                     )
                 }
                 GlassIconButton(onClick = player::cycleRepeatMode, enabled = !isGuest) {
                     Icon(
-                        if (repeatMode == Player.REPEAT_MODE_ONE) MetrolistIcons.Rounded.RepeatOne else MetrolistIcons.Rounded.Repeat,
+                        if (repeatMode == Player.REPEAT_MODE_ONE) IosTabIcons.RepeatOne else IosTabIcons.Repeat,
                         stringResource(
                             when (repeatMode) {
                                 Player.REPEAT_MODE_ONE -> Res.string.repeat_mode_one

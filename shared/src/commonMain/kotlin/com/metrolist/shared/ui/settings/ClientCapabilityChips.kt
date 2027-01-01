@@ -79,9 +79,9 @@ fun ClientAccessLabel(
 ) {
     val (icon, label) =
         when (policy) {
-            AuthenticationPolicy.OPTIONAL -> MetrolistIcons.Filled.Person to stringResource(Res.string.devtools_access_any)
-            AuthenticationPolicy.UNSUPPORTED -> MetrolistIcons.Filled.VisibilityOff to stringResource(Res.string.devtools_access_anonymous)
-            AuthenticationPolicy.REQUIRED -> MetrolistIcons.Filled.AccountCircle to stringResource(Res.string.devtools_access_logged_in)
+            AuthenticationPolicy.OPTIONAL -> IosTabIcons.Person to stringResource(Res.string.devtools_access_any)
+            AuthenticationPolicy.UNSUPPORTED -> IosTabIcons.EyeSlash to stringResource(Res.string.devtools_access_anonymous)
+            AuthenticationPolicy.REQUIRED -> IosTabIcons.PersonCircleFill to stringResource(Res.string.devtools_access_logged_in)
         }
     Row(
         modifier = modifier,
@@ -136,7 +136,7 @@ private fun CapabilitySupport.chipColors(): Pair<Color, Color> {
 private fun CapabilitySupport.icon(): ImageVector =
     when (this) {
         CapabilitySupport.SUPPORTED -> IosTabIcons.Check
-        CapabilitySupport.LIMITED -> MetrolistIcons.Filled.Warning
-        CapabilitySupport.UNKNOWN -> MetrolistIcons.Filled.QuestionMark
+        CapabilitySupport.LIMITED -> IosTabIcons.WarningTriangle
+        CapabilitySupport.UNKNOWN -> IosTabIcons.QuestionMark
         CapabilitySupport.UNSUPPORTED -> IosTabIcons.XMark
     }

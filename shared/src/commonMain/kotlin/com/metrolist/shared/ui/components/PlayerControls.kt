@@ -900,7 +900,7 @@ fun PlayerLikeShareButtons(
                                 modifier = Modifier.fillMaxSize(),
                             ) {
                                 Icon(
-                                    if (isCopied) IosTabIcons.Check else MetrolistIcons.Outlined.Share,
+                                    if (isCopied) IosTabIcons.Check else IosTabIcons.Share,
                                     contentDescription = null,
                                     modifier = Modifier.size(iconSize),
                                 )
@@ -911,7 +911,7 @@ fun PlayerLikeShareButtons(
                         DropdownMenuItem(
                             leadingIcon = {
                                 Icon(
-                                    if (isCopied) IosTabIcons.Check else MetrolistIcons.Outlined.Share,
+                                    if (isCopied) IosTabIcons.Check else IosTabIcons.Share,
                                     contentDescription = null,
                                 )
                             },

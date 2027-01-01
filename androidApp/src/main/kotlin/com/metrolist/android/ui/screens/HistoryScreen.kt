@@ -142,7 +142,7 @@ fun HistoryScreen(
             showEditAction = false,
             entryActions =
                 listOf(
-                    PlayerMenuAction(MetrolistIcons.Outlined.Edit, stringResource(Res.string.edit_history_entry)) {
+                    PlayerMenuAction(IosTabIcons.Pencil, stringResource(Res.string.edit_history_entry)) {
                         menuEntry = null
                         editEntry = entry
                     },

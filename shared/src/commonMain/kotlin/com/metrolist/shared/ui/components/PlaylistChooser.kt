@@ -73,6 +73,7 @@ import com.metrolist.shared.utils.containsNormalized
 import com.metrolist.shared.utils.normalizeForSearch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -267,7 +268,7 @@ fun PlaylistChooserContent(
                                     title = { Text(stringResource(Res.string.create_playlist)) },
                                     icon = {
                                         Icon(
-                                            imageVector = MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd,
+                                            imageVector = IosTabIcons.ListPlus,
                                             contentDescription = null,
                                         )
                                     },
@@ -341,15 +342,14 @@ fun PlaylistChooserContent(
                                     { onChoosePlaylist(playlist.id) }
                                 },
                             trailingContent = {
-                                Checkbox(
+                                GlassCheckbox(
                                     checked = playlist.id in selectedIds,
                                     enabled = !busy && !readOnly,
                                     onCheckedChange = { onChoosePlaylist(playlist.id) },
                                     modifier =
                                         Modifier
                                             .focusProperties { if (isTv) canFocus = false }
-                                            .semantics { contentDescription = playlist.title },
-                                )
+                                            .semantics { contentDescription = playlist.title })
                             },
                         ),
                     index = index,

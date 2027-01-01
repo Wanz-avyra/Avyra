@@ -71,6 +71,8 @@ import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import com.metrolist.shared.ui.components.GlassButton
 import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.components.ExpressiveSwitch
+import com.metrolist.shared.ui.components.GlassRadioButton
 
 enum class BackupRestoreStatus {
     BUSY,
@@ -128,7 +130,7 @@ fun BackupRestorePage(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(stringResource(Res.string.automatic_backup_description), modifier = Modifier.weight(1f))
-            Switch(checked = settings.autoBackupEnabled, onCheckedChange = null)
+            ExpressiveSwitch(checked = settings.autoBackupEnabled, onCheckedChange = null)
         }
         if (settings.autoBackupEnabled) {
             Text(stringResource(Res.string.automatic_backup_frequency), style = MaterialTheme.typography.titleSmall)
@@ -145,7 +147,7 @@ fun BackupRestorePage(
                         ),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    RadioButton(selected = autoBackupFrequency == frequency, onClick = null)
+                    GlassRadioButton(selected = autoBackupFrequency == frequency, onClick = null)
                     Spacer(Modifier.width(8.dp))
                     Text(
                         stringResource(

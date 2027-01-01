@@ -784,7 +784,7 @@ private fun WrappedReport(
                     )
                     WrappedSoundtrackButton(soundtrack, foreground, MaterialTheme.colorScheme.surface)
                     GlassButton(onClick = { sharing = true }) {
-                        Icon(MetrolistIcons.Outlined.Share, null, Modifier.size(18.dp))
+                        Icon(IosTabIcons.Share, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(Res.string.wrapped_share_summary))
                     }
@@ -1034,27 +1034,16 @@ private fun WrappedSoundtrackButton(
     background: Color,
 ) {
     val label = stringResource(Res.string.wrapped_soundtrack)
-    FilledIconToggleButton(
+    GlassIconButton(
         checked = soundtrack.enabled,
         onCheckedChange = { soundtrack.toggle() },
         enabled = soundtrack.enabled || (soundtrack.available && !soundtrack.loading),
-        shapes = IconButtonDefaults.toggleableShapes(),
-        colors =
-            IconButtonDefaults.filledIconToggleButtonColors(
-                containerColor = foreground.copy(alpha = 0.14f),
-                contentColor = foreground,
-                checkedContainerColor = foreground,
-                checkedContentColor = background,
-                disabledContainerColor = foreground.copy(alpha = 0.08f),
-                disabledContentColor = foreground.copy(alpha = 0.38f),
-            ),
-        modifier = Modifier.semantics { contentDescription = label },
-    ) {
+        modifier = Modifier.semantics { contentDescription = label }) {
         if (soundtrack.enabled && soundtrack.loading) {
             LoadingIndicator(Modifier.size(28.dp), color = background)
         } else {
             Icon(
-                if (soundtrack.enabled) MetrolistIcons.AutoMirrored.Filled.VolumeUp else MetrolistIcons.AutoMirrored.Filled.VolumeOff,
+                if (soundtrack.enabled) IosTabIcons.VolumeUp else IosTabIcons.VolumeOff,
                 null,
             )
         }
@@ -1947,7 +1936,7 @@ private fun WrappedSummary(
     GlassButton(
         onClick = onShare,
         modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
-        Icon(MetrolistIcons.Outlined.Share, null)
+        Icon(IosTabIcons.Share, null)
         Spacer(Modifier.width(10.dp))
         Text(stringResource(Res.string.wrapped_share_summary), style = wrappedLabelStyle(), maxLines = 1)
     }

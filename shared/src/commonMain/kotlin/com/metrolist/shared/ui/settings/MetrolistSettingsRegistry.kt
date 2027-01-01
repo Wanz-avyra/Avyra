@@ -190,7 +190,7 @@ fun rememberMetrolistSettingsRegistry(
         SettingsPageId.EQUALIZER,
         stringResource(Res.string.metroeq),
         stringResource(Res.string.settings_equalizer_overview),
-        MetrolistIcons.Outlined.BarChart,
+        IosTabIcons.ChartBars,
         SettingsTone.PURPLE,
     )
     customPage(
@@ -204,70 +204,70 @@ fun rememberMetrolistSettingsRegistry(
         SettingsPageId.ANDROID_AUTO,
         stringResource(Res.string.android_auto_title),
         stringResource(Res.string.settings_android_auto_overview),
-        MetrolistIcons.Outlined.Settings,
+        IosTabIcons.Gear,
         SettingsTone.ORANGE,
     )
     customPage(
         SettingsPageId.LOCK_SCREEN_STYLE,
         "Gaya layar kunci",
         "Pilih gaya lirik layar kunci: Klasik, Raksasa, Poster, Sinema, Minim, Piringan, atau Gaya saya",
-        MetrolistIcons.Rounded.Lock,
+        IosTabIcons.Lock,
         SettingsTone.NEUTRAL,
     )
     customPage(
         SettingsPageId.STORAGE,
         stringResource(Res.string.storage),
         host.storageSummary,
-        MetrolistIcons.Outlined.Storage,
+        IosTabIcons.Database,
         SettingsTone.GOLD,
     )
     customPage(
         SettingsPageId.BACKUP_RESTORE,
         stringResource(Res.string.backup_restore_title),
         stringResource(Res.string.settings_backup_restore_description),
-        MetrolistIcons.Outlined.SettingsBackupRestore,
+        IosTabIcons.Gear,
         SettingsTone.GOLD,
     )
     customPage(
         SettingsPageId.UPDATES,
         stringResource(Res.string.settings_updates_title),
         settingsPageSubtitle(stringResource(Res.string.settings_updates_overview), host.updateSummary),
-        MetrolistIcons.Outlined.Update,
+        IosTabIcons.ArrowClockwise,
         SettingsTone.NEUTRAL,
     )
     customPage(
         SettingsPageId.DEVTOOLS,
         stringResource(Res.string.devtools_title),
         stringResource(Res.string.settings_devtools_overview),
-        MetrolistIcons.Outlined.Settings,
+        IosTabIcons.Gear,
         SettingsTone.NEUTRAL,
     )
     customPage(
         SettingsPageId.ABOUT,
         stringResource(Res.string.settings_about_title),
         stringResource(Res.string.settings_about_overview),
-        MetrolistIcons.Outlined.Info,
+        IosTabIcons.InfoFill,
         SettingsTone.NEUTRAL,
     )
     customPage(
         SettingsPageId.UPDATE_DETAILS,
         stringResource(Res.string.updates_title),
         stringResource(Res.string.settings_release_overview),
-        MetrolistIcons.Outlined.Update,
+        IosTabIcons.ArrowClockwise,
         SettingsTone.NEUTRAL,
     )
     customPage(
         SettingsPageId.PLAYBACK_BENCHMARK,
         stringResource(Res.string.devtools_playback_benchmark_title),
         stringResource(Res.string.devtools_playback_benchmark_description),
-        MetrolistIcons.Outlined.Settings,
+        IosTabIcons.Gear,
         SettingsTone.NEUTRAL,
     )
     customPage(
         SettingsPageId.SUPPORTED_LINKS,
         stringResource(Res.string.settings_open_supported_links_title),
         stringResource(Res.string.settings_supported_links_overview),
-        MetrolistIcons.Outlined.AddLink,
+        IosTabIcons.Link,
         SettingsTone.BLUE,
     )
 

@@ -87,9 +87,9 @@ private val AnimeBg = Color(0xFF06060A)
 
 private enum class AnimeTab(val label: String, val icon: ImageVector) {
     HOME("Beranda", IosTabIcons.HouseFill),
-    EXPLORE("Jelajah", MetrolistIcons.Filled.Movie),
-    SCHEDULE("Jadwal", MetrolistIcons.Filled.Tv),
-    LIBRARY("Koleksi", MetrolistIcons.Filled.Bookmark),
+    EXPLORE("Jelajah", IosTabIcons.TvPlay),
+    SCHEDULE("Jadwal", IosTabIcons.TvPlay),
+    LIBRARY("Koleksi", IosTabIcons.Bookmark),
 }
 
 private sealed class AnimeOverlay {
@@ -612,7 +612,7 @@ private fun AnimeTopBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        GlassCircleButton(icon = MetrolistIcons.Filled.Menu, desc = "Menu Mode", onClick = onOpenDrawer)
+        GlassCircleButton(icon = IosTabIcons.SidebarLeft, desc = "Menu Mode", onClick = onOpenDrawer)
         if (searchOpen) {
             Box(
                 modifier =
@@ -679,7 +679,7 @@ private fun AnimeTopBar(
                     fontSize = 11.sp,
                 )
             }
-            GlassCircleButton(icon = MetrolistIcons.Filled.MusicNote, desc = "Mode Musik", onClick = onSwitchToMusic)
+            GlassCircleButton(icon = IosTabIcons.MusicNote, desc = "Mode Musik", onClick = onSwitchToMusic)
             GlassCircleButton(icon = IosTabIcons.Magnifier, desc = "Cari Anime", onClick = onToggleSearch)
         }
     }
@@ -1055,7 +1055,7 @@ private fun AnimePosterCard(
                     horizontalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
                     Icon(
-                        imageVector = MetrolistIcons.Filled.Star,
+                        imageVector = IosTabIcons.StarFill,
                         contentDescription = null,
                         tint = Color(0xFFFBBF24),
                         modifier = Modifier.size(11.dp),
@@ -1774,7 +1774,7 @@ private fun AnimeDetailPage(
                                     }
                                 }
                                 Icon(
-                                    imageVector = MetrolistIcons.Filled.ChevronRight,
+                                    imageVector = IosTabIcons.ChevronRight,
                                     contentDescription = null,
                                     tint = Color.White.copy(alpha = 0.45f),
                                 )
@@ -1867,7 +1867,7 @@ private fun AnimeWatchPage(
             }
             if (activeUrl.isNotBlank()) {
                 GlassCircleButton(IosTabIcons.ArrowClockwise, "Muat ulang") { reloadKey++ }
-                GlassCircleButton(MetrolistIcons.AutoMirrored.Filled.OpenInNew, "Buka di Browser") {
+                GlassCircleButton(IosTabIcons.ArrowUpRightSquare, "Buka di Browser") {
                     onOpenExternal(activeUrl)
                 }
             }

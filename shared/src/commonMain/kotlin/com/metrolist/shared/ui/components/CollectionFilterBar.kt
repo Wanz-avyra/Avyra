@@ -194,7 +194,7 @@ fun CollectionFilterBar(
             ) {
                 SplitButtonLayout(
                     leadingButton = {
-                        SplitButtonDefaults.TonalLeadingButton(
+                        GlassTextButton(
                             onClick = { sortExpanded = true },
                             enabled = !reorderMode,
                             modifier =
@@ -207,8 +207,7 @@ fun CollectionFilterBar(
                                             bottomEnd = 4.dp,
                                         ),
                                     ).menuAnchorSemantics(sortExpanded)
-                                    .semantics { contentDescription = text.sortOptions },
-                        ) {
+                                    .semantics { contentDescription = text.sortOptions }) {
                             Text(
                                 text = effectiveSort?.let { text.sortLabels[it] }.orEmpty(),
                                 maxLines = 1,
@@ -218,9 +217,7 @@ fun CollectionFilterBar(
                         }
                     },
                     trailingButton = {
-                        SplitButtonDefaults.TrailingButton(
-                            colors = ButtonDefaults.filledTonalButtonColors(),
-                            elevation = ButtonDefaults.filledTonalButtonElevation(),
+                        GlassTextButton(
                             onClick = {
                                 onSortDirectionChange(
                                     if (sortDirection ==
@@ -249,9 +246,7 @@ fun CollectionFilterBar(
                                             topEnd = 24.dp,
                                             bottomEnd = 24.dp,
                                         ),
-                                    ),
-                            shapes = SplitButtonDefaults.trailingButtonShapesFor(SplitButtonDefaults.SmallContainerHeight),
-                        ) {
+                                    )) {
                             val rotation by animateFloatAsState(
                                 targetValue = if (sortDirection == SortDirection.ASCENDING) 180f else 0f,
                                 label = "Collection sort arrow",

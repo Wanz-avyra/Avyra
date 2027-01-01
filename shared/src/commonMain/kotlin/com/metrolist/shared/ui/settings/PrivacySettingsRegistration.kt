@@ -50,6 +50,7 @@ import com.metrolist.shared.utils.isCrashReportingAvailable
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 internal fun SettingsUiRegistryBuilder.registerPrivacySettings(host: SharedSettingsHost) {
@@ -59,7 +60,7 @@ internal fun SettingsUiRegistryBuilder.registerPrivacySettings(host: SharedSetti
         id = SettingsPageId.PRIVACY,
         title = stringResource(Res.string.privacy_settings_title),
         subtitle = stringResource(Res.string.settings_privacy_description),
-        icon = MetrolistIcons.Outlined.Security,
+        icon = IosTabIcons.Shield,
         tone = SettingsTone.CYAN,
     ) {
         group("history", stringResource(Res.string.history)) {
@@ -210,7 +211,7 @@ internal fun SettingsUiRegistryBuilder.registerPrivacySettings(host: SharedSetti
             id = SettingsPageId.HIDDEN_HOME_ITEMS,
             title = stringResource(Res.string.hidden_home_items),
             subtitle = stringResource(Res.string.hidden_home_items_desc),
-            icon = MetrolistIcons.Filled.VisibilityOff,
+            icon = IosTabIcons.EyeSlash,
             tone = SettingsTone.CYAN,
         ) {
             group("hiddenHomeItems", stringResource(Res.string.hidden_home_items)) {
@@ -249,7 +250,7 @@ internal fun SettingsUiRegistryBuilder.registerPrivacySettings(host: SharedSetti
             id = SettingsPageId.HIDDEN_LIBRARY_ITEMS,
             title = stringResource(Res.string.hidden_playlists),
             subtitle = stringResource(Res.string.hidden_playlists_desc),
-            icon = MetrolistIcons.Filled.Visibility,
+            icon = IosTabIcons.Eye,
             tone = SettingsTone.CYAN,
         ) {
             group("hiddenItems", stringResource(Res.string.hidden_playlists)) {
@@ -305,7 +306,7 @@ internal fun SettingsUiRegistryBuilder.registerPrivacySettings(host: SharedSetti
             id = SettingsPageId.BLOCKED_ARTISTS,
             title = stringResource(Res.string.blocked_artists),
             subtitle = stringResource(Res.string.blocked_artists_desc),
-            icon = MetrolistIcons.Outlined.Block,
+            icon = IosTabIcons.Ban,
             tone = SettingsTone.CYAN,
         ) {
             group("blockedArtists", stringResource(Res.string.blocked_artists)) {
@@ -344,7 +345,7 @@ internal fun SettingsUiRegistryBuilder.registerPrivacySettings(host: SharedSetti
                                                     pendingRestore =
                                                         RestoreRequest.BlockedArtist(artist.id, artist.name, onSettingValueChanged)
                                                 }) {
-                                                Icon(MetrolistIcons.Filled.Remove, stringResource(Res.string.unblock))
+                                                Icon(IosTabIcons.Minus, stringResource(Res.string.unblock))
                                             }
                                         }
                                     },
@@ -363,7 +364,7 @@ internal fun SettingsUiRegistryBuilder.registerPrivacySettings(host: SharedSetti
             id = SettingsPageId.BLOCKED_SONGS,
             title = stringResource(Res.string.blocked_songs),
             subtitle = stringResource(Res.string.blocked_songs_desc),
-            icon = MetrolistIcons.Outlined.Block,
+            icon = IosTabIcons.Ban,
             tone = SettingsTone.CYAN,
         ) {
             group("blockedSongs", stringResource(Res.string.blocked_songs)) {
@@ -449,7 +450,7 @@ private fun HiddenItemRow(
         }
         GlassIconButton(
             onClick = onRemove) {
-            Icon(MetrolistIcons.Filled.Remove, stringResource(Res.string.show_again))
+            Icon(IosTabIcons.Minus, stringResource(Res.string.show_again))
         }
     }
 }

@@ -359,7 +359,7 @@ fun SearchBar(
                                     onClick = onMicrophoneClick,
                                     modifier = Modifier.size(48.dp)) {
                                     Icon(
-                                        imageVector = MetrolistIcons.Rounded.Mic,
+                                        imageVector = IosTabIcons.Mic,
                                         contentDescription = microphoneContentDescription,
                                         modifier = Modifier.size(24.dp),
                                     )
@@ -501,7 +501,7 @@ fun SearchBar(
                             onClick = onMicrophoneClick,
                             modifier = Modifier.size(barHeight).tvFocusHighlight(CircleShape, scale = 1f)) {
                             Icon(
-                                imageVector = MetrolistIcons.Rounded.Mic,
+                                imageVector = IosTabIcons.Mic,
                                 contentDescription = microphoneContentDescription,
                                 modifier = Modifier.size(iconSize),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -535,7 +535,7 @@ fun SearchBar(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Icon(
-                            MetrolistIcons.Outlined.History,
+                            IosTabIcons.History,
                             contentDescription = null,
                             modifier = Modifier.size(20.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,

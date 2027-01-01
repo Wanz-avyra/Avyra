@@ -43,6 +43,7 @@ import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.icons.SongStatusIcons
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 val LocalDownloadedSongIds = compositionLocalOf<Set<String>> { emptySet() }
 
@@ -241,7 +242,7 @@ fun SpeedDialPinBadge(modifier: Modifier = Modifier) {
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(
-                MetrolistIcons.Filled.PushPin,
+                IosTabIcons.Pin,
                 contentDescription = stringResource(Res.string.pinned),
                 modifier = Modifier.size(14.dp),
             )

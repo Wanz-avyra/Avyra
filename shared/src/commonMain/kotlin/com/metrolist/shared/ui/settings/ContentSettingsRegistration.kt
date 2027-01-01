@@ -31,6 +31,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 internal fun SettingsUiRegistryBuilder.registerContentSettings(host: SharedSettingsHost) {
@@ -62,7 +63,7 @@ internal fun SettingsUiRegistryBuilder.registerContentSettings(host: SharedSetti
         id = SettingsPageId.CONTENT,
         title = stringResource(Res.string.settings_content_title),
         subtitle = stringResource(Res.string.settings_content_description),
-        icon = MetrolistIcons.Outlined.Language,
+        icon = IosTabIcons.Globe,
         tone = SettingsTone.ROSE,
     ) {
         host.onSwitchYouTubeChannel?.let { switchChannel ->

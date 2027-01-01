@@ -445,14 +445,14 @@ internal fun SoundSheet(
                 )
                 Spacer(Modifier.weight(1f))
                 Icon(
-                    MetrolistIcons.Outlined.ChevronRight,
+                    IosTabIcons.ChevronRight,
                     null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp),
                 )
                 Spacer(Modifier.width(8.dp))
                 Icon(
-                    MetrolistIcons.Outlined.Tune,
+                    IosTabIcons.SlidersHorizontal,
                     null,
                     tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.size(20.dp),

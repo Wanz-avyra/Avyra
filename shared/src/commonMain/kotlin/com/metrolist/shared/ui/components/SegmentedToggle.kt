@@ -41,12 +41,10 @@ fun SegmentedToggle(
                     } else {
                         ButtonGroupDefaults.connectedTrailingButtonShapes()
                     }
-                ToggleButton(
+                GlassToggleButton(
                     checked = selectedIndex == index,
                     onCheckedChange = { onSelected(index) },
-                    modifier = Modifier.fillMaxHeight(),
-                    shapes = shapes,
-                ) {
+                    modifier = Modifier.fillMaxHeight()) {
                     Text(
                         text = label,
                         style = MaterialTheme.typography.titleMedium,

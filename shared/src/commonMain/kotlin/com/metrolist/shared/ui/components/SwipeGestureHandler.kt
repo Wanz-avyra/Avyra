@@ -83,7 +83,7 @@ fun SwipeGestureHandler(
                 onSwipe = { commit(currentOnSwipeRight, playNext) },
                 icon = {
                     Icon(
-                        MetrolistIcons.AutoMirrored.Filled.PlaylistPlay,
+                        IosTabIcons.ListBullet,
                         contentDescription = playNext,
                         modifier = Modifier.padding(16.dp),
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -98,7 +98,7 @@ fun SwipeGestureHandler(
                 onSwipe = { commit(currentOnSwipeLeft, if (removeOnSwipeLeft) null else leftAction) },
                 icon = {
                     Icon(
-                        if (removeOnSwipeLeft) IosTabIcons.Trash else MetrolistIcons.AutoMirrored.Filled.QueueMusic,
+                        if (removeOnSwipeLeft) IosTabIcons.Trash else IosTabIcons.MusicNoteList,
                         contentDescription = leftAction,
                         modifier = Modifier.padding(16.dp),
                         tint = MaterialTheme.colorScheme.onSecondaryContainer,

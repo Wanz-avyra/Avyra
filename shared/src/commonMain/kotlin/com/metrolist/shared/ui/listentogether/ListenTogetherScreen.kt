@@ -297,6 +297,8 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import com.metrolist.shared.ui.components.GlassIconButton
 import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.GlassToggleButton
+import com.metrolist.shared.ui.components.GlassRadioButton
 
 private val ButtonRadius = RoundedCornerShape(100.dp)
 private val GroupShape = RoundedCornerShape(20.dp)
@@ -532,7 +534,7 @@ internal fun listenTogetherSettingsPage(
         id = SettingsPageId.LISTEN_TOGETHER,
         title = stringResource(Res.string.listen_together),
         subtitle = settingsPageSubtitle(stringResource(Res.string.settings_listen_together_overview), integrationStatus(enabled, username)),
-        icon = MetrolistIcons.Outlined.Headphones,
+        icon = IosTabIcons.Headphones,
         tone = SettingsTone.BLUE,
     ) {
         group("listenTogetherMaster", "") {
@@ -828,7 +830,7 @@ fun ListenTogetherBlockedUsersScreen(
                             title = username,
                             trailingContent = {
                                 GlassIconButton(onClick = { manager.unblockUser(username) }) {
-                                    Icon(MetrolistIcons.Rounded.LockOpen, contentDescription = stringResource(Res.string.unblock))
+                                    Icon(IosTabIcons.LockOpen, contentDescription = stringResource(Res.string.unblock))
                                 }
                             },
                         )
@@ -898,7 +900,7 @@ fun ListenTogetherLogsScreen(
                 GlassButton(
                     onClick = { shareText(logText) },
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                    Icon(MetrolistIcons.Outlined.Share, contentDescription = null)
+                    Icon(IosTabIcons.Share, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(stringResource(Res.string.listen_together_share_logs))
                 }
@@ -907,7 +909,7 @@ fun ListenTogetherLogsScreen(
             GlassIconButton(
                 onClick = { onCopyText(logsLabel, logText) },
                 modifier = Modifier.size(48.dp)) {
-                Icon(MetrolistIcons.Default.ContentCopy, contentDescription = stringResource(Res.string.copy_logs))
+                Icon(IosTabIcons.DocOnDoc, contentDescription = stringResource(Res.string.copy_logs))
             }
         }
         Surface(
@@ -1185,12 +1187,12 @@ private fun ListenTogetherSteps() {
     ) {
         ListenTogetherStep(
             modifier = Modifier.weight(1f),
-            icon = MetrolistIcons.Outlined.Group,
+            icon = IosTabIcons.Person2,
             label = stringResource(Res.string.listen_together_step_create),
         )
         ListenTogetherStep(
             modifier = Modifier.weight(1f),
-            icon = MetrolistIcons.Outlined.Share,
+            icon = IosTabIcons.Share,
             label = stringResource(Res.string.listen_together_step_share),
         )
         ListenTogetherStep(
@@ -1273,7 +1275,7 @@ private fun HeroHeader(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = MetrolistIcons.Outlined.Group,
+                imageVector = IosTabIcons.Person2,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier.size(if (compact) 32.dp else 40.dp),
@@ -1365,7 +1367,7 @@ private fun UsernameRow(
                     modifier = Modifier.heightIn(min = ButtonDefaults.MinHeight).tvFocusHighlight(CircleShape),
                     contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
                     Icon(
-                        imageVector = MetrolistIcons.Outlined.Edit,
+                        imageVector = IosTabIcons.Pencil,
                         contentDescription = null,
                         modifier = Modifier.size(ButtonDefaults.IconSize),
                     )
@@ -1452,29 +1454,15 @@ private fun ExpressiveTab(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ToggleButton(
+    GlassToggleButton(
         checked = selected,
         onCheckedChange = { onClick() },
-        shapes =
-            ToggleButtonShapes(
-                shape = ToggleButtonDefaults.shape,
-                pressedShape = ToggleButtonDefaults.shapesFor(ButtonDefaults.ExtraSmallContainerHeight).pressedShape,
-                checkedShape = ToggleButtonDefaults.shape,
-            ),
-        colors =
-            ToggleButtonDefaults.colors(
-                containerColor = Color.Transparent,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                checkedContainerColor = MaterialTheme.colorScheme.primary,
-                checkedContentColor = MaterialTheme.colorScheme.onPrimary,
-            ),
         modifier =
             modifier
                 .heightIn(
                     min = ButtonDefaults.MediumContainerHeight,
                 ).tvFocusHighlight(CircleShape)
-                .clip(ToggleButtonDefaults.shape),
-    ) {
+                .clip(ToggleButtonDefaults.shape)) {
         Text(
             text = text,
             style = MaterialTheme.typography.titleMedium,
@@ -1713,7 +1701,7 @@ private fun ListenTogetherRoomScreen(
                                 },
                             )
                         }) {
-                Icon(MetrolistIcons.Outlined.Share, contentDescription = copyLinkLabel)
+                Icon(IosTabIcons.Share, contentDescription = copyLinkLabel)
             }
         },
     ) { paddingValues ->
@@ -2020,7 +2008,7 @@ private fun LeaveRoomButton(
             accent = MaterialTheme.colorScheme.error,
         ) {
             Icon(
-                imageVector = MetrolistIcons.AutoMirrored.Outlined.Logout,
+                imageVector = IosTabIcons.RectangleArrowRight,
                 contentDescription = null,
                 modifier = Modifier.size(24.dp),
             )
@@ -2084,7 +2072,7 @@ private fun SettingsNavigationCard(onClick: () -> Unit) {
                     description = stringResource(Res.string.listen_together_settings_description),
                     leadingContent = {
                         Icon(
-                            imageVector = MetrolistIcons.Outlined.Settings,
+                            imageVector = IosTabIcons.Gear,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(24.dp),
@@ -2285,7 +2273,7 @@ private fun ConnectedUserAvatar(
             if (showKick) {
                 DropdownMenuItem(
                     text = { Text(stringResource(Res.string.kick_user)) },
-                    leadingIcon = { Icon(MetrolistIcons.AutoMirrored.Filled.Logout, contentDescription = null) },
+                    leadingIcon = { Icon(IosTabIcons.RectangleArrowRight, contentDescription = null) },
                     onClick = {
                         menuExpanded = false
                         onKick()
@@ -2295,7 +2283,7 @@ private fun ConnectedUserAvatar(
             if (showBlock) {
                 DropdownMenuItem(
                     text = { Text(stringResource(Res.string.block)) },
-                    leadingIcon = { Icon(MetrolistIcons.Outlined.Block, contentDescription = null) },
+                    leadingIcon = { Icon(IosTabIcons.Ban, contentDescription = null) },
                     onClick = {
                         menuExpanded = false
                         onBlock()
@@ -2525,7 +2513,7 @@ private fun ServerRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        RadioButton(selected = selected, onClick = onClick)
+        GlassRadioButton(selected = selected, onClick = onClick)
         Column(modifier = Modifier.weight(1f)) {
             Text(serverName(server), style = MaterialTheme.typography.titleMedium)
             Text(
@@ -2545,7 +2533,7 @@ private fun ServerRow(
         }
         onEdit?.let {
             GlassIconButton(onClick = it) {
-                Icon(MetrolistIcons.Default.Edit, contentDescription = stringResource(Res.string.listen_together_edit_server))
+                Icon(IosTabIcons.Pencil, contentDescription = stringResource(Res.string.listen_together_edit_server))
             }
         }
         onRemove?.let {

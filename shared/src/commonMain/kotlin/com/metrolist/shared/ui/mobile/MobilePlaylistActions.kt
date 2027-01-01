@@ -61,6 +61,7 @@ import com.metrolist.shared.ui.components.rememberModalSheetState
 import kotlinx.coroutines.CancellationException
 import org.jetbrains.compose.resources.stringResource
 import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.components.GlassCheckbox
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -193,11 +194,10 @@ internal fun MobilePlaylistActions(
                                 ),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Checkbox(
+                            GlassCheckbox(
                                 checked = workflow.createLocally,
                                 onCheckedChange = null,
-                                enabled = !workflow.busy,
-                            )
+                                enabled = !workflow.busy)
                             Text(stringResource(Res.string.local_playlist))
                         }
                     }

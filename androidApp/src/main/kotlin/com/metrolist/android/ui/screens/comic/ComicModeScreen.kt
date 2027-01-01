@@ -88,7 +88,7 @@ private val ComicBg = Color(0xFF070609)
 
 private enum class ComicTab(val label: String, val icon: ImageVector) {
     HOME("Beranda", IosTabIcons.HouseFill),
-    EXPLORE("Jelajah", MetrolistIcons.Filled.Bookmark),
+    EXPLORE("Jelajah", IosTabIcons.Bookmark),
     LIBRARY("Koleksi", IosTabIcons.HeartFill),
 }
 
@@ -524,7 +524,7 @@ private fun ComicTopBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        ComicGlassIcon(MetrolistIcons.Filled.Menu, "Menu Mode", onOpenDrawer)
+        ComicGlassIcon(IosTabIcons.SidebarLeft, "Menu Mode", onOpenDrawer)
         if (searchOpen) {
             Box(
                 modifier =
@@ -591,7 +591,7 @@ private fun ComicTopBar(
                     fontSize = 11.sp,
                 )
             }
-            ComicGlassIcon(MetrolistIcons.Filled.MusicNote, "Mode Musik", onSwitchToMusic)
+            ComicGlassIcon(IosTabIcons.MusicNote, "Mode Musik", onSwitchToMusic)
             ComicGlassIcon(IosTabIcons.Magnifier, "Cari Komik", onToggleSearch)
         }
     }
@@ -1466,7 +1466,7 @@ private fun ComicDetailPage(
                                         Text(sub, color = if (read) ComicAccent else Color.White.copy(alpha = 0.50f), fontSize = 11.sp)
                                     }
                                 }
-                                Icon(MetrolistIcons.Filled.ChevronRight, null, tint = Color.White.copy(alpha = 0.45f))
+                                Icon(IosTabIcons.ChevronRight, null, tint = Color.White.copy(alpha = 0.45f))
                             }
                         }
 

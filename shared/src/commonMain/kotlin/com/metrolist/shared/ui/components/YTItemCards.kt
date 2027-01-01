@@ -629,24 +629,24 @@ fun YTGridItem(
                         imageVector =
                             when (item) {
                                 is ArtistItem -> {
-                                    MetrolistIcons.Outlined.AccountCircle
+                                    IosTabIcons.PersonCircle
                                 }
 
                                 is PlaylistItem -> {
-                                    MetrolistIcons.Outlined.LibraryMusic
+                                    IosTabIcons.MusicNoteList
                                 }
 
                                 is BrowseItem -> {
                                     when {
-                                        item.id.startsWith("FEmusic_new_releases") -> MetrolistIcons.Outlined.NewReleases
-                                        item.id.startsWith("FEmusic_charts") -> MetrolistIcons.Outlined.BarChart4Bars
-                                        item.id.startsWith("FEmusic_moods_and_genres") -> MetrolistIcons.Outlined.Palette
-                                        else -> MetrolistIcons.Outlined.MusicNote
+                                        item.id.startsWith("FEmusic_new_releases") -> IosTabIcons.Sparkles
+                                        item.id.startsWith("FEmusic_charts") -> IosTabIcons.ChartBars
+                                        item.id.startsWith("FEmusic_moods_and_genres") -> IosTabIcons.Palette
+                                        else -> IosTabIcons.MusicNote
                                     }
                                 }
 
                                 else -> {
-                                    MetrolistIcons.Outlined.MusicNote
+                                    IosTabIcons.MusicNote
                                 }
                             },
                         contentDescription = null,

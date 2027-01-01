@@ -244,6 +244,8 @@ import com.metrolist.android.ui.component.DensityAwareDialog as Dialog
 import com.metrolist.shared.ui.utils.ScrollReveal
 import com.metrolist.shared.ui.components.GlassButton
 import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.GlassRadioButton
 
 enum class DestinationType {
     LOCAL,
@@ -1078,7 +1080,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
     PopupVisibility(visible = showAppleMusicProviderDialog) {
         ProviderChoiceDialog(
             titleRes = Res.string.import_provider_apple_music,
-            brandIcon = MetrolistIcons.Outlined.MusicNote,
+            brandIcon = IosTabIcons.MusicNote,
             accountActionRes =
                 if (appleMusicUserToken != null) {
                     Res.string.import_apple_music_account_playlists
@@ -1248,10 +1250,9 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                                         ),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                RadioButton(
+                                GlassRadioButton(
                                     selected = selectedDestinationPlaylist?.id == playlist.id,
-                                    onClick = null,
-                                )
+                                    onClick = null)
                                 Text(playlist.name, modifier = Modifier.padding(start = 8.dp))
                             }
                             }
@@ -1654,7 +1655,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
     PopupVisibility(visible = showDeezerProviderDialog) {
         ProviderChoiceDialog(
             titleRes = Res.string.import_provider_deezer,
-            brandIcon = MetrolistIcons.Outlined.MusicNote,
+            brandIcon = IosTabIcons.MusicNote,
             accountActionRes = Res.string.import_connect_deezer_account,
             descriptionRes = Res.string.import_provider_deezer_desc,
             linkPromptRes = Res.string.import_paste_deezer_link,
@@ -1724,7 +1725,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
     PopupVisibility(visible = showTidalProviderDialog) {
         ProviderChoiceDialog(
             titleRes = Res.string.import_provider_tidal,
-            brandIcon = MetrolistIcons.Outlined.MusicNote,
+            brandIcon = IosTabIcons.MusicNote,
             accountActionRes = Res.string.import_connect_tidal_account,
             descriptionRes = Res.string.import_provider_tidal_desc,
             linkPromptRes = Res.string.import_paste_tidal_prompt,
@@ -1794,7 +1795,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
     PopupVisibility(visible = showAmazonProviderDialog) {
         ProviderChoiceDialog(
             titleRes = Res.string.import_provider_amazon,
-            brandIcon = MetrolistIcons.Outlined.MusicNote,
+            brandIcon = IosTabIcons.MusicNote,
             accountActionRes = Res.string.import_connect_amazon_music_account,
             descriptionRes = Res.string.import_provider_amazon_desc,
             linkPromptRes = Res.string.import_paste_amazon_prompt,
@@ -2007,7 +2008,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                     SettingsSubScreenItem(
                         title = stringResource(Res.string.import_provider_apple_music),
                         description = stringResource(Res.string.import_provider_apple_music_desc),
-                        icon = MetrolistIcons.Outlined.MusicNote,
+                        icon = IosTabIcons.MusicNote,
                         enabled = controlsEnabled,
                         onClick = {
                             appleMusicInputUrl.clearText()
@@ -2033,7 +2034,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                     SettingsSubScreenItem(
                         title = stringResource(Res.string.import_provider_deezer),
                         description = stringResource(Res.string.import_provider_deezer_desc),
-                        icon = MetrolistIcons.Outlined.MusicNote,
+                        icon = IosTabIcons.MusicNote,
                         enabled = controlsEnabled,
                         onClick = {
                             deezerInputUrl.clearText()
@@ -2043,7 +2044,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                     SettingsSubScreenItem(
                         title = stringResource(Res.string.import_provider_tidal),
                         description = stringResource(Res.string.import_provider_tidal_desc),
-                        icon = MetrolistIcons.Outlined.MusicNote,
+                        icon = IosTabIcons.MusicNote,
                         enabled = controlsEnabled,
                         onClick = {
                             tidalInputUrl.clearText()
@@ -2053,7 +2054,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                     SettingsSubScreenItem(
                         title = stringResource(Res.string.import_provider_amazon),
                         description = stringResource(Res.string.import_provider_amazon_desc),
-                        icon = MetrolistIcons.Outlined.MusicNote,
+                        icon = IosTabIcons.MusicNote,
                         enabled = controlsEnabled,
                         onClick = {
                             amazonInputUrl.clearText()
@@ -2063,7 +2064,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                     SettingsSubScreenItem(
                         title = stringResource(Res.string.import_provider_file),
                         description = stringResource(Res.string.import_provider_file_desc),
-                        icon = MetrolistIcons.Outlined.MusicNote,
+                        icon = IosTabIcons.MusicNote,
                         enabled = controlsEnabled,
                         onClick = {
                             openPlaylistFile()

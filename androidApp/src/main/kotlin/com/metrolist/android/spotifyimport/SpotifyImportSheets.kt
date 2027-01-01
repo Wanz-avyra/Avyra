@@ -72,6 +72,8 @@ import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.stringResource as androidStringResource
 import com.metrolist.shared.ui.components.GlassButton
 import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.GlassCheckbox
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -172,7 +174,7 @@ internal fun SpotifyPlaylistPickerSheet(
                                 )
                             }
                         }
-                        Checkbox(checked = selected, onCheckedChange = null)
+                        GlassCheckbox(checked = selected, onCheckedChange = null)
                     }
                 }
             }
@@ -361,7 +363,7 @@ private fun SpotifyPlaylistArtwork(imageUrl: String?) {
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            MetrolistIcons.Outlined.LibraryMusic,
+            IosTabIcons.MusicNoteList,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )

@@ -198,6 +198,7 @@ import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import com.metrolist.shared.ui.components.GlassIconButton
 import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.GlassCheckbox
 
 private val queueHorizontalInset = 12.dp
 private val queueItemGap = 4.dp
@@ -459,10 +460,10 @@ fun QueueScreen(
                             onEvent(QueueEvent.PlayTrack(track.entryKey))
                         }
                     },
-                PlayerMenuAction(MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd, stringResource(Res.string.add_to_playlist)) {
+                PlayerMenuAction(IosTabIcons.ListPlus, stringResource(Res.string.add_to_playlist)) {
                     onEvent(QueueEvent.AddSelectedToPlaylist)
                 },
-                PlayerMenuAction(MetrolistIcons.Outlined.Download, stringResource(Res.string.action_download)) {
+                PlayerMenuAction(IosTabIcons.Download, stringResource(Res.string.action_download)) {
                     onEvent(QueueEvent.DownloadSelected)
                 },
                 PlayerMenuAction(
@@ -1017,7 +1018,7 @@ private fun QueueBottomToolbar(
                         },
                         modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape, scale = 1f)) {
                         Icon(
-                            imageVector = MetrolistIcons.Outlined.Bedtime,
+                            imageVector = IosTabIcons.Moon,
                             contentDescription = sleepTimerContentDescription(sleepTimerState),
                             tint = MaterialTheme.colorScheme.onSurface,
                         )
@@ -1029,7 +1030,7 @@ private fun QueueBottomToolbar(
                         },
                         modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape, scale = 1f)) {
                         Icon(
-                            imageVector = MetrolistIcons.Rounded.Shuffle,
+                            imageVector = IosTabIcons.Shuffle,
                             contentDescription = stringResource(Res.string.shuffle),
                             tint = if (isShuffleOn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                         )
@@ -1041,7 +1042,7 @@ private fun QueueBottomToolbar(
                         },
                         modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape, scale = 1f)) {
                         Icon(
-                            imageVector = if (repeatMode == 1) MetrolistIcons.Rounded.RepeatOne else MetrolistIcons.Rounded.Repeat,
+                            imageVector = if (repeatMode == 1) IosTabIcons.RepeatOne else IosTabIcons.Repeat,
                             contentDescription =
                                 stringResource(
                                     when (repeatMode) {
@@ -1195,14 +1196,13 @@ private fun PlaylistHeader(
 
                 if (selectedCount > 0) {
                     val selectAllLabel = stringResource(if (allSelected) Res.string.deselect_all else Res.string.select_all)
-                    Checkbox(
+                    GlassCheckbox(
                         modifier =
                             Modifier.semantics(mergeDescendants = true) {
                                 contentDescription = selectAllLabel
                             },
                         checked = allSelected,
-                        onCheckedChange = { checked -> if (checked) onSelectAll() else onClearSelection() },
-                    )
+                        onCheckedChange = { checked -> if (checked) onSelectAll() else onClearSelection() })
                 }
                 if (selectedCount > 0) {
                     Surface(
@@ -1232,7 +1232,7 @@ private fun PlaylistHeader(
                         shapes = IconButtonDefaults.toggleableShapes(),
                     ) {
                         Icon(
-                            imageVector = if (isUnlocked) MetrolistIcons.Rounded.LockOpen else MetrolistIcons.Rounded.Lock,
+                            imageVector = if (isUnlocked) IosTabIcons.LockOpen else IosTabIcons.Lock,
                             contentDescription = stringResource(if (isUnlocked) Res.string.lock_queue else Res.string.unlock_queue),
                             modifier = Modifier.size(22.dp),
                         )
@@ -1509,7 +1509,7 @@ private fun TrackItem(
                         )
                     } else {
                         Icon(
-                            imageVector = MetrolistIcons.Rounded.MusicNote,
+                            imageVector = IosTabIcons.MusicNote,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(24.dp),
@@ -1581,7 +1581,7 @@ private fun TrackItem(
                     modifier = Modifier.size(40.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Checkbox(checked = isSelected, onCheckedChange = null)
+                    GlassCheckbox(checked = isSelected, onCheckedChange = null)
                 }
             } else {
                 GlassIconButton(

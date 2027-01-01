@@ -83,7 +83,7 @@ fun PlaylistOrderControls(
         Box(Modifier.weight(1f).trackPressPosition { sortMenuOffset = it.round() }) {
             SplitButtonLayout(
                 leadingButton = {
-                    SplitButtonDefaults.TonalLeadingButton(
+                    GlassTextButton(
                         onClick = {
                             // Touch-mode buttons reject focus; release the search field in that case.
                             if (!leadingFocusRequester.requestFocus()) focusManager.clearFocus()
@@ -96,15 +96,12 @@ fun PlaylistOrderControls(
                                 .tvFocusHighlight(
                                     RoundedCornerShape(topStart = 24.dp, bottomStart = 24.dp, topEnd = 4.dp, bottomEnd = 4.dp),
                                 ).menuAnchorSemantics(sortMenuExpanded)
-                                .semantics { contentDescription = text.sortOptions },
-                    ) {
+                                .semantics { contentDescription = text.sortOptions }) {
                         Text(text.sortLabels.getValue(sort), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                     }
                 },
                 trailingButton = {
-                    SplitButtonDefaults.TrailingButton(
-                        colors = ButtonDefaults.filledTonalButtonColors(),
-                        elevation = ButtonDefaults.filledTonalButtonElevation(),
+                    GlassTextButton(
                         onClick = {
                             if (!trailingFocusRequester.requestFocus()) focusManager.clearFocus()
                             onSortDirectionChange(
@@ -130,9 +127,7 @@ fun PlaylistOrderControls(
                                         topEnd = 24.dp,
                                         bottomEnd = 24.dp,
                                     ),
-                                ),
-                        shapes = SplitButtonDefaults.trailingButtonShapesFor(SplitButtonDefaults.MediumContainerHeight),
-                    ) {
+                                )) {
                         val rotation by animateFloatAsState(
                             targetValue = if (sortDirection == SortDirection.ASCENDING) 180f else 0f,
                             label = "Playlist sort direction icon rotation",

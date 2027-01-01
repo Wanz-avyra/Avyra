@@ -116,7 +116,7 @@ internal fun HeaderPlaybackButtons(
     ) {
         order.forEach { isPlay ->
             val label = if (isPlay) playLabel else shuffleLabel
-            val icon = if (isPlay) IosTabIcons.PlayFill else MetrolistIcons.Rounded.Shuffle
+            val icon = if (isPlay) IosTabIcons.PlayFill else IosTabIcons.Shuffle
             val callback = if (isPlay) onPlayAll else onShuffle
             val filled = isPlay || !tonalShuffle
             val buttonModifier =

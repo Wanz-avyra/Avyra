@@ -49,6 +49,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.GlassTextButton
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -101,25 +102,23 @@ fun PlaybackEventLogSection(
             if (onExport != null) {
                 SplitButtonLayout(
                     leadingButton = {
-                        SplitButtonDefaults.TonalLeadingButton(onClick = onExport, enabled = events.isNotEmpty()) {
-                            Icon(MetrolistIcons.Default.Share, null, Modifier.size(20.dp))
+                        GlassTextButton(onClick = onExport, enabled = events.isNotEmpty()) {
+                            Icon(IosTabIcons.Share, null, Modifier.size(20.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(stringResource(Res.string.share))
                         }
                     },
                     trailingButton = {
-                        SplitButtonDefaults.TrailingButton(
+                        GlassTextButton(
                             onClick = onCopy,
-                            enabled = events.isNotEmpty(),
-                            shapes = SplitButtonDefaults.trailingButtonShapesFor(SplitButtonDefaults.MediumContainerHeight),
-                        ) {
-                            Icon(MetrolistIcons.Default.ContentCopy, null, Modifier.size(20.dp))
+                            enabled = events.isNotEmpty()) {
+                            Icon(IosTabIcons.DocOnDoc, null, Modifier.size(20.dp))
                         }
                     },
                 )
             } else {
-                SplitButtonDefaults.TonalLeadingButton(onClick = onCopy, enabled = events.isNotEmpty()) {
-                    Icon(MetrolistIcons.Default.ContentCopy, null, Modifier.size(20.dp))
+                GlassTextButton(onClick = onCopy, enabled = events.isNotEmpty()) {
+                    Icon(IosTabIcons.DocOnDoc, null, Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(Res.string.copy))
                 }

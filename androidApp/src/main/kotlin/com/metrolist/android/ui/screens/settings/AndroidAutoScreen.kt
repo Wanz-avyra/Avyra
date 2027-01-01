@@ -100,6 +100,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import com.metrolist.shared.ui.utils.ScrollReveal
 import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.components.GlassCheckbox
 
 @Composable
 fun AndroidAutoScreen(onNavigateBack: () -> Unit) {
@@ -366,11 +367,10 @@ private fun PinnedPlaylistDialog(
                                     modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    Checkbox(
+                                    GlassCheckbox(
                                         checked = checked,
                                         onCheckedChange = null,
-                                        enabled = enabled,
-                                    )
+                                        enabled = enabled)
                                     Spacer(Modifier.width(12.dp))
                                     Column(Modifier.weight(1f)) {
                                         Text(playlist.title, style = MaterialTheme.typography.bodyLarge)

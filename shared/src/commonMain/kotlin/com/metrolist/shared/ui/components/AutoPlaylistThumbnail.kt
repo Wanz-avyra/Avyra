@@ -69,16 +69,16 @@ private fun autoPlaylistIconStyle(iconIdentifier: String?): Triple<ImageVector, 
         }
 
         "auto_playlist_icon_history" -> {
-            Triple(MetrolistIcons.Outlined.History, colorScheme.onSurfaceVariant, colorScheme.surfaceVariant)
+            Triple(IosTabIcons.History, colorScheme.onSurfaceVariant, colorScheme.surfaceVariant)
         }
 
         "auto_playlist_icon_podcasts" -> {
-            Triple(MetrolistIcons.Outlined.Podcasts, colorScheme.onTertiaryContainer, colorScheme.tertiaryContainer)
+            Triple(IosTabIcons.Podcast, colorScheme.onTertiaryContainer, colorScheme.tertiaryContainer)
         }
 
         AUTO_PLAYLIST_ICON_DOWNLOADED -> {
             Triple(
-                MetrolistIcons.Outlined.Download,
+                IosTabIcons.Download,
                 colorScheme.onSecondaryContainer,
                 colorScheme.secondaryContainer,
             )
@@ -86,7 +86,7 @@ private fun autoPlaylistIconStyle(iconIdentifier: String?): Triple<ImageVector, 
 
         AUTO_PLAYLIST_ICON_TOP100 -> {
             Triple(
-                MetrolistIcons.AutoMirrored.Outlined.TrendingUp,
+                IosTabIcons.ChartLineUp,
                 colorScheme.onPrimaryContainer,
                 colorScheme.primaryContainer,
             )
@@ -94,7 +94,7 @@ private fun autoPlaylistIconStyle(iconIdentifier: String?): Triple<ImageVector, 
 
         AUTO_PLAYLIST_ICON_UPLOADED -> {
             Triple(
-                MetrolistIcons.Outlined.Backup,
+                IosTabIcons.CloudUpload,
                 colorScheme.onTertiaryContainer,
                 colorScheme.tertiaryContainer,
             )
@@ -102,7 +102,7 @@ private fun autoPlaylistIconStyle(iconIdentifier: String?): Triple<ImageVector, 
 
         AUTO_PLAYLIST_ICON_CACHED -> {
             Triple(
-                MetrolistIcons.Outlined.Storage,
+                IosTabIcons.Database,
                 colorScheme.onSurfaceVariant,
                 colorScheme.surfaceVariant,
             )
@@ -110,7 +110,7 @@ private fun autoPlaylistIconStyle(iconIdentifier: String?): Triple<ImageVector, 
 
         else -> {
             Triple(
-                MetrolistIcons.AutoMirrored.Outlined.QueueMusic,
+                IosTabIcons.MusicNoteList,
                 colorScheme.onSurfaceVariant,
                 colorScheme.surfaceVariant,
             )

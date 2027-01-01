@@ -1214,7 +1214,7 @@ private fun ArtistHeader(
                                 modifier = Modifier.size(pillHeight),
                                 contentPadding = PaddingValues(0.dp)) {
                                 Icon(
-                                    imageVector = MetrolistIcons.Rounded.Shuffle,
+                                    imageVector = IosTabIcons.Shuffle,
                                     contentDescription = shuffleLabel,
                                     modifier = Modifier.size(24.dp),
                                 )
@@ -1225,7 +1225,7 @@ private fun ArtistHeader(
                                 modifier = Modifier.size(pillHeight),
                                 contentPadding = PaddingValues(0.dp)) {
                                 Icon(
-                                    imageVector = MetrolistIcons.Outlined.Radio,
+                                    imageVector = IosTabIcons.Radio,
                                     contentDescription = radioLabel,
                                     modifier = Modifier.size(24.dp),
                                 )
@@ -1294,7 +1294,7 @@ private fun ArtistHeader(
                                         interactionSource = interactionSource,
                                         modifier = Modifier.animateWidth(interactionSource).height(pillHeight),
                                         contentPadding = pillPadding) {
-                                        ArtistPillLabel(MetrolistIcons.Rounded.Shuffle, shuffleLabel, FontWeight.SemiBold)
+                                        ArtistPillLabel(IosTabIcons.Shuffle, shuffleLabel, FontWeight.SemiBold)
                                     }
                                 },
                                 menuContent = {
@@ -1315,7 +1315,7 @@ private fun ArtistHeader(
                                         interactionSource = interactionSource,
                                         modifier = Modifier.animateWidth(interactionSource).height(pillHeight),
                                         contentPadding = pillPadding) {
-                                        ArtistPillLabel(MetrolistIcons.Outlined.Radio, radioLabel, FontWeight.SemiBold)
+                                        ArtistPillLabel(IosTabIcons.Radio, radioLabel, FontWeight.SemiBold)
                                     }
                                 },
                                 menuContent = {
@@ -1523,7 +1523,7 @@ private fun ArtistUnblockButton(
         enabled = enabled,
         modifier = Modifier.height(48.dp),
         contentPadding = PaddingValues(horizontal = horizontalPadding)) {
-        Icon(MetrolistIcons.Filled.Remove, null, modifier = Modifier.size(20.dp))
+        Icon(IosTabIcons.Minus, null, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(8.dp))
         Text(stringResource(Res.string.unblock), fontWeight = FontWeight.Bold, maxLines = 1)
     }

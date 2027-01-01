@@ -27,6 +27,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import kotlinx.coroutines.flow.StateFlow
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 data class DeviceConnectSettingsHost(
     val state: StateFlow<DeviceConnectManager.State>,
@@ -65,7 +66,7 @@ internal fun SettingsUiRegistryBuilder.deviceConnectPage(host: DeviceConnectSett
         id = SettingsPageId.DEVICE_CONNECT,
         title = stringResource(Res.string.device_connect_title),
         subtitle = settingsPageSubtitle(stringResource(Res.string.settings_device_connect_overview), integrationStatus(enabled)),
-        icon = MetrolistIcons.Outlined.AccountTree,
+        icon = IosTabIcons.Hierarchy,
         tone = SettingsTone.BLUE,
     ) {
         group("deviceConnectMaster", "") {

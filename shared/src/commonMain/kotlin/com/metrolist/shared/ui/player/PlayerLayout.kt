@@ -206,6 +206,7 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.math.max
 import com.metrolist.shared.ui.components.GlassIconButton
 import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.GlassToggleButton
 
 // Header, metadata, actions, playback controls, fixed bottom row and outer padding.
 private val TabletPlayerChromeHeight = 574.dp
@@ -774,19 +775,16 @@ private fun LandscapePlayerModeSwitcher(
         horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
     ) {
         val songSelected = !isVideoActive
-        ToggleButton(
+        GlassToggleButton(
             checked = songSelected,
             enabled = !isResolving,
             onCheckedChange = { onSongClick() },
-            shapes = staticConnectedLeadingButtonShapes(),
             contentPadding = PaddingValues(0.dp),
-            colors = colors,
             modifier =
                 Modifier.size(width = 46.dp, height = buttonHeight).tvFocusHighlight(
                     staticConnectedLeadingButtonShapes().shape,
                     color = if (songSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
-                ),
-        ) {
+                )) {
             if (isResolving && isVideoActive && LocalPlayerContentActive.current) {
                 LoadingIndicator(
                     modifier = Modifier.size(18.dp),
@@ -794,25 +792,22 @@ private fun LandscapePlayerModeSwitcher(
                 )
             } else {
                 Icon(
-                    imageVector = if (songSelected) MetrolistIcons.Filled.Headphones else MetrolistIcons.Outlined.Headphones,
+                    imageVector = if (songSelected) IosTabIcons.Headphones else IosTabIcons.Headphones,
                     contentDescription = songText,
                     modifier = Modifier.size(20.dp),
                 )
             }
         }
-        ToggleButton(
+        GlassToggleButton(
             checked = isVideoActive,
             enabled = !isResolving,
             onCheckedChange = { onVideoClick() },
-            shapes = staticConnectedTrailingButtonShapes(),
             contentPadding = PaddingValues(0.dp),
-            colors = colors,
             modifier =
                 Modifier.size(width = 46.dp, height = buttonHeight).tvFocusHighlight(
                     staticConnectedTrailingButtonShapes().shape,
                     color = if (isVideoActive) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
-                ),
-        ) {
+                )) {
             if (isResolving && !isVideoActive && LocalPlayerContentActive.current) {
                 LoadingIndicator(
                     modifier = Modifier.size(18.dp),
@@ -821,7 +816,7 @@ private fun LandscapePlayerModeSwitcher(
             } else {
                 Icon(
                     imageVector =
-                        if (isVideoActive) MetrolistIcons.Filled.SmartDisplay else MetrolistIcons.Outlined.SmartDisplay,
+                        if (isVideoActive) IosTabIcons.TvPlay else IosTabIcons.TvPlay,
                     contentDescription = videoText,
                     modifier = Modifier.size(20.dp),
                 )
@@ -877,7 +872,7 @@ private fun LandscapePlayerCastButton(
                         },
                 ).then(if (useLightClassicColors) Modifier else Modifier.playerControlBlend())) {
         Icon(
-            imageVector = if (isCasting) MetrolistIcons.Filled.Cast else MetrolistIcons.Outlined.Cast,
+            imageVector = if (isCasting) IosTabIcons.TvPlay else IosTabIcons.TvPlay,
             contentDescription = stringResource(Res.string.cast),
             modifier = Modifier.size(20.dp),
         )
@@ -1357,7 +1352,7 @@ internal fun LandscapePlayerContent(
                             },
                             modifier = Modifier.align(Alignment.End).playerControlBlend()) {
                             Icon(
-                                if (lyricsExpanded) MetrolistIcons.Default.FullscreenExit else MetrolistIcons.Default.Fullscreen,
+                                if (lyricsExpanded) IosTabIcons.Compress else IosTabIcons.Expand,
                                 contentDescription = stringResource(if (lyricsExpanded) Res.string.collapse else Res.string.expand),
                             )
                         }
@@ -1530,7 +1525,7 @@ internal fun LandscapePlayerContent(
                         AnimatedVisibility(visible = chromeVisible, enter = fadeIn(), exit = fadeOut()) {
                             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                 LyricsHeaderButton(
-                                    icon = MetrolistIcons.Default.FullscreenExit,
+                                    icon = IosTabIcons.Compress,
                                     contentDescription = stringResource(Res.string.collapse),
                                     onClick = { viewModel.setLyricsExpanded(false) },
                                 )
@@ -1676,13 +1671,13 @@ internal fun LandscapePlayerContent(
                                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                         if (canExpandLyrics && overlayControls) {
                                             LyricsHeaderButton(
-                                                icon = MetrolistIcons.Default.Fullscreen,
+                                                icon = IosTabIcons.Expand,
                                                 contentDescription = stringResource(Res.string.expand),
                                                 onClick = { viewModel.setLyricsExpanded(true) },
                                             )
                                         }
                                         LyricsHeaderButton(
-                                            icon = MetrolistIcons.Default.MoreHoriz,
+                                            icon = IosTabIcons.Ellipsis,
                                             contentDescription = stringResource(Res.string.more_lyrics_options),
                                             onClick = onShowLyricsMenu,
                                         )
@@ -2050,12 +2045,10 @@ internal fun PlayerActionRow(
         ) {
             customItem(
                 buttonGroupContent = {
-                    ToggleButton(
+                    GlassToggleButton(
                         checked = isLyricsExpanded,
                         onCheckedChange = { onToggleLyricsExpanded() },
-                        shapes = staticConnectedLeadingButtonShapes(),
                         contentPadding = PaddingValues(0.dp),
-                        colors = colors,
                         interactionSource = expandInteractionSource,
                         modifier =
                             Modifier
@@ -2063,10 +2056,9 @@ internal fun PlayerActionRow(
                                 .size(width = 48.dp, height = 40.dp)
                                 .semantics {
                                     contentDescription = if (isLyricsExpanded) collapseDescription else expandDescription
-                                },
-                    ) {
+                                }) {
                         Icon(
-                            if (isLyricsExpanded) MetrolistIcons.Default.FullscreenExit else MetrolistIcons.Default.Fullscreen,
+                            if (isLyricsExpanded) IosTabIcons.Compress else IosTabIcons.Expand,
                             contentDescription = null,
                             modifier = Modifier.size(20.dp),
                         )
@@ -2076,7 +2068,7 @@ internal fun PlayerActionRow(
                     DropdownMenuItem(
                         leadingIcon = {
                             Icon(
-                                if (isLyricsExpanded) MetrolistIcons.Default.FullscreenExit else MetrolistIcons.Default.Fullscreen,
+                                if (isLyricsExpanded) IosTabIcons.Compress else IosTabIcons.Expand,
                                 contentDescription = null,
                             )
                         },
@@ -2090,23 +2082,20 @@ internal fun PlayerActionRow(
             )
             customItem(
                 buttonGroupContent = {
-                    ToggleButton(
+                    GlassToggleButton(
                         checked = false,
                         onCheckedChange = {
                             com.metrolist.shared.ui.components.lyrics.LyricVideoStudioController.open()
                         },
-                        shapes = ButtonGroupDefaults.connectedMiddleButtonShapes(),
                         contentPadding = PaddingValues(0.dp),
-                        colors = colors,
                         interactionSource = studioInteractionSource,
                         modifier =
                             Modifier
                                 .animateWidth(studioInteractionSource, 12.dp)
                                 .size(width = 48.dp, height = 40.dp)
-                                .semantics { contentDescription = "Studio Video Lirik" },
-                    ) {
+                                .semantics { contentDescription = "Studio Video Lirik" }) {
                         Icon(
-                            MetrolistIcons.Outlined.AutoAwesome,
+                            IosTabIcons.Sparkles,
                             contentDescription = null,
                             tint = Color(0xFF20CE5E),
                             modifier = Modifier.size(19.dp),
@@ -2115,7 +2104,7 @@ internal fun PlayerActionRow(
                 },
                 menuContent = { menuState ->
                     DropdownMenuItem(
-                        leadingIcon = { Icon(MetrolistIcons.Outlined.AutoAwesome, contentDescription = null) },
+                        leadingIcon = { Icon(IosTabIcons.Sparkles, contentDescription = null) },
                         text = { Text("Studio Video Lirik") },
                         onClick = {
                             com.metrolist.shared.ui.components.lyrics.LyricVideoStudioController.open()
@@ -2126,22 +2115,19 @@ internal fun PlayerActionRow(
             )
             customItem(
                 buttonGroupContent = {
-                    ToggleButton(
+                    GlassToggleButton(
                         checked = false,
                         onCheckedChange = { onShowLyricsMenu() },
-                        shapes = staticConnectedTrailingButtonShapes(),
                         contentPadding = PaddingValues(0.dp),
-                        colors = colors,
                         interactionSource = menuInteractionSource,
                         modifier =
                             Modifier
                                 .animateWidth(menuInteractionSource, 12.dp)
                                 .size(width = 48.dp, height = 40.dp)
                                 .semantics { contentDescription = moreLyricsOptionsDescription }
-                                .navigationPopupSource(),
-                    ) {
+                                .navigationPopupSource()) {
                         Icon(
-                            MetrolistIcons.Default.MoreHoriz,
+                            IosTabIcons.Ellipsis,
                             contentDescription = null,
                             modifier = Modifier.size(20.dp),
                         )
@@ -2150,7 +2136,7 @@ internal fun PlayerActionRow(
                 menuContent = { menuState ->
                     DropdownMenuItem(
                         modifier = Modifier.navigationPopupSource(),
-                        leadingIcon = { Icon(MetrolistIcons.Default.MoreHoriz, contentDescription = null) },
+                        leadingIcon = { Icon(IosTabIcons.Ellipsis, contentDescription = null) },
                         text = { Text(moreLyricsOptionsDescription) },
                         onClick = {
                             onShowLyricsMenu()

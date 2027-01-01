@@ -86,7 +86,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
     page(
         id = SettingsPageId.APPEARANCE,
         title = stringResource(Res.string.appearance_title),
-        icon = MetrolistIcons.Outlined.Palette,
+        icon = IosTabIcons.Palette,
         tone = SettingsTone.ORANGE,
         subtitle = stringResource(Res.string.settings_appearance_overview),
     ) {
@@ -606,7 +606,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
             id = SettingsPageId.FONTS,
             title = stringResource(Res.string.fonts),
             subtitle = stringResource(Res.string.settings_fonts_overview),
-            icon = MetrolistIcons.Outlined.Tune,
+            icon = IosTabIcons.SlidersHorizontal,
             tone = SettingsTone.ORANGE,
         ) {
             if (host.fontPrimaryActions.isNotEmpty()) {
@@ -704,7 +704,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
             id = SettingsPageId.PLAYER_STYLE,
             title = stringResource(Res.string.appearance_player_style),
             subtitle = stringResource(Res.string.appearance_player_style_description),
-            icon = MetrolistIcons.Outlined.Tune,
+            icon = IosTabIcons.SlidersHorizontal,
             tone = SettingsTone.ROSE,
         ) {
             group("layout", stringResource(Res.string.layout)) {
@@ -881,7 +881,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
             id = SettingsPageId.PLAYER_ARTWORK,
             title = stringResource(Res.string.artwork),
             subtitle = stringResource(Res.string.settings_artwork_overview),
-            icon = MetrolistIcons.Outlined.Palette,
+            icon = IosTabIcons.Palette,
             tone = SettingsTone.ROSE,
         ) {
             val isAndroid = host.platform == SettingsPlatform.ANDROID

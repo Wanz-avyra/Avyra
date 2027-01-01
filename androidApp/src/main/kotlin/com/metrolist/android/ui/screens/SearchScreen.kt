@@ -131,6 +131,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -575,7 +576,7 @@ fun SearchScreen(
                     contentColor = MaterialTheme.colorScheme.primary,
                 ) {
                     Icon(
-                        imageVector = MetrolistIcons.Outlined.AudioCapture,
+                        imageVector = IosTabIcons.Mic,
                         contentDescription = stringResource(Res.string.recognize_music),
                     )
                 }

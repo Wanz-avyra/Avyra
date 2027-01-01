@@ -55,6 +55,7 @@ import com.metrolist.shared.utils.highResolutionArtworkUrl
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun PlaylistHeader(
@@ -164,7 +165,7 @@ private fun PlaylistTitleAndDescription(
             )
             if (onEdit != null) {
                 GlassIconButton(onClick = onEdit) {
-                    Icon(MetrolistIcons.Default.Edit, contentDescription = stringResource(Res.string.edit_playlist))
+                    Icon(IosTabIcons.Pencil, contentDescription = stringResource(Res.string.edit_playlist))
                 }
             }
         }

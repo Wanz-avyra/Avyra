@@ -61,6 +61,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.player.LocalPlayerPositionActive
 import org.jetbrains.compose.resources.stringResource
 import timber.log.Timber
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 private const val MUSIC_VIDEO_TAG = "MusicVideo"
 
@@ -320,7 +321,7 @@ fun MusicVideoSurface(
                         shapes = IconButtonDefaults.shapes(shape = RoundedCornerShape(16.dp)),
                     ) {
                         Icon(
-                            imageVector = MetrolistIcons.Default.Fullscreen,
+                            imageVector = IosTabIcons.Expand,
                             contentDescription = stringResource(Res.string.enter_fullscreen),
                             modifier = Modifier.size(20.dp),
                         )

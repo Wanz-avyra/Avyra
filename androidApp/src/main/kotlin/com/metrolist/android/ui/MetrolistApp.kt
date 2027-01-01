@@ -1611,7 +1611,7 @@ fun MetrolistApp(
                                                                 ),
                                                         ) {
                                                             Icon(
-                                                                MetrolistIcons.Outlined.MusicHistory,
+                                                                IosTabIcons.History,
                                                                 contentDescription = stringResource(Res.string.menu_history),
                                                                 modifier = Modifier.size(24.dp),
                                                             )
@@ -1625,7 +1625,7 @@ fun MetrolistApp(
                                                             onClick = { navigator.navigate(Screen.Downloads) },
                                                         ) {
                                                             Icon(
-                                                                MetrolistIcons.Outlined.Download,
+                                                                IosTabIcons.Download,
                                                                 contentDescription = stringResource(Res.string.downloads),
                                                             )
                                                         }
@@ -1642,7 +1642,7 @@ fun MetrolistApp(
                                                                 ),
                                                         ) {
                                                             Icon(
-                                                                MetrolistIcons.Outlined.Settings,
+                                                                IosTabIcons.Gear,
                                                                 contentDescription = stringResource(Res.string.devtools_title),
                                                                 modifier = Modifier.size(24.dp),
                                                             )
@@ -2166,7 +2166,7 @@ private fun ListenTogetherPlaybackRequestHandler(playerConnection: PlayerConnect
             onDismissRequest = { request = null },
             icon = {
                 Icon(
-                    imageVector = MetrolistIcons.Filled.Groups,
+                    imageVector = IosTabIcons.Person2,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                 )
@@ -2245,7 +2245,7 @@ private fun TopBarProfileAvatar(
                     }
                 if (!avatarLoaded) {
                     Icon(
-                        MetrolistIcons.Outlined.AccountCircle,
+                        IosTabIcons.PersonCircle,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(24.dp),
@@ -2263,7 +2263,7 @@ private fun TopBarProfileAvatar(
                 )
             } else {
                 Icon(
-                    MetrolistIcons.Outlined.AccountCircle,
+                    IosTabIcons.PersonCircle,
                     contentDescription = stringResource(Res.string.profile),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(24.dp),

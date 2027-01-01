@@ -205,6 +205,7 @@ import kotlin.time.Clock
 import com.metrolist.shared.ui.components.GlassButton
 import com.metrolist.shared.ui.components.GlassIconButton
 import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.GlassToggleButton
 
 enum class StatisticsPeriod {
     WEEK,
@@ -426,7 +427,7 @@ fun StatisticsScreen(
                                                         .fillMaxWidth()
                                                         .height(ButtonDefaults.MediumContainerHeight)
                                                         .tvFocusHighlight(CircleShape)) {
-                                                Icon(MetrolistIcons.Rounded.Shuffle, null)
+                                                Icon(IosTabIcons.Shuffle, null)
                                                 Spacer(Modifier.width(8.dp))
                                                 Text(stringResource(Res.string.shuffle), style = MaterialTheme.typography.titleMedium)
                                             }
@@ -513,7 +514,7 @@ fun StatisticsScreen(
                                 containerColor = Color.Transparent,
                                 icon = {
                                     Icon(
-                                        MetrolistIcons.Outlined.Share,
+                                        IosTabIcons.Share,
                                         shareLabel.takeUnless { fabState == ScrollingFabState.Expanded },
                                     )
                                 },
@@ -637,13 +638,11 @@ private fun PeriodButtons(
                                 StatisticsPeriod.entries.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                                 else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                             }.withStaticCorners()
-                        ToggleButton(
+                        GlassToggleButton(
                             checked = state.dateRange == null && state.period == period,
                             onCheckedChange = { onSelected(period) },
                             interactionSource = interactions,
-                            shapes = shapes,
-                            modifier = Modifier.animateWidth(interactions).tvFocusHighlight(shapes.shape),
-                        ) {
+                            modifier = Modifier.animateWidth(interactions).tvFocusHighlight(shapes.shape)) {
                             Text(labels[index], maxLines = 1, softWrap = false)
                         }
                     },

@@ -173,12 +173,12 @@ internal fun OnboardingScreen(
                 },
             icon =
                 when (page) {
-                    OnboardingPage.WELCOME -> MetrolistIcons.Outlined.MusicNote
-                    OnboardingPage.MIGRATION -> MetrolistIcons.Outlined.LibraryMusic
+                    OnboardingPage.WELCOME -> IosTabIcons.MusicNote
+                    OnboardingPage.MIGRATION -> IosTabIcons.MusicNoteList
                     OnboardingPage.MIGRATION_COMPLETE -> IosTabIcons.Check
-                    OnboardingPage.CRASH_REPORTS -> MetrolistIcons.Outlined.Security
-                    OnboardingPage.NOTIFICATIONS -> MetrolistIcons.Outlined.NotificationsNone
-                    OnboardingPage.LANGUAGE_LYRICS -> MetrolistIcons.Outlined.Language
+                    OnboardingPage.CRASH_REPORTS -> IosTabIcons.Shield
+                    OnboardingPage.NOTIFICATIONS -> IosTabIcons.Bell
+                    OnboardingPage.LANGUAGE_LYRICS -> IosTabIcons.Globe
                     OnboardingPage.PLAYBACK -> IosTabIcons.PlayFill
                     OnboardingPage.FINISH -> IosTabIcons.Check
                 },
@@ -429,7 +429,7 @@ private fun savedAccounts(): List<OnboardingAccount> {
                     service = google,
                     displayName = Settings.shared.accountName.ifBlank { Settings.shared.accountEmail },
                     imageUrl = Settings.shared.accountThumbnail.ifBlank { null },
-                    fallbackIcon = MetrolistIcons.Outlined.AccountCircle,
+                    fallbackIcon = IosTabIcons.PersonCircle,
                     fetchGoogleImage = true,
                 ),
             )

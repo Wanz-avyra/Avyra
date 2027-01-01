@@ -140,7 +140,7 @@ fun ConnectedDevicesContent(
                                 } else {
                                     protocolName(device.protocol)
                                 },
-                            icon = MetrolistIcons.Outlined.Cast,
+                            icon = IosTabIcons.TvPlay,
                             index = 0,
                             count = count,
                             onClick = onDisconnectCast,
@@ -152,7 +152,7 @@ fun ConnectedDevicesContent(
                         ConnectedDeviceRow(
                             name = peer.name,
                             subtitle = stringResource(Res.string.app_name),
-                            icon = MetrolistIcons.Outlined.Devices,
+                            icon = IosTabIcons.TvPlay,
                             index = count - 1,
                             count = count,
                             connected = true,
@@ -176,7 +176,7 @@ fun ConnectedDevicesContent(
                         ConnectedDeviceRow(
                             device.name,
                             protocolName(device.protocol),
-                            MetrolistIcons.Outlined.Cast,
+                            IosTabIcons.TvPlay,
                             index,
                             count,
                             enabled = castState.status != CastConnectionStatus.CONNECTING,
@@ -187,7 +187,7 @@ fun ConnectedDevicesContent(
                         ConnectedDeviceRow(
                             peer.name,
                             stringResource(Res.string.app_name),
-                            MetrolistIcons.Outlined.Devices,
+                            IosTabIcons.TvPlay,
                             index + availableCast.size,
                             count,
                             enabled = !castState.isConnected && castState.status != CastConnectionStatus.CONNECTING,
@@ -286,7 +286,7 @@ private fun DeviceEmblem(large: Boolean = false) {
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            MetrolistIcons.Outlined.Devices,
+            IosTabIcons.TvPlay,
             null,
             Modifier.size(if (large) 40.dp else 20.dp),
             tint = MaterialTheme.colorScheme.onSecondaryContainer,

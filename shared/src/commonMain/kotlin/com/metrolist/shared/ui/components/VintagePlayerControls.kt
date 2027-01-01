@@ -55,6 +55,7 @@ import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 data class VintagePlayerControlsText(
     val previous: String,
@@ -143,45 +144,35 @@ fun VintagePlayerControls(
             val primaryButtonModifier = if (hasSecondaryControls) Modifier.weight(1f, fill = false) else Modifier
 
             if (onShuffleClick != null) {
-                IconToggleButton(
+                GlassIconButton(
                     checked = isShuffled,
                     onCheckedChange = { onShuffleClick() },
                     enabled = enabled,
-                    colors =
-                        IconButtonDefaults.iconToggleButtonColors(
-                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            checkedContentColor = MaterialTheme.colorScheme.primary,
-                        ),
-                    modifier = Modifier.tvFocusHighlight(CircleShape),
-                    shapes = IconButtonDefaults.toggleableShapes(),
-                ) {
+                    modifier = Modifier.tvFocusHighlight(CircleShape)) {
                     Icon(
-                        imageVector = MetrolistIcons.Rounded.Shuffle,
+                        imageVector = IosTabIcons.Shuffle,
                         contentDescription = stringResource(Res.string.shuffle),
                         modifier = Modifier.size(24.dp),
                     )
                 }
             }
 
-            IconButton(
+            GlassIconButton(
                 onClick = { onSkipPrevious?.invoke() },
                 enabled = enabled && onSkipPrevious != null,
-                colors = IconButtonDefaults.iconButtonColors(contentColor = sideButtonColor),
                 modifier =
                     primaryButtonModifier
                         .size(buttonSize)
                         .tvFocusHighlight(CircleShape)
-                        .episodeLongPress(enabled && onSkipPrevious != null, forward = false, action = onLongSkipPrevious),
-                shapes = IconButtonDefaults.shapes(),
-            ) {
+                        .episodeLongPress(enabled && onSkipPrevious != null, forward = false, action = onLongSkipPrevious)) {
                 Icon(
-                    imageVector = MetrolistIcons.Rounded.SkipPrevious,
+                    imageVector = IosTabIcons.SkipPreviousFill,
                     contentDescription = text.previous,
                     modifier = Modifier.size(iconSize),
                 )
             }
 
-            IconButton(
+            GlassIconButton(
                 onClick = {
                     haptic.perform(hapticType)
                     onTogglePlay()
@@ -195,9 +186,7 @@ fun VintagePlayerControls(
                             if (playPauseFocusRequester != null) Modifier.focusRequester(playPauseFocusRequester) else Modifier,
                         ),
                 enabled = enabled,
-                interactionSource = interactionSource,
-                shapes = IconButtonDefaults.shapes(),
-            ) {
+                interactionSource = interactionSource) {
                 if (isLoading && showLoadingIndicator) {
                     val loadingText = stringResource(Res.string.loading)
                     LoadingIndicator(
@@ -210,7 +199,7 @@ fun VintagePlayerControls(
                     )
                 } else {
                     Icon(
-                        imageVector = if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
+                        imageVector = if (isPlaying) IosTabIcons.PauseFill else IosTabIcons.PlayFill,
                         contentDescription = if (isPlaying) text.pause else text.play,
                         modifier = Modifier.size((playIconSize + 8.dp).coerceAtMost(playButtonSize)),
                         tint = sideButtonColor,
@@ -218,19 +207,16 @@ fun VintagePlayerControls(
                 }
             }
 
-            IconButton(
+            GlassIconButton(
                 onClick = { onSkipNext?.invoke() },
                 enabled = enabled && onSkipNext != null,
-                colors = IconButtonDefaults.iconButtonColors(contentColor = sideButtonColor),
                 modifier =
                     primaryButtonModifier
                         .size(buttonSize)
                         .tvFocusHighlight(CircleShape)
-                        .episodeLongPress(enabled && onSkipNext != null, forward = true, action = onLongSkipNext),
-                shapes = IconButtonDefaults.shapes(),
-            ) {
+                        .episodeLongPress(enabled && onSkipNext != null, forward = true, action = onLongSkipNext)) {
                 Icon(
-                    imageVector = MetrolistIcons.Rounded.SkipNext,
+                    imageVector = IosTabIcons.SkipNextFill,
                     contentDescription = text.next,
                     modifier = Modifier.size(iconSize),
                 )
@@ -238,24 +224,13 @@ fun VintagePlayerControls(
 
             if (onRepeatClick != null) {
                 val repeatDescription = repeatContentDescription(repeatMode)
-                IconButton(
+                GlassIconButton(
                     onClick = onRepeatClick,
                     enabled = enabled,
-                    colors =
-                        IconButtonDefaults.iconButtonColors(
-                            contentColor =
-                                if (repeatMode != RepeatMode.OFF) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                },
-                        ),
-                    modifier = Modifier.tvFocusHighlight(CircleShape).semantics { stateDescription = repeatDescription },
-                    shapes = IconButtonDefaults.shapes(),
-                ) {
+                    modifier = Modifier.tvFocusHighlight(CircleShape).semantics { stateDescription = repeatDescription }) {
                     Icon(
                         imageVector =
-                            if (repeatMode == RepeatMode.ONE) MetrolistIcons.Rounded.RepeatOne else MetrolistIcons.Rounded.Repeat,
+                            if (repeatMode == RepeatMode.ONE) IosTabIcons.RepeatOne else IosTabIcons.Repeat,
                         contentDescription = stringResource(Res.string.repeat),
                         modifier = Modifier.size(24.dp),
                     )

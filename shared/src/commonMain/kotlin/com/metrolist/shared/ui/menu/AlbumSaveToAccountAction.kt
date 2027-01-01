@@ -29,6 +29,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.mp.KoinPlatform
 import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -53,7 +54,7 @@ internal fun rememberAlbumSaveToAccountAction(albumId: String): PlayerMenuAction
     }
     if (!bookmarked || !repository.canManagePlaylists()) return null
     return PlayerMenuAction(
-        icon = MetrolistIcons.Outlined.CloudUpload,
+        icon = IosTabIcons.CloudUpload,
         title = label,
         isLoading = saving,
         enabled = !saving,

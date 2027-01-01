@@ -178,6 +178,7 @@ import java.util.Date
 import com.metrolist.shared.settings.Settings as AppSettings
 import com.metrolist.shared.ui.components.GlassButton
 import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun UpdatesScreen(
@@ -431,9 +432,9 @@ private fun statusItem(
             ),
         icon =
             when {
-                pending -> MetrolistIcons.Filled.NewReleases
-                state is AppUpdateState.Error -> MetrolistIcons.Filled.Error
-                else -> MetrolistIcons.Filled.Verified
+                pending -> IosTabIcons.Sparkles
+                state is AppUpdateState.Error -> IosTabIcons.ErrorOctagon
+                else -> IosTabIcons.SealCheck
             },
         iconTint =
             when {

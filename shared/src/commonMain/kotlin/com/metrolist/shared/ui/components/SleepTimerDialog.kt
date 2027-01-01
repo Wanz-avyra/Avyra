@@ -146,7 +146,7 @@ fun SleepTimerDialog(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Icon(MetrolistIcons.Outlined.Bedtime, contentDescription = null, tint = AlertDialogDefaults.iconContentColor)
+                Icon(IosTabIcons.Moon, contentDescription = null, tint = AlertDialogDefaults.iconContentColor)
                 Text(
                     stringResource(Res.string.sleep_timer),
                     style = MaterialTheme.typography.headlineSmall,
@@ -184,7 +184,7 @@ fun SleepTimerDialog(
                                 horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
                             ) {
                                 QuickStopButton(
-                                    icon = MetrolistIcons.Outlined.MusicNote,
+                                    icon = IosTabIcons.MusicNote,
                                     text = stringResource(Res.string.sleep_timer_end_of_song),
                                     checked = quickStop == SleepTimerQuickStop.EndOfSong,
                                     shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
@@ -192,7 +192,7 @@ fun SleepTimerDialog(
                                     modifier = Modifier.weight(1f),
                                 )
                                 QuickStopButton(
-                                    icon = MetrolistIcons.AutoMirrored.Outlined.QueueMusic,
+                                    icon = IosTabIcons.MusicNoteList,
                                     text = stringResource(Res.string.sleep_timer_end_of_playlist),
                                     checked = quickStop == SleepTimerQuickStop.EndOfPlaylist,
                                     shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
@@ -383,7 +383,7 @@ private fun SleepTimerOption(
         modifier = Modifier.fillMaxWidth().tvFocusHighlight(shapes.shape),
         enabled = enabled,
         supportingContent = { Text(description) },
-        trailingContent = { Checkbox(checked = checked, onCheckedChange = null, enabled = enabled) },
+        trailingContent = { GlassCheckbox(checked = checked, onCheckedChange = null, enabled = enabled) },
     ) {
         Text(title)
     }

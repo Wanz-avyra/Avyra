@@ -1003,7 +1003,7 @@ private fun AiAssistantChatPage(
                             horizontalArrangement = Arrangement.spacedBy(7.dp),
                         ) {
                             Icon(
-                                imageVector = MetrolistIcons.Outlined.AutoAwesome,
+                                imageVector = IosTabIcons.Sparkles,
                                 contentDescription = null,
                                 tint = AiGoldBright,
                                 modifier = Modifier.size(13.dp),
@@ -1407,7 +1407,7 @@ private fun AiAssistantHeroEmptyState(
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(
-                                    MetrolistIcons.Outlined.AutoAwesome,
+                                    IosTabIcons.Sparkles,
                                     contentDescription = null,
                                     tint = AiGoldBright,
                                     modifier = Modifier.size(14.dp),
@@ -1862,7 +1862,7 @@ private fun AiAssistantQuickPrompts(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Icon(
-                        MetrolistIcons.Outlined.AutoAwesome,
+                        IosTabIcons.Sparkles,
                         contentDescription = null,
                         modifier = Modifier.size(13.dp),
                         tint = AiGoldBright,
@@ -2783,7 +2783,7 @@ private fun AiRecommendedSongsCardList(
                 horizontalArrangement = Arrangement.spacedBy(5.dp),
             ) {
                 Icon(
-                    imageVector = MetrolistIcons.Rounded.MusicNote,
+                    imageVector = IosTabIcons.MusicNote,
                     contentDescription = null,
                     tint = AiGoldBright,
                     modifier = Modifier.size(14.dp),
@@ -2811,7 +2811,7 @@ private fun AiRecommendedSongsCardList(
                     horizontalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
                     Icon(
-                        imageVector = MetrolistIcons.AutoMirrored.Filled.PlaylistPlay,
+                        imageVector = IosTabIcons.ListBullet,
                         contentDescription = "Putar semua",
                         tint = AiGoldBright,
                         modifier = Modifier.size(14.dp),
@@ -2893,7 +2893,7 @@ private fun AiRecommendedSongsCardList(
                         )
                     } else {
                         Icon(
-                            imageVector = MetrolistIcons.Rounded.MusicNote,
+                            imageVector = IosTabIcons.MusicNote,
                             contentDescription = null,
                             tint = Color.White.copy(alpha = 0.45f),
                             modifier = Modifier.size(18.dp),

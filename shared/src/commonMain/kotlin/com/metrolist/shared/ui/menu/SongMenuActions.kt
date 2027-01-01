@@ -23,6 +23,7 @@ import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun songPrimaryActions(
@@ -36,13 +37,13 @@ fun songPrimaryActions(
 ): List<PlayerMenuAction> =
     listOfNotNull(
         onStartRadio?.takeUnless { isGuest }?.let {
-            action(MetrolistIcons.Outlined.Sensors, stringResource(Res.string.start_radio), onDismiss, it).copy(enabled = playbackEnabled)
+            action(IosTabIcons.Wifi, stringResource(Res.string.start_radio), onDismiss, it).copy(enabled = playbackEnabled)
         },
         onAddToPlaylist?.let {
-            PlayerMenuAction(MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd, stringResource(Res.string.add_to_playlist), onClick = it)
+            PlayerMenuAction(IosTabIcons.ListPlus, stringResource(Res.string.add_to_playlist), onClick = it)
         },
         onShare?.takeUnless { LocalIsTv.current }?.let {
-            action(MetrolistIcons.Outlined.Share, stringResource(Res.string.share), onDismiss, it, onLongClick = onAltShare)
+            action(IosTabIcons.Share, stringResource(Res.string.share), onDismiss, it, onLongClick = onAltShare)
         },
     )
 
@@ -55,7 +56,7 @@ fun dislikeMenuAction(
 ): PlayerMenuAction? =
     onDislike?.let {
         action(
-            if (isDisliked) MetrolistIcons.Filled.ThumbDown else MetrolistIcons.Outlined.ThumbDown,
+            if (isDisliked) IosTabIcons.ThumbDown else IosTabIcons.ThumbDown,
             stringResource(if (isDisliked) Res.string.remove_dislike else Res.string.dislike_song),
             onDismiss,
             it,
@@ -77,7 +78,7 @@ fun blockArtistMenuAction(
     description: String? = null,
 ): PlayerMenuAction? =
     onBlockArtist?.let {
-        action(MetrolistIcons.Outlined.Block, stringResource(Res.string.block_artist), onDismiss, it, description)
+        action(IosTabIcons.Ban, stringResource(Res.string.block_artist), onDismiss, it, description)
     }
 
 @Composable
@@ -89,7 +90,7 @@ fun albumNavigationMenuAction(
 ): PlayerMenuAction? =
     onGoToAlbum?.let {
         action(
-            MetrolistIcons.Outlined.Album,
+            IosTabIcons.Album,
             stringResource(if (isPodcast) Res.string.view_podcast else Res.string.view_album),
             onDismiss,
             it,
@@ -102,7 +103,7 @@ fun suggestToHostMenuAction(
     onDismiss: () -> Unit,
     onSuggest: () -> Unit,
 ): PlayerMenuAction =
-    action(MetrolistIcons.AutoMirrored.Outlined.QueueMusic, stringResource(Res.string.suggest_to_host), onDismiss, onSuggest)
+    action(IosTabIcons.MusicNoteList, stringResource(Res.string.suggest_to_host), onDismiss, onSuggest)
 
 @Composable
 fun listenTogetherMenuAction(
@@ -110,7 +111,7 @@ fun listenTogetherMenuAction(
     onNavigate: (() -> Unit)?,
 ): PlayerMenuAction? =
     onNavigate?.takeIf { Settings.shared.listenTogetherEnabled }?.let {
-        action(MetrolistIcons.Outlined.Group, stringResource(Res.string.listen_together), onDismiss, it)
+        action(IosTabIcons.Person2, stringResource(Res.string.listen_together), onDismiss, it)
     }
 
 @Composable
@@ -119,7 +120,7 @@ fun equalizerMenuAction(
     showDescription: Boolean = true,
 ): PlayerMenuAction =
     PlayerMenuAction(
-        MetrolistIcons.Outlined.BarChart,
+        IosTabIcons.ChartBars,
         stringResource(Res.string.equalizer),
         if (showDescription) stringResource(Res.string.adjust_audio_equalizer) else null,
         onClick = onOpen,
@@ -131,7 +132,7 @@ fun tempoPitchMenuAction(
     onOpen: () -> Unit,
 ): PlayerMenuAction =
     PlayerMenuAction(
-        MetrolistIcons.Outlined.Tune,
+        IosTabIcons.SlidersHorizontal,
         stringResource(if (varispeed) Res.string.playback_speed else Res.string.tempo_and_pitch),
         onClick = onOpen,
     )

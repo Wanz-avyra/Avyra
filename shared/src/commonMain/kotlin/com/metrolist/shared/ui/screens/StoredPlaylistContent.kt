@@ -93,6 +93,7 @@ import com.metrolist.shared.ui.components.GlassButton
 import com.metrolist.shared.ui.components.GlassIconButton
 import com.metrolist.shared.ui.components.GlassTextButton
 import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.GlassCheckbox
 
 class PendingCollectionPlayState {
     @Volatile
@@ -547,10 +548,9 @@ fun StoredPlaylistContent(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         extraInfo?.invoke(index, song)
                         if (selection.active) {
-                            Checkbox(
+                            GlassCheckbox(
                                 checked = selection.isSelected(song.id),
-                                onCheckedChange = { selection.toggle(song.id) },
-                            )
+                                onCheckedChange = { selection.toggle(song.id) })
                         } else {
                             GlassIconButton(
                                 modifier = Modifier.navigationPopupSource(),

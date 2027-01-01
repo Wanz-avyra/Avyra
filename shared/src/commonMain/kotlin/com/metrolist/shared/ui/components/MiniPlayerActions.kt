@@ -43,7 +43,7 @@ fun MiniPlayerActions(
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         if (settings.showMiniPlayerPlaylistButton && onAddToPlaylist != null) {
             MiniPlayerActionButton(
-                icon = MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd,
+                icon = IosTabIcons.ListPlus,
                 label = stringResource(Res.string.add_to_playlist),
                 onClick = onAddToPlaylist,
                 borderColor = borderColor,
@@ -53,7 +53,7 @@ fun MiniPlayerActions(
         if (settings.showMiniPlayerSubscribeButton && onSubscribeToggle != null) {
             val activeColor = MaterialTheme.colorScheme.primary
             MiniPlayerActionButton(
-                icon = if (isArtistSubscribed) MetrolistIcons.Filled.PersonRemove else MetrolistIcons.Filled.PersonAdd,
+                icon = if (isArtistSubscribed) IosTabIcons.PersonMinus else IosTabIcons.PersonPlus,
                 label =
                     stringResource(
                         if (isArtistSubscribed) Res.string.mini_player_unsubscribe_artist else Res.string.mini_player_subscribe_artist,

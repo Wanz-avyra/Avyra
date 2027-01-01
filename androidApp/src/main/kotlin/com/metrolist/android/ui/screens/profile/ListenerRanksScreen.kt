@@ -487,7 +487,7 @@ private fun RankTierRow(
                                 modifier = Modifier.size(28.dp).background(colors.surfaceContainerHigh, CircleShape),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Icon(MetrolistIcons.Rounded.Lock, null, tint = colors.onSurfaceVariant, modifier = Modifier.size(16.dp))
+                                Icon(IosTabIcons.Lock, null, tint = colors.onSurfaceVariant, modifier = Modifier.size(16.dp))
                             }
                     }
                 }
@@ -502,14 +502,14 @@ private fun RankTierRow(
                 )
 
                 RankSpecRow(
-                    icon = MetrolistIcons.Outlined.EmojiEvents,
+                    icon = IosTabIcons.Trophy,
                     text = stringResource(Res.string.listener_rank_requirement, xpText(ListenerLevels.cumulativeXpToLevel(level))),
                     accent = accent,
                     enabled = unlocked,
                 )
                 if (level > 1) {
                     RankSpecRow(
-                        icon = MetrolistIcons.AutoMirrored.Outlined.TrendingUp,
+                        icon = IosTabIcons.ChartLineUp,
                         text = stringResource(Res.string.listener_rank_gain, xpText(ListenerLevels.requiredXpForLevel(level - 1))),
                         accent = accent,
                         enabled = unlocked,
@@ -701,7 +701,7 @@ private fun RankLadderTotal(modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
         ) {
-            Icon(MetrolistIcons.Outlined.EmojiEvents, null, tint = colors.primary, modifier = Modifier.size(19.dp))
+            Icon(IosTabIcons.Trophy, null, tint = colors.primary, modifier = Modifier.size(19.dp))
             Spacer(Modifier.width(8.dp))
             Text(
                 text = stringResource(Res.string.listener_total_xp, xpText(ListenerLevels.cumulativeXpToLevel(ListenerLevels.MAX_LEVEL))),
@@ -742,13 +742,13 @@ private fun RankXpRulesCard(modifier: Modifier = Modifier) {
                 )
             }
             RankSpecRow(
-                icon = MetrolistIcons.Filled.MusicNote,
+                icon = IosTabIcons.MusicNote,
                 text = stringResource(Res.string.listener_rank_how_song, xpText(ListenerLevels.XP_PER_SONG)),
                 accent = colors.primary,
                 enabled = true,
             )
             RankSpecRow(
-                icon = MetrolistIcons.Filled.Headphones,
+                icon = IosTabIcons.Headphones,
                 text = stringResource(Res.string.listener_rank_how_minute, xpText(ListenerLevels.XP_PER_MINUTE)),
                 accent = colors.tertiary,
                 enabled = true,

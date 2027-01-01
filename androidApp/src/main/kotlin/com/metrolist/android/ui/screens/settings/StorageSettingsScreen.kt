@@ -136,6 +136,7 @@ import java.io.File
 import kotlin.math.roundToInt
 import androidx.compose.ui.res.stringResource as androidStringResource
 import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @OptIn(
     ExperimentalCoilApi::class,
@@ -633,7 +634,7 @@ fun StorageSettingsScreen(
                 verticalArrangement = Arrangement.spacedBy(3.dp),
             ) {
                 CacheInfoCard(
-                    icon = MetrolistIcons.Outlined.Download,
+                    icon = IosTabIcons.Download,
                     label = stringResource(Res.string.downloads),
                     sizeText = downloadSizeText,
                     progress = downloadProgress,
@@ -642,7 +643,7 @@ fun StorageSettingsScreen(
                     onClickLabel = stringResource(Res.string.clear_all_downloads),
                 )
                 CacheInfoCard(
-                    icon = MetrolistIcons.Outlined.MusicNote,
+                    icon = IosTabIcons.MusicNote,
                     label = stringResource(Res.string.song_cache),
                     sizeText = songCacheSizeText,
                     progress = songCacheProgress,
@@ -650,7 +651,7 @@ fun StorageSettingsScreen(
                     onClickLabel = stringResource(Res.string.clear_song_cache),
                 )
                 CacheInfoCard(
-                    icon = MetrolistIcons.Outlined.Image,
+                    icon = IosTabIcons.Photo,
                     label = stringResource(Res.string.image_cache),
                     sizeText = imageCacheSizeText,
                     progress = imageCacheProgress,
@@ -658,7 +659,7 @@ fun StorageSettingsScreen(
                     onClickLabel = stringResource(Res.string.clear_image_cache),
                 )
                 CacheInfoCard(
-                    icon = MetrolistIcons.Outlined.Equalizer,
+                    icon = IosTabIcons.SlidersVertical,
                     label = stringResource(Res.string.animated_artwork_cache),
                     sizeText = animatedCoverCacheSizeText,
                     progress = animatedCoverProgress,

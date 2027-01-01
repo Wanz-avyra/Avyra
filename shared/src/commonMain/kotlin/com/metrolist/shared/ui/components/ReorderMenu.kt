@@ -31,6 +31,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.groupedMenuItemShapes
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 internal fun ReorderMenu(
@@ -49,7 +50,7 @@ internal fun ReorderMenu(
             onClick = { expanded = true },
             modifier = Modifier.tvFocusHighlight(CircleShape).then(dragHandleModifier)) {
             Icon(
-                MetrolistIcons.Outlined.DragIndicator,
+                IosTabIcons.DragDots,
                 stringResource(Res.string.playlist_reorder),
             )
         }

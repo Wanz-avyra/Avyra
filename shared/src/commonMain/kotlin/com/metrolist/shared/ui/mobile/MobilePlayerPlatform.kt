@@ -65,6 +65,7 @@ import com.metrolist.shared.viewmodels.PlayerViewModel
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 internal class MobilePlayerPlatform(
@@ -306,13 +307,13 @@ internal class MobilePlayerPlatform(
                                 tempoPitchMenuAction(varispeed = Settings.shared.varispeed) { showTempoPitch = true },
                                 playerSession?.takeIf { canUseSleepTimer }?.let {
                                     PlayerMenuAction(
-                                        icon = MetrolistIcons.Outlined.Bedtime,
+                                        icon = IosTabIcons.Moon,
                                         title = stringResource(Res.string.sleep_timer),
                                         onClick = { showSleepTimer = true },
                                     )
                                 },
                                 PlayerMenuAction(
-                                    icon = MetrolistIcons.Outlined.Group,
+                                    icon = IosTabIcons.Person2,
                                     title = stringResource(Res.string.listen_together),
                                     onClick = {
                                         onDismiss()

@@ -65,7 +65,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 title = stringResource(Res.string.settings_cast_title),
                 description = stringResource(Res.string.cast_description),
                 checked = settings.castEnabled,
-                icon = MetrolistIcons.Filled.Devices,
+                icon = IosTabIcons.TvPlay,
             ) {
                 settings.castEnabled = it
             }
@@ -80,7 +80,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     range = 1f..10f,
                     steps = 8,
                     enabled = settings.castEnabled,
-                    icon = MetrolistIcons.AutoMirrored.Filled.VolumeUp,
+                    icon = IosTabIcons.VolumeUp,
                 ) { settings.castVolumeStep = it.roundToInt() }
             }
         }
@@ -93,7 +93,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 choices = audioQualityChoices,
                 selectedChoiceId = settings.audioQuality,
                 description = stringResource(Res.string.settings_audio_quality_summary),
-                icon = MetrolistIcons.Filled.MusicNote,
+                icon = IosTabIcons.MusicNote,
             ) {
                 settings.audioQuality = it
                 host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
@@ -110,7 +110,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 title = stringResource(Res.string.skip_silence),
                 description = stringResource(Res.string.skip_silence_desc),
                 checked = settings.skipSilence,
-                icon = MetrolistIcons.AutoMirrored.Filled.VolumeUp,
+                icon = IosTabIcons.VolumeUp,
             ) {
                 settings.skipSilence = it
                 host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
@@ -146,7 +146,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     title = stringResource(Res.string.play_alongside_other_apps),
                     description = stringResource(Res.string.play_alongside_other_apps_description),
                     checked = settings.playAlongsideOtherApps,
-                    icon = MetrolistIcons.Outlined.Tune,
+                    icon = IosTabIcons.SlidersHorizontal,
                 ) { settings.playAlongsideOtherApps = it }
             }
             switch(
@@ -172,7 +172,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 defaultValue = settings.defaultValue(settings::seekDurationSeconds).toFloat(),
                 range = 5f..30f,
                 steps = 4,
-                icon = MetrolistIcons.Filled.History,
+                icon = IosTabIcons.History,
             ) { settings.seekDurationSeconds = it.roundToInt() }
             if (host.platform != SettingsPlatform.DESKTOP) {
                 switch(
@@ -180,7 +180,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     title = stringResource(Res.string.seek_seconds_addup),
                     description = stringResource(Res.string.seek_seconds_addup_desc),
                     checked = settings.seekExtraSeconds,
-                    icon = MetrolistIcons.Filled.History,
+                    icon = IosTabIcons.History,
                 ) { settings.seekExtraSeconds = it }
             }
             switch(
@@ -188,7 +188,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 title = stringResource(Res.string.varispeed),
                 description = stringResource(Res.string.varispeed_description),
                 checked = settings.varispeed,
-                icon = MetrolistIcons.Outlined.Tune,
+                icon = IosTabIcons.SlidersHorizontal,
             ) { enabled ->
                 settings.varispeed = enabled
                 if (enabled) {
@@ -202,7 +202,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     title = stringResource(Res.string.audio_track_playback_params),
                     description = stringResource(Res.string.audio_track_playback_params_description),
                     checked = settings.audioTrackPlaybackParams,
-                    icon = MetrolistIcons.Filled.MusicNote,
+                    icon = IosTabIcons.MusicNote,
                 ) { settings.audioTrackPlaybackParams = it }
             }
             if (host.platform == SettingsPlatform.DESKTOP) {
@@ -237,7 +237,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                         defaultValue = playbackPitchToSemitones(settings.defaultValue(settings::playbackPitch)),
                         range = -12f..12f,
                         steps = 479,
-                        icon = MetrolistIcons.Outlined.Tune,
+                        icon = IosTabIcons.SlidersHorizontal,
                     ) { value ->
                         val semitones = (value * 20).roundToInt() / 20f
                         settings.playbackPitch = semitonesToPlaybackPitch(semitones)
@@ -252,7 +252,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 stringResource(Res.string.audio_normalization),
                 checked = settings.audioNormalization,
                 description = stringResource(Res.string.settings_normalization_summary),
-                icon = MetrolistIcons.AutoMirrored.Filled.VolumeUp,
+                icon = IosTabIcons.VolumeUp,
             ) {
                 settings.audioNormalization = it
                 host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
@@ -265,7 +265,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 selectedChoiceId = settings.loudnessLevel.name,
                 enabled = settings.audioNormalization,
                 description = stringResource(Res.string.settings_loudness_target_summary),
-                icon = MetrolistIcons.Outlined.Tune,
+                icon = IosTabIcons.SlidersHorizontal,
             ) {
                 settings.loudnessLevel = LoudnessLevel.valueOf(it)
                 host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
@@ -276,7 +276,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     stringResource(Res.string.sound_shape),
                     SettingsPageId.EQUALIZER,
                     description = stringResource(Res.string.settings_equalizer_overview),
-                    icon = MetrolistIcons.Filled.Headphones,
+                    icon = IosTabIcons.Headphones,
                 )
             }
             switch(
@@ -284,7 +284,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 title = stringResource(Res.string.crossfade),
                 description = stringResource(Res.string.track_transition_fade_desc),
                 checked = settings.crossfadeEnabled,
-                icon = MetrolistIcons.Filled.Shuffle,
+                icon = IosTabIcons.Shuffle,
             ) {
                 settings.crossfadeEnabled = it
                 host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
@@ -303,7 +303,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 range = 1f..15f,
                 steps = 13,
                 enabled = settings.crossfadeEnabled,
-                icon = MetrolistIcons.Filled.History,
+                icon = IosTabIcons.History,
             ) {
                 settings.crossfadeDuration = it.roundToInt().toFloat()
                 host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
@@ -314,7 +314,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 description = stringResource(Res.string.crossfade_gapless_desc),
                 checked = settings.crossfadeGapless,
                 enabled = settings.crossfadeEnabled,
-                icon = MetrolistIcons.Filled.Repeat,
+                icon = IosTabIcons.Repeat,
             ) {
                 settings.crossfadeGapless = it
                 host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
@@ -326,14 +326,14 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 title = stringResource(Res.string.legacy_shuffle),
                 description = stringResource(Res.string.legacy_shuffle_desc),
                 checked = settings.useLegacyShuffle,
-                icon = MetrolistIcons.Filled.Shuffle,
+                icon = IosTabIcons.Shuffle,
             ) { settings.useLegacyShuffle = it }
             switch(
                 id = "persistentQueue",
                 title = stringResource(Res.string.persistent_queue),
                 description = stringResource(Res.string.persistent_queue_desc),
                 checked = settings.persistentQueue,
-                icon = MetrolistIcons.AutoMirrored.Filled.QueueMusic,
+                icon = IosTabIcons.MusicNoteList,
             ) { settings.persistentQueue = it }
             if (settings.persistentQueue) {
                 val resumeChoices =
@@ -349,7 +349,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     choices = resumeChoices,
                     selectedChoiceId = settings.resumeOnOpenMode.name,
                     description = stringResource(Res.string.settings_resume_prompt_summary),
-                    icon = MetrolistIcons.Filled.History,
+                    icon = IosTabIcons.History,
                 ) { settings.resumeOnOpenMode = ResumeOnOpenMode.valueOf(it) }
             }
             switch(
@@ -357,21 +357,21 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 title = stringResource(Res.string.persistent_shuffle_title),
                 description = stringResource(Res.string.persistent_shuffle_desc),
                 checked = settings.persistentShuffleAcrossQueues,
-                icon = MetrolistIcons.Filled.Shuffle,
+                icon = IosTabIcons.Shuffle,
             ) { settings.persistentShuffleAcrossQueues = it }
             switch(
                 id = "preventDuplicates",
                 title = stringResource(Res.string.prevent_duplicate_tracks_in_queue),
                 description = stringResource(Res.string.prevent_duplicate_tracks_in_queue_desc),
                 checked = settings.preventDuplicateTracksInQueue,
-                icon = MetrolistIcons.AutoMirrored.Filled.QueueMusic,
+                icon = IosTabIcons.MusicNoteList,
             ) { settings.preventDuplicateTracksInQueue = it }
             switch(
                 id = "autoLoadMore",
                 title = stringResource(Res.string.auto_load_more),
                 description = stringResource(Res.string.auto_load_more_desc),
                 checked = settings.autoLoadMore,
-                icon = MetrolistIcons.Filled.LibraryMusic,
+                icon = IosTabIcons.MusicNoteList,
             ) { settings.autoLoadMore = it }
             switch(
                 id = "classicRecommendations",
@@ -385,20 +385,20 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                         },
                     ),
                 checked = settings.classicRecommendations,
-                icon = MetrolistIcons.Filled.MusicNote,
+                icon = IosTabIcons.MusicNote,
             ) { settings.classicRecommendations = it }
             switch(
                 id = "rememberShuffleRepeat",
                 title = stringResource(Res.string.remember_shuffle_and_repeat),
                 description = stringResource(Res.string.remember_shuffle_and_repeat_desc),
                 checked = settings.rememberShuffleAndRepeat,
-                icon = MetrolistIcons.Filled.Repeat,
+                icon = IosTabIcons.Repeat,
             ) { settings.rememberShuffleAndRepeat = it }
             switch(
                 id = "autoDownloadOnLike",
                 title = stringResource(Res.string.auto_download_on_like),
                 checked = settings.autoDownloadOnLike,
-                icon = MetrolistIcons.Outlined.Download,
+                icon = IosTabIcons.Download,
             ) { enabled ->
                 if (host.platform == SettingsPlatform.ANDROID) {
                     host.onSettingChanged(SettingsChangeEffect.AUTO_DOWNLOAD_ON_LIKE, enabled)
@@ -411,7 +411,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     id = "autoDownloadSavedCollections",
                     title = stringResource(Res.string.auto_download_saved_collections),
                     checked = settings.autoDownloadSavedCollections,
-                    icon = MetrolistIcons.Outlined.Download,
+                    icon = IosTabIcons.Download,
                 ) { enabled ->
                     if (host.platform == SettingsPlatform.ANDROID) {
                         host.onSettingChanged(SettingsChangeEffect.AUTO_DOWNLOAD_SAVED_COLLECTIONS, enabled)
@@ -425,7 +425,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 title = stringResource(Res.string.auto_download_playlist_additions),
                 description = stringResource(Res.string.auto_download_playlist_additions_desc),
                 checked = settings.autoDownloadPlaylistAdditions,
-                icon = MetrolistIcons.Outlined.Download,
+                icon = IosTabIcons.Download,
             ) { enabled ->
                 if (host.platform == SettingsPlatform.ANDROID) {
                     host.onSettingChanged(SettingsChangeEffect.AUTO_DOWNLOAD_PLAYLIST_ADDITIONS, enabled)
@@ -450,7 +450,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                         title = stringResource(Res.string.podcast_seek_on_skip),
                         description = stringResource(Res.string.podcast_seek_on_skip_desc),
                         checked = settings.podcastSeekOnSkip,
-                        icon = MetrolistIcons.Filled.Podcasts,
+                        icon = IosTabIcons.Podcast,
                     ) { settings.podcastSeekOnSkip = it }
                     switch(
                         id = "replaceSystemPreviousWithLike",
@@ -465,7 +465,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     title = stringResource(Res.string.resume_on_bluetooth_connect),
                     description = stringResource(Res.string.resume_on_bluetooth_connect_desc),
                     checked = settings.resumeOnBluetoothConnect,
-                    icon = MetrolistIcons.Filled.Headphones,
+                    icon = IosTabIcons.Headphones,
                 ) { settings.resumeOnBluetoothConnect = it }
                 switch(
                     id = "pauseOnMute",
@@ -495,7 +495,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     choices = choices,
                     selectedChoiceId = settings.keepScreenOnMode.name,
                     description = stringResource(Res.string.settings_screen_awake_summary),
-                    icon = MetrolistIcons.Filled.Settings,
+                    icon = IosTabIcons.Gear,
                 ) { settings.keepScreenOnMode = KeepScreenOnMode.valueOf(it) }
             }
         }

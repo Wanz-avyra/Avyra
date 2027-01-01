@@ -54,6 +54,7 @@ import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun CollectionExportDialog(
@@ -127,7 +128,7 @@ fun CollectionExportDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        icon = { Icon(MetrolistIcons.Outlined.Share, contentDescription = null) },
+        icon = { Icon(IosTabIcons.Share, contentDescription = null) },
         title = { Text(stringResource(Res.string.export_collection, title)) },
         text = {
             Column(Modifier.fillMaxWidth()) {

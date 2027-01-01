@@ -494,7 +494,7 @@ fun LockScreenCustomEditorScreen(
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
                                         LockNudgeButton(
-                                            icon = MetrolistIcons.Filled.ChevronLeft,
+                                            icon = IosTabIcons.ChevronLeft,
                                             onClick = {
                                                 mutateElement(selected.id) { element ->
                                                     element.copy(
@@ -506,7 +506,7 @@ fun LockScreenCustomEditorScreen(
                                             },
                                         )
                                         LockNudgeButton(
-                                            icon = MetrolistIcons.Filled.ChevronRight,
+                                            icon = IosTabIcons.ChevronRight,
                                             onClick = {
                                                 mutateElement(selected.id) { element ->
                                                     element.copy(

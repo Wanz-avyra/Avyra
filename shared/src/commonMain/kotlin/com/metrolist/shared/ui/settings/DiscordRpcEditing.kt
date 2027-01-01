@@ -109,6 +109,7 @@ import com.metrolist.shared.utils.formatDuration
 import org.jetbrains.compose.resources.stringResource
 import com.metrolist.shared.ui.components.GlassButton
 import com.metrolist.shared.ui.components.GlassTextButton
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 internal enum class DiscordEditTarget {
     ACTIVITY_NAME,
@@ -396,7 +397,7 @@ internal fun DiscordPresenceCard(
                 if (editMode) {
                     Spacer(Modifier.width(8.dp))
                     Icon(
-                        MetrolistIcons.Outlined.Edit,
+                        IosTabIcons.Pencil,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(18.dp),
@@ -429,7 +430,7 @@ internal fun DiscordPresenceCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        MetrolistIcons.Outlined.Edit,
+                        IosTabIcons.Pencil,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp),
                     )
@@ -542,7 +543,7 @@ internal fun DiscordPresenceCard(
                 if (editMode) {
                     Spacer(Modifier.width(8.dp))
                     Icon(
-                        MetrolistIcons.Outlined.Edit,
+                        IosTabIcons.Pencil,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp),
                     )
@@ -605,7 +606,7 @@ private fun DiscordEditableLine(
         )
         Spacer(Modifier.width(8.dp))
         Icon(
-            MetrolistIcons.Outlined.Edit,
+            IosTabIcons.Pencil,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(14.dp),
@@ -661,7 +662,7 @@ internal fun DiscordTemplateEditorRow(
         }
         Spacer(Modifier.width(16.dp))
         Icon(
-            MetrolistIcons.Outlined.ChevronRight,
+            IosTabIcons.ChevronRight,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )

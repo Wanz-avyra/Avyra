@@ -51,6 +51,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 /** Dedicated Dynamic Island page: master switch, live position preview, and pill appearance. */
 @Composable
@@ -91,7 +92,7 @@ internal fun SettingsUiRegistryBuilder.registerDynamicIslandSettings() {
         id = SettingsPageId.DYNAMIC_ISLAND,
         title = stringResource(Res.string.dynamic_island),
         subtitle = stringResource(Res.string.dynamic_island_page_subtitle),
-        icon = MetrolistIcons.Outlined.PhoneAndroid,
+        icon = IosTabIcons.Phone,
         tone = SettingsTone.PURPLE,
         searchTerms = listOf("dynamic island", "pill", "float", "overlay"),
     ) {

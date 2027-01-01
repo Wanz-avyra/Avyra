@@ -113,6 +113,7 @@ import com.metrolist.shared.youtube.playback.PlaybackResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
 fun SongDetailsContent(
@@ -313,9 +314,9 @@ fun SongDetailsContent(
             }
         val sections =
             listOf(
-                Triple(stringResource(Res.string.statistics), MetrolistIcons.Outlined.BarChart, statistics),
-                Triple(stringResource(Res.string.details), MetrolistIcons.Outlined.Info, details),
-                Triple(stringResource(Res.string.about), MetrolistIcons.Outlined.Description, information),
+                Triple(stringResource(Res.string.statistics), IosTabIcons.ChartBars, statistics),
+                Triple(stringResource(Res.string.details), IosTabIcons.InfoFill, details),
+                Triple(stringResource(Res.string.about), IosTabIcons.DocText, information),
             ).filter { it.third.isNotEmpty() }
         val scrollState = rememberScrollState()
         Box(modifier.fillMaxWidth()) {

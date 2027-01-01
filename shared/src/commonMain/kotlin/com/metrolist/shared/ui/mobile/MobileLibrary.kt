@@ -170,6 +170,7 @@ import com.metrolist.shared.ui.components.GlassButton
 import com.metrolist.shared.ui.components.GlassIconButton
 import com.metrolist.shared.ui.components.GlassTextButton
 import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.GlassCheckbox
 
 @OptIn(
     ExperimentalComposeUiApi::class,
@@ -787,13 +788,13 @@ internal fun MobileSongCollectionScreen(
             val fallbackIcon =
                 when (type) {
                     "liked" -> IosTabIcons.HeartFill
-                    "downloaded" -> MetrolistIcons.Outlined.Download
-                    "top100" -> MetrolistIcons.AutoMirrored.Outlined.TrendingUp
-                    "cached" -> MetrolistIcons.Outlined.Cached
-                    "uploaded" -> MetrolistIcons.Outlined.Backup
-                    "podcasts" -> MetrolistIcons.Filled.Podcasts
-                    "SE" -> MetrolistIcons.AutoMirrored.Outlined.QueueMusic
-                    else -> MetrolistIcons.AutoMirrored.Rounded.QueueMusic
+                    "downloaded" -> IosTabIcons.Download
+                    "top100" -> IosTabIcons.ChartLineUp
+                    "cached" -> IosTabIcons.Repeat
+                    "uploaded" -> IosTabIcons.CloudUpload
+                    "podcasts" -> IosTabIcons.Podcast
+                    "SE" -> IosTabIcons.MusicNoteList
+                    else -> IosTabIcons.MusicNoteList
                 }
 
             val metadataRevision by SongMetadataState.revision.collectAsState()
@@ -960,7 +961,7 @@ internal fun MobileSongCollectionScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (selection.active) {
                             val occurrenceKey = displayedRows[index].second
-                            Checkbox(checked = selection.isSelected(occurrenceKey), onCheckedChange = { selection.toggle(occurrenceKey) })
+                            GlassCheckbox(checked = selection.isSelected(occurrenceKey), onCheckedChange = { selection.toggle(occurrenceKey) })
                         } else {
                             GlassIconButton(
                                 modifier = Modifier.navigationPopupSource(),

@@ -87,6 +87,7 @@ import com.metrolist.android.ui.screens.profile.isProfileVideoPath
 import com.metrolist.android.ui.components.AnimatedCoverVideo
 import com.metrolist.android.ui.screens.profile.RankFrameApertures
 import com.metrolist.android.ui.screens.profile.RankFrameOvalShape
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 
 private fun greetingForHour(hour: Int) =
@@ -164,7 +165,7 @@ fun HomeGreeting(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = MetrolistIcons.Filled.Menu,
+                        imageVector = IosTabIcons.SidebarLeft,
                         contentDescription = "Buka sidebar mode",
                         tint = Color.White,
                         modifier = Modifier.size(21.dp),
@@ -277,7 +278,7 @@ fun HomeGreeting(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Icon(
-                        imageVector = MetrolistIcons.Rounded.Shuffle,
+                        imageVector = IosTabIcons.Shuffle,
                         contentDescription = null,
                         tint = Color.White,
                         modifier = Modifier.size(16.dp),
