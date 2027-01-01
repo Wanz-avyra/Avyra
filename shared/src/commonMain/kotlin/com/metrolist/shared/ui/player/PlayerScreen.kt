@@ -3330,7 +3330,7 @@ fun PlayerScreen(
                                             modifier =
                                                 Modifier.fillMaxSize().blockInput(!queueSheetState.acceptsInput),
                                             shape = TopRoundedSurfaceShape(28.dp),
-                                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.55f),
                                         ) {
                                             Column(modifier = Modifier.fillMaxSize().sheetBackContent()) {
                                                 QueueSheetDragHandle(

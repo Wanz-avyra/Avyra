@@ -931,6 +931,9 @@ fun rememberBottomSheetState(
 @Composable
 private fun FrostedSheetBackdropLayer() {
     val backdrop = LocalLiquidBackdrop.current
+    // Kyant Backdrop catalog dialog pattern: blurred backdrop under a translucent dark
+    // container tint, so artwork behind the sheet reads as a soft wash, never shapes.
+    val tint = MaterialTheme.colorScheme.surface.copy(alpha = 0.45f)
     Box(
         Modifier
             .fillMaxSize()
@@ -939,8 +942,8 @@ private fun FrostedSheetBackdropLayer() {
                     Modifier.drawBackdrop(
                         backdrop = backdrop,
                         shape = { RoundedCornerShape(0.dp) },
-                        effects = { blur(30f.dp.toPx()) },
-                        onDrawSurface = { drawRect(Color.White.copy(alpha = 0.22f)) },
+                        effects = { blur(24f.dp.toPx()) },
+                        onDrawSurface = { drawRect(tint) },
                     )
                 } else {
                     Modifier.frostedSheetBackdrop(RoundedCornerShape(0.dp))
