@@ -201,8 +201,9 @@ fun ModalBottomSheet(
                                         } else {
                                             Modifier
                                         },
-                                    // Translucent so the dimmed page shows through, with a sheen along the top edge.
-                                    ).glassSheetSheen().semantics {
+                                    // Frosted blurred backdrop so the page behind diffuses instead of
+                                    // clashing with the sheet content, plus a sheen along the top edge.
+                                    ).frostedSheetBackdrop(shape).glassSheetSheen().semantics {
                                         isTraversalGroup = true
                                         paneTitle = sheetLabel
                                         dismiss {
@@ -219,7 +220,8 @@ fun ModalBottomSheet(
                                         }
                                     },
                             shape = shape,
-                            color = containerColor.copy(alpha = GlassSheetAlpha),
+                            // The frosted backdrop modifier below paints the surface; keep the Surface itself clear.
+                            color = Color.Transparent,
                             contentColor = contentColor,
                             tonalElevation = tonalElevation,
                         ) {

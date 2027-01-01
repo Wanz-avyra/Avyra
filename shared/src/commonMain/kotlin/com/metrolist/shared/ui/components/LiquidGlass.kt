@@ -205,6 +205,31 @@ fun Modifier.obsidianGlassCard(
 const val GlassSheetAlpha = 0.88f
 
 /**
+ * Frosted sheet backdrop: a strongly blurred, dark-tinted sample of everything behind the
+ * sheet so the page underneath diffuses into a soft wash instead of readable shapes and text
+ * clashing with the sheet content. Sheets live above the page (their own layer), so they
+ * sample with `HazeInput.Sources`; without a Haze source it falls back to a near-opaque
+ * smoked gradient with the same intent.
+ */
+@Composable
+fun Modifier.frostedSheetBackdrop(shape: Shape): Modifier {
+    val hazeState = LocalFloatingNavigationHaze.current
+    if (hazeState != null) {
+        return this.liquidGlass(shape = shape, tintAlpha = 0.55f, useBackdrop = false, dark = true)
+    }
+    return this
+        .clip(shape)
+        .background(
+            Brush.verticalGradient(
+                0f to Color(0xFF14161D).copy(alpha = 0.88f),
+                1f to Color(0xFF07080D).copy(alpha = 0.94f),
+            ),
+            shape,
+        )
+        .border(1.dp, Color.White.copy(alpha = 0.18f), shape)
+}
+
+/**
  * Sheen for glass that cannot refract the app behind it because it lives in a separate window,
  * such as menu sheets: a soft highlight along the top edge and a thin bright rim all around.
  */
