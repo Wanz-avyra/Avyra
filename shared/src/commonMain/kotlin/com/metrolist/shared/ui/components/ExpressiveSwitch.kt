@@ -29,6 +29,11 @@ import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 /**
  * iOS-style Liquid Glass switch: 52×32dp pill track with a spring-animated white thumb,
  * emerald-green when on and neutral graphite when off. Used across all settings pages.
+ *
+ * When [onCheckedChange] is null the switch is display-only: no toggle gesture is attached,
+ * so taps on the pill fall through to the enclosing toggleable/clickable row (the settings
+ * rows pass null and handle the toggle themselves). Attaching a gesture with a null callback
+ * would swallow those taps and make the switch itself a dead spot.
  */
 @Composable
 fun ExpressiveSwitch(
@@ -57,15 +62,21 @@ fun ExpressiveSwitch(
             modifier
                 .size(width = 52.dp, height = 32.dp)
                 .background(trackColor, CircleShape)
-                .toggleable(
-                    value = checked,
-                    enabled = enabled,
-                    role = Role.Switch,
-                    interactionSource = interactionSource,
-                    indication = null,
-                    onValueChange = { value ->
-                        haptics.toggle(value)
-                        onCheckedChange?.invoke(value)
+                .then(
+                    if (onCheckedChange != null) {
+                        Modifier.toggleable(
+                            value = checked,
+                            enabled = enabled,
+                            role = Role.Switch,
+                            interactionSource = interactionSource,
+                            indication = null,
+                            onValueChange = { value ->
+                                haptics.toggle(value)
+                                onCheckedChange?.invoke(value)
+                            },
+                        )
+                    } else {
+                        Modifier
                     },
                 ),
         contentAlignment = Alignment.CenterStart,
