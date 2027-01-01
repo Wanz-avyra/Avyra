@@ -297,7 +297,7 @@ fun GlassSlider(
     onValueChangeFinished: (() -> Unit)? = null,
     colors: SliderColors? = null,
 ) {
-    GlassSlider(
+    com.metrolist.shared.ui.components.GlassSlider(
         value = state.value,
         onValueChange = { newValue ->
             state.value = newValue
