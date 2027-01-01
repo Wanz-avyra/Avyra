@@ -86,6 +86,7 @@ import com.metrolist.android.playback.loadLockStyleConfig
 import com.metrolist.android.playback.lockBackgroundLabels
 import com.metrolist.android.playback.lockCoverShapeLabels
 import com.metrolist.android.playback.resetLockStyleConfig
+import com.metrolist.android.playback.saveLockCustomConfig
 import com.metrolist.android.playback.saveLockStyleConfig
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.model.SongItem
