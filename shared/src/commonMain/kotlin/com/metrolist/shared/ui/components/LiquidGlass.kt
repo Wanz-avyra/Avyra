@@ -58,10 +58,17 @@ fun Modifier.liquidGlass(
     shimmer: Boolean = false,
     /** True for surfaces inside the registered hazeSource content; false for overlays above it. */
     useBackdrop: Boolean = true,
+    /** Smoked dark-glass tint (navbar tray / separate button) instead of the white frosted tint. */
+    dark: Boolean = false,
 ): Modifier {
     val hazeState = LocalFloatingNavigationHaze.current
     val accent = MaterialTheme.colorScheme.primary
-    val tint = Color.White.copy(alpha = (0.14f + tintAlpha * 0.5f).coerceIn(0.24f, 0.44f))
+    val tint =
+        if (dark) {
+            Color(0xFF05060A).copy(alpha = (0.32f + tintAlpha * 0.5f).coerceIn(0.44f, 0.64f))
+        } else {
+            Color.White.copy(alpha = (0.14f + tintAlpha * 0.5f).coerceIn(0.24f, 0.44f))
+        }
     val glassStyle =
         remember(shape, tint, rim) {
             GlassStyle.regular

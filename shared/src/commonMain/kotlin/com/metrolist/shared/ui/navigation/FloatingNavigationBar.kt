@@ -108,7 +108,7 @@ private val FloatingLensShape = RoundedCornerShape(percent = 50)
  * growth is applied in the lens layer (uniform scale, no layout), and it ramps in over the last stretch
  * of travel so sliding to the end reads as the pill settling into the corner.
  */
-private val EndCapScale = 1.10f
+private val EndCapScale = 1.18f
 
 /** How close to an end the lens has to be before it starts growing into the corner. */
 private val EndCapRamp = 26.dp
@@ -338,11 +338,14 @@ private fun <T> FloatingNavigationBar(
                     Modifier
                         .size(FloatingBarHeight)
                         .then(itemModifier(separateItem.key))
-                        // Solid black, matching the main bar tray. No glass on this button:
-                        // in the navbar only the selected lens pill stays glass.
+                        // Smoked dark Liquid Glass circle matching the tray, as in the
+                        // reference photo; brightens slightly when it is the selected tab.
                         .clip(FloatingBarShape)
-                        .background(Color.Black, FloatingBarShape)
-                        .border(1.dp, Color.White.copy(alpha = 0.10f), FloatingBarShape)
+                        .liquidGlass(
+                            shape = FloatingBarShape,
+                            tintAlpha = if (selected) 0.7f else 0.5f,
+                            dark = true,
+                        )
                         .clickable(
                             interactionSource = separateInteraction,
                             indication = ripple(),
@@ -372,7 +375,7 @@ private fun <T> FloatingNavigationBar(
     }
 }
 
-// The pill keeps three layers: the solid black tray surface, the glass selection lens and the
+// The pill keeps three layers: the smoked dark-glass tray surface, the glass selection lens and the
 // labelled items. The lens is itself liquid glass with a thin rim: at rest it keeps one fixed size,
 // while a touch or drag swells it past the pill's own bounds, then it settles back without overshoot.
 // The lens layer is deliberately unclipped so the glass capsule can pop out of the bar.
@@ -389,7 +392,7 @@ private fun <T> LiquidGlassNavigationPill(
     val itemBounds = remember { mutableStateMapOf<T, Pair<Float, Float>>() }
     val density = LocalDensity.current
     // The lens is the only glass element in the navbar: real Liquid Glass (Haze regular —
-    // backdrop blur, frosted tint and specular rim) over the solid black tray, with the live
+    // backdrop blur, frosted tint and specular rim) over the smoked dark-glass tray, with the live
     // reflection layer on top for the drag sheen. The style is remembered/static, so pressing
     // and dragging only update the draw-phase graphicsLayer — no per-frame recomposition, and
     // the reflections still brighten while sliding.
@@ -577,23 +580,25 @@ private fun <T> LiquidGlassNavigationPill(
                     )
                 },
     ) {
-        // Main pill surface: solid black tray with no glass, blur or refraction. The faint
-        // 1dp outline only keeps the black capsule readable against the dark content behind
-        // it; the glass in this navbar is reserved for the selected lens pill below.
+        // Main pill surface: smoked dark Liquid Glass tray (reference-photo look) — the backdrop
+        // is diffused behind a dark tint so content ghosts through, while the brighter frosted
+        // lens remains the most luminous glass element in the bar.
         Box(
             modifier =
                 Modifier
                     .matchParentSize()
                     .clip(FloatingBarShape)
-                    .background(Color.Black, FloatingBarShape)
-                    .border(1.dp, Color.White.copy(alpha = 0.10f), FloatingBarShape),
+                    .liquidGlass(shape = FloatingBarShape, tintAlpha = 0.55f, dark = true),
         )
         // Lens layer, deliberately unclipped so the glass capsule can swell smoothly past the pill
         // bounds while the finger drags across it. All motion runs inside graphicsLayer on the GPU.
         Box(
             modifier = Modifier.matchParentSize(),
         ) {
-            if (lensWidth > 0.dp && (dragLensX >= 0f || lensCenterAnim.value >= 0f || selectedTargetCentre != null)) {
+            // When the separate tab (search circle) is selected, no lens sits in the pill;
+            // it returns as soon as a pill tab is tapped or the pill is dragged again.
+            val selectedInPill = isDragging || selectedKey == null || items.any { it.key == selectedKey }
+            if (lensWidth > 0.dp && selectedInPill && (dragLensX >= 0f || lensCenterAnim.value >= 0f || selectedTargetCentre != null)) {
                 Box(
                     modifier =
                         Modifier
