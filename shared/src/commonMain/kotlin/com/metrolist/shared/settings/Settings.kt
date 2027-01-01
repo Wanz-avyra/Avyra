@@ -431,7 +431,7 @@ class Settings(
 
     var materialYouEnabled by preference(true)
     var dynamicTheme by preference(true)
-    var themeMode by preference(ThemeMode.AUTO)
+    var themeMode by preference(ThemeMode.PURE_BLACK)
     var autoPureBlack by preference(AutoPureBlackKey, true) // Avyra: Aureon pure-black canvas
     var selectedThemeColor by preference(0L)
     var themePaletteStyle by preference(ThemePaletteStyle.DYNAMIC)
