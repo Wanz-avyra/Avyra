@@ -386,6 +386,8 @@ fun PlayerPrimaryControls(
     val nextButtonWeight = restingSideWeight
     val effectiveSideButtonHeight = sideButtonHeight ?: buttonHeight
     val isCompact = buttonHeight < 52.dp
+    // Liquid Glass for the skip buttons unless monochrome modes request solid containers.
+    val useGlassSideControls = !usesSolidMonochromePlayerControls() && !usesAdaptiveMonochromePlayerControls()
     val minPlayWidth =
         if (buttonHeight < 40.dp) {
             44.dp
@@ -431,7 +433,7 @@ fun PlayerPrimaryControls(
                             ) {
                                 sideButtonContainerColor
                             } else {
-                                sideButtonContainerColor.copy(alpha = 0.8f)
+                                sideButtonContainerColor.copy(alpha = 0.25f)
                             },
                         contentColor = sideButtonContentColor,
                     ),
@@ -442,6 +444,7 @@ fun PlayerPrimaryControls(
                         .pointerHoverIcon(PointerIcon.Hand)
                         .tvFocusHighlight(sideShape, scale = 1f)
                         .playerControlBlend()
+                        .then(if (useGlassSideControls) Modifier.liquidGlass(shape = sideShape, tintAlpha = 0.45f) else Modifier)
                         .episodeLongPress(onSkipPrevious != null, forward = false, action = onLongSkipPrevious),
             ) {
                 Icon(MetrolistIcons.Rounded.SkipPrevious, previousText, modifier = Modifier.size(iconSize))
@@ -459,6 +462,8 @@ fun PlayerPrimaryControls(
                         containerColor =
                             if (usesAdaptiveMonochromePlayerControls()) {
                                 playerAccentContainerColor()
+                            } else if (circularCenter) {
+                                centerButtonContainerColor.copy(alpha = 0.55f)
                             } else {
                                 centerButtonContainerColor
                             },
@@ -475,6 +480,13 @@ fun PlayerPrimaryControls(
                         .height(buttonHeight)
                         .pointerHoverIcon(PointerIcon.Hand)
                         .tvFocusHighlight(playShape, scale = 1f, color = centerButtonContentColor)
+                        .then(
+                            if (circularCenter && !usesAdaptiveMonochromePlayerControls()) {
+                                Modifier.liquidGlass(shape = playShape, tintAlpha = 0.3f)
+                            } else {
+                                Modifier
+                            },
+                        )
                         .then(
                             if (playPauseFocusRequester != null) {
                                 Modifier.focusRequester(playPauseFocusRequester)
@@ -524,7 +536,7 @@ fun PlayerPrimaryControls(
                             ) {
                                 sideButtonContainerColor
                             } else {
-                                sideButtonContainerColor.copy(alpha = 0.85f)
+                                sideButtonContainerColor.copy(alpha = 0.25f)
                             },
                         contentColor = sideButtonContentColor,
                     ),
@@ -535,6 +547,7 @@ fun PlayerPrimaryControls(
                         .pointerHoverIcon(PointerIcon.Hand)
                         .tvFocusHighlight(sideShape, scale = 1f)
                         .playerControlBlend()
+                        .then(if (useGlassSideControls) Modifier.liquidGlass(shape = sideShape, tintAlpha = 0.45f) else Modifier)
                         .episodeLongPress(onSkipNext != null, forward = true, action = onLongSkipNext),
             ) {
                 Icon(MetrolistIcons.Rounded.SkipNext, nextText, modifier = Modifier.size(iconSize))
@@ -856,7 +869,7 @@ fun PlayerLikeShareButtons(
                             contentColor = adaptivePlayerControlContentColor(),
                             modifier =
                                 Modifier
-                                    .background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(50))
+                                    .liquidGlass(RoundedCornerShape(50), tintAlpha = 0.45f)
                                     .size(width = buttonWidth, height = groupHeight)
                                     .pointerInput(Unit) {
                                         awaitPointerEventScope {

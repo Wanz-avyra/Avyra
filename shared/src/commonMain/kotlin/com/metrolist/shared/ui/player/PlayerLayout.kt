@@ -1126,7 +1126,6 @@ internal fun LandscapePlayerContent(
         }
         val buttonGroup: @Composable (Modifier) -> Unit = { modifier ->
             PlayerConnectedButtonGroup(
-                glass = false,
                 onQueueClick = onOpenQueue,
                 onLyricsClick = {
                     hapticManager.perform(HapticEvent.PRESS)

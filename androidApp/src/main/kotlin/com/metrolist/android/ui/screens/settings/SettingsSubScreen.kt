@@ -8,6 +8,7 @@
 package com.metrolist.android.ui.screens.settings
 
 import com.metrolist.shared.ui.components.SubpageHeader
+import com.metrolist.shared.ui.components.obsidianGlassCard
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.LocalIndication
@@ -229,16 +230,6 @@ internal fun SettingsSubScreenItemRow(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val shape = segmentedGroupShape(isFirst, isLast, isPressed, outer = 24.dp, inner = 8.dp)
-    val backgroundColor by animateColorAsState(
-        targetValue =
-            if (isPressed) {
-                MaterialTheme.colorScheme.surfaceContainerHigh
-            } else {
-                MaterialTheme.colorScheme.surfaceContainer
-            },
-        label = "backgroundColor",
-    )
-
     Box(item.modifier) {
         Row(
             modifier =
@@ -246,11 +237,7 @@ internal fun SettingsSubScreenItemRow(
                     .fillMaxWidth()
                     .focusProperties { canFocus = item.enabled && item.onClick != null }
                     .padding(horizontal = 16.dp)
-                    .clip(shape)
-                    .background(
-                        color = backgroundColor,
-                        shape = shape,
-                    ).border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.42f), shape)
+                    .obsidianGlassCard(shape)
                     .tvFocusHighlight(shape)
                     .then(
                         if (item.checked != null) {

@@ -198,7 +198,6 @@ internal fun PlayerBottomControls(
                 contentAlignment = Alignment.Center,
             ) {
                 PlayerConnectedButtonGroup(
-                    glass = false,
                     onQueueClick = onOpenQueue,
                     onLyricsClick = {
                         Logger.d("Haptics", "Trigger PlayerScreen lyrics button click")

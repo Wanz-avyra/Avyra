@@ -158,6 +158,8 @@ import com.metrolist.shared.settings.AiSongLabels
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.AiBadge
+import com.metrolist.shared.ui.components.liquidGlass
+import com.metrolist.shared.ui.components.obsidianGlassCard
 import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.LocalPlayerAppColorScheme
@@ -987,9 +989,9 @@ private fun QueueBottomToolbar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Surface(
-            modifier = Modifier.width(176.dp).height(72.dp),
+            modifier = Modifier.width(176.dp).height(72.dp).liquidGlass(RoundedCornerShape(36.dp), tintAlpha = 0.5f),
             shape = RoundedCornerShape(36.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.85f),
+            color = Color.Transparent,
         ) {
             Row(
                 modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
@@ -1068,10 +1070,15 @@ private fun QueueBottomToolbar(
             Box {
                 Surface(
                     onClick = { selectionMenuOpen = true },
-                    modifier = Modifier.size(56.dp).tvFocusHighlight(RoundedCornerShape(16.dp), scale = 1f).navigationPopupSource(),
+                    modifier =
+                        Modifier
+                            .size(56.dp)
+                            .liquidGlass(RoundedCornerShape(16.dp), tintAlpha = 0.45f)
+                            .tvFocusHighlight(RoundedCornerShape(16.dp), scale = 1f)
+                            .navigationPopupSource(),
                     shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.tertiaryFixedDim.copy(alpha = 0.85f),
-                    contentColor = MaterialTheme.colorScheme.onTertiaryFixedVariant,
+                    color = Color.Transparent,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
@@ -1095,10 +1102,14 @@ private fun QueueBottomToolbar(
         } else {
             Surface(
                 onClick = { onEvent(QueueEvent.Dismiss) },
-                modifier = Modifier.size(56.dp).tvFocusHighlight(RoundedCornerShape(16.dp), scale = 1f),
+                modifier =
+                    Modifier
+                        .size(56.dp)
+                        .liquidGlass(RoundedCornerShape(16.dp), tintAlpha = 0.45f)
+                        .tvFocusHighlight(RoundedCornerShape(16.dp), scale = 1f),
                 shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.tertiaryFixedDim.copy(alpha = 0.85f),
-                contentColor = MaterialTheme.colorScheme.onTertiaryFixedVariant,
+                color = Color.Transparent,
+                contentColor = MaterialTheme.colorScheme.onSurface,
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
@@ -1127,13 +1138,14 @@ private fun PlaylistHeader(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = Color.Transparent,
         shape = shape,
         modifier =
             modifier
                 .padding(horizontal = queueHorizontalInset)
                 .fillMaxWidth()
-                .heightIn(min = 64.dp),
+                .heightIn(min = 64.dp)
+                .obsidianGlassCard(shape),
     ) {
         Column(Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
             Row(
@@ -1202,8 +1214,9 @@ private fun PlaylistHeader(
                 }
                 if (selectedCount > 0) {
                     Surface(
+                        modifier = Modifier.liquidGlass(RoundedCornerShape(50), tintAlpha = 0.45f),
                         shape = RoundedCornerShape(100.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        color = Color.Transparent,
                     ) {
                         IconButton(
                             onClick = onClearSelection,
@@ -1213,7 +1226,7 @@ private fun PlaylistHeader(
                             Icon(
                                 imageVector = MetrolistIcons.Filled.Close,
                                 contentDescription = stringResource(Res.string.clear_selection),
-                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(24.dp),
                             )
                         }
