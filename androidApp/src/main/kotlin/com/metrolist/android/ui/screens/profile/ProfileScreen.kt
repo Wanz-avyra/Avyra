@@ -39,7 +39,6 @@ import com.metrolist.shared.ui.components.liquidGlass
 import com.metrolist.shared.ui.components.liquidGlassButton
 import com.metrolist.shared.ui.components.GlassButton
 import com.metrolist.shared.ui.components.GlassTextButton
-import com.metrolist.shared.ui.components.obsidianGlassCard
 import com.metrolist.shared.ui.icons.MetrolistIconsBrand
 import java.io.File
 import java.io.FileOutputStream
@@ -649,7 +648,7 @@ private fun GroupedCard(accent: Color = MaterialTheme.colorScheme.primary, conte
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(14.dp)
     Surface(
-        modifier = Modifier.fillMaxWidth().liquidGlassButton(shape = shape, surface = Color.White.copy(alpha = 0.13f), tintAlpha = 0.5f),
+        modifier = Modifier.fillMaxWidth().liquidGlassButton(shape = shape, surface = Color.White.copy(alpha = 0.13f), tintAlpha = 0.5f, useLens = false),
         shape = shape,
         color = Color.Transparent,
     ) {
@@ -1088,7 +1087,7 @@ private fun LevelCard(
     val tagline = stringResource(Res.string.profile_level_tagline)
     val levelShape = RoundedCornerShape(14.dp)
     Surface(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenRanks).liquidGlassButton(shape = levelShape, surface = Color.White.copy(alpha = 0.16f), tintAlpha = 0.55f),
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenRanks).liquidGlassButton(shape = levelShape, surface = Color.White.copy(alpha = 0.16f), tintAlpha = 0.55f, useLens = false),
         shape = levelShape,
         color = Color.Transparent,
     ) {
@@ -1198,7 +1197,7 @@ private fun TodayListenCard(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .liquidGlassButton(shape = todayShape, surface = Color.White.copy(alpha = 0.13f), tintAlpha = 0.5f),
+                .liquidGlassButton(shape = todayShape, surface = Color.White.copy(alpha = 0.13f), tintAlpha = 0.5f, useLens = false),
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1303,7 +1302,7 @@ private fun WeekListenCard(
         onClick = onClick,
         shape = weekShape,
         color = Color.Transparent,
-        modifier = Modifier.fillMaxWidth().liquidGlassButton(shape = weekShape, surface = Color.White.copy(alpha = 0.13f), tintAlpha = 0.5f),
+        modifier = Modifier.fillMaxWidth().liquidGlassButton(shape = weekShape, surface = Color.White.copy(alpha = 0.13f), tintAlpha = 0.5f, useLens = false),
     ) {
         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1478,7 +1477,7 @@ private fun ListeningPatternCard(
         onClick = onClick,
         shape = shape,
         color = Color.Transparent,
-        modifier = Modifier.fillMaxWidth().liquidGlassButton(shape = shape, surface = Color.White.copy(alpha = 0.13f), tintAlpha = 0.5f),
+        modifier = Modifier.fillMaxWidth().liquidGlassButton(shape = shape, surface = Color.White.copy(alpha = 0.13f), tintAlpha = 0.5f, useLens = false),
     ) {
         Column(modifier = Modifier.background(Brush.verticalGradient(listOf(colors.primary.copy(alpha = 0.10f), Color.Transparent))).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -1729,7 +1728,7 @@ private fun StatPill(
     onClick: () -> Unit,
 ) {
     Surface(
-        modifier = modifier.clickable(onClick = onClick).liquidGlassButton(shape = RoundedCornerShape(14.dp), surface = Color.White.copy(alpha = 0.13f), tintAlpha = 0.5f),
+        modifier = modifier.clickable(onClick = onClick).liquidGlassButton(shape = RoundedCornerShape(14.dp), surface = Color.White.copy(alpha = 0.13f), tintAlpha = 0.5f, useLens = false),
         shape = RoundedCornerShape(14.dp),
         color = Color.Transparent,
     ) {
@@ -1779,7 +1778,7 @@ private fun MissionsCard() {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(14.dp)
     Surface(
-        modifier = Modifier.fillMaxWidth().liquidGlassButton(shape = shape, surface = Color.White.copy(alpha = 0.13f), tintAlpha = 0.5f),
+        modifier = Modifier.fillMaxWidth().liquidGlassButton(shape = shape, surface = Color.White.copy(alpha = 0.13f), tintAlpha = 0.5f, useLens = false),
         shape = shape,
         color = Color.Transparent,
     ) {
@@ -2154,7 +2153,7 @@ private fun ProfileStatsCard(
     Surface(
         shape = shape,
         color = Color.Transparent,
-        modifier = Modifier.fillMaxWidth().liquidGlassButton(shape = shape, surface = Color.White.copy(alpha = 0.13f), tintAlpha = 0.5f),
+        modifier = Modifier.fillMaxWidth().liquidGlassButton(shape = shape, surface = Color.White.copy(alpha = 0.13f), tintAlpha = 0.5f, useLens = false),
     ) {
         Column(Modifier.padding(16.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

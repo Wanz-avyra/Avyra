@@ -32,6 +32,7 @@ import com.metrolist.shared.ui.navigation.LocalFloatingNavigationHaze
 import com.metrolist.shared.ui.navigation.LocalNavigationBusy
 import com.metrolist.shared.ui.theme.Aureon
 import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.HazePerformanceMode
 import com.kyant.backdrop.backdrops.LayerBackdrop
 import com.kyant.backdrop.drawBackdrop
 import com.kyant.backdrop.effects.blur
@@ -67,6 +68,9 @@ fun Modifier.liquidGlass(
     useBackdrop: Boolean = true,
     /** Smoked dark-glass tint (navbar tray / separate button) instead of the white frosted tint. */
     dark: Boolean = false,
+    /** Fixed optics overrides for large surfaces (sheets) that must stay cheap to render. */
+    blurRadiusOverride: Dp? = null,
+    depthOverride: Float? = null,
 ): Modifier {
     val hazeState = LocalFloatingNavigationHaze.current
     val accent = MaterialTheme.colorScheme.primary
@@ -77,7 +81,7 @@ fun Modifier.liquidGlass(
             Color.White.copy(alpha = (0.14f + tintAlpha * 0.5f).coerceIn(0.24f, 0.44f))
         }
     val glassStyle =
-        remember(shape, tint, rim) {
+        remember(shape, tint, rim, blurRadiusOverride, depthOverride) {
             GlassStyle.regular
                 .then {
                     when (val glassShape = shape) {
@@ -88,17 +92,19 @@ fun Modifier.liquidGlass(
                     optics {
                         copy(
                             blurRadius =
-                                OpticalSizeValue.Responsive(
-                                    OpticalSizePoint(64.dp, 26.dp),
-                                    OpticalSizePoint(176.dp, 34.dp),
-                                    OpticalSizePoint(220.dp, 36.dp),
-                                ),
+                                blurRadiusOverride?.let { OpticalSizeValue.Fixed(it) }
+                                    ?: OpticalSizeValue.Responsive(
+                                        OpticalSizePoint(64.dp, 26.dp),
+                                        OpticalSizePoint(176.dp, 34.dp),
+                                        OpticalSizePoint(220.dp, 36.dp),
+                                    ),
                             depth =
-                                OpticalSizeValue.Responsive(
-                                    OpticalSizePoint(64.dp, 0.85f),
-                                    OpticalSizePoint(176.dp, 1f),
-                                    OpticalSizePoint(220.dp, 1f),
-                                ),
+                                depthOverride?.let { OpticalSizeValue.Fixed(it) }
+                                    ?: OpticalSizeValue.Responsive(
+                                        OpticalSizePoint(64.dp, 0.85f),
+                                        OpticalSizePoint(176.dp, 1f),
+                                        OpticalSizePoint(220.dp, 1f),
+                                    ),
                         )
                     }
                     specularIntensity(if (rim) 0.85f else 0.45f)
@@ -107,7 +113,13 @@ fun Modifier.liquidGlass(
     if (hazeState != null && blur) {
         val input =
             if (useBackdrop) HazeInput.Backdrop(hazeState) else HazeInput.Sources(hazeState)
-        return this.hazeGlass(input = input, style = glassStyle).border(1.dp, Color.White.copy(alpha = 0.26f), shape)
+        return this
+            .hazeGlass(
+                input = input,
+                style = glassStyle,
+                performanceMode = if (blurRadiusOverride != null) HazePerformanceMode.Fixed(0.25f) else null,
+            )
+            .border(1.dp, Color.White.copy(alpha = 0.26f), shape)
     }
     val navigating = LocalNavigationBusy.current
     return this
@@ -159,15 +171,15 @@ fun Modifier.obsidianGlassCard(
                         copy(
                             blurRadius =
                                 OpticalSizeValue.Responsive(
-                                    OpticalSizePoint(64.dp, 26.dp),
-                                    OpticalSizePoint(176.dp, 34.dp),
-                                    OpticalSizePoint(220.dp, 36.dp),
+                                    OpticalSizePoint(64.dp, 18.dp),
+                                    OpticalSizePoint(176.dp, 24.dp),
+                                    OpticalSizePoint(220.dp, 26.dp),
                                 ),
                             depth =
                                 OpticalSizeValue.Responsive(
-                                    OpticalSizePoint(64.dp, 0.85f),
-                                    OpticalSizePoint(176.dp, 1f),
-                                    OpticalSizePoint(220.dp, 1f),
+                                    OpticalSizePoint(64.dp, 0.4f),
+                                    OpticalSizePoint(176.dp, 0.55f),
+                                    OpticalSizePoint(220.dp, 0.55f),
                                 ),
                         )
                     }
@@ -205,28 +217,36 @@ fun Modifier.obsidianGlassCard(
 const val GlassSheetAlpha = 0.88f
 
 /**
- * Frosted sheet backdrop: a strongly blurred, dark-tinted sample of everything behind the
- * sheet so the page underneath diffuses into a soft wash instead of readable shapes and text
- * clashing with the sheet content. Sheets live above the page (their own layer), so they
- * sample with `HazeInput.Sources`; without a Haze source it falls back to a near-opaque
- * smoked gradient with the same intent.
+ * Clear frosted sheet backdrop: a blurred sample of everything behind the sheet under a thin
+ * light tint, so the page underneath diffuses into a soft milky wash instead of readable shapes
+ * and text clashing with the sheet content. Flat optics (no refraction depth, fixed moderate
+ * blur, low rendering fidelity) keep sheet drag animations smooth. Sheets live above the page
+ * (their own layer), so they sample with `HazeInput.Sources`; without a Haze source it falls
+ * back to a translucent light gradient with the same intent.
  */
 @Composable
 fun Modifier.frostedSheetBackdrop(shape: Shape): Modifier {
     val hazeState = LocalFloatingNavigationHaze.current
     if (hazeState != null) {
-        return this.liquidGlass(shape = shape, tintAlpha = 0.55f, useBackdrop = false, dark = true)
+        return this.liquidGlass(
+            shape = shape,
+            tintAlpha = 0.24f,
+            useBackdrop = false,
+            dark = false,
+            blurRadiusOverride = 20.dp,
+            depthOverride = 0f,
+        )
     }
     return this
         .clip(shape)
         .background(
             Brush.verticalGradient(
-                0f to Color(0xFF14161D).copy(alpha = 0.88f),
-                1f to Color(0xFF07080D).copy(alpha = 0.94f),
+                0f to Color.White.copy(alpha = 0.34f),
+                1f to Color(0xFF3A3F4C).copy(alpha = 0.62f),
             ),
             shape,
         )
-        .border(1.dp, Color.White.copy(alpha = 0.18f), shape)
+        .border(1.dp, Color.White.copy(alpha = 0.22f), shape)
 }
 
 /**
@@ -340,6 +360,8 @@ fun Modifier.liquidGlassButton(
     shape: Shape,
     surface: Color,
     tintAlpha: Float = 0.45f,
+    /** Lens refraction is a per-pixel runtime shader; large cards opt out to stay light. */
+    useLens: Boolean = true,
 ): Modifier {
     val backdrop = LocalLiquidBackdrop.current
     if (backdrop != null) {
@@ -351,7 +373,7 @@ fun Modifier.liquidGlassButton(
                 vibrancy()
                 // Frosted/diffuse glass: heavier blur than the stock sample's clear 2dp.
                 blur(10f.dp.toPx())
-                lens(12f.dp.toPx(), 24f.dp.toPx())
+                if (useLens) lens(12f.dp.toPx(), 24f.dp.toPx())
             },
             onDrawSurface = { drawRect(surface) },
         )

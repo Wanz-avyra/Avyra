@@ -29,7 +29,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.background
+import com.kyant.backdrop.drawBackdrop
+import com.kyant.backdrop.effects.blur
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.mandatorySystemGestures
@@ -91,7 +92,6 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.pow
 import androidx.compose.foundation.shape.RoundedCornerShape
-import com.metrolist.shared.ui.navigation.LocalFloatingNavigationHaze
 import androidx.compose.ui.graphics.Color
 
 private object HiddenSheetContentShape : Shape {
@@ -922,27 +922,28 @@ fun rememberBottomSheetState(
 }
 
 /**
- * Full-size frosted backdrop painted behind an expanded player sheet: the player content
- * behind it is heavily blurred and darkened so shapes and text diffuse into a soft wash
- * instead of clashing with the sheet content. Sits inside the sheet's own clipped layer,
+ * Full-size clear frosted backdrop painted behind an expanded player sheet: the player
+ * content behind it is blurred under a thin light tint, so shapes and text diffuse into a
+ * soft milky wash instead of clashing with the sheet content. One plain blur pass (no lens
+ * shader) keeps sheet drag animations smooth. Sits inside the sheet's own clipped layer,
  * below every sheet element, and follows the sheet's fade.
  */
 @Composable
 private fun FrostedSheetBackdropLayer() {
-    val hazeState = LocalFloatingNavigationHaze.current
+    val backdrop = LocalLiquidBackdrop.current
     Box(
         Modifier
             .fillMaxSize()
             .then(
-                if (hazeState != null) {
-                    Modifier.liquidGlass(
-                        shape = RoundedCornerShape(0.dp),
-                        tintAlpha = 0.55f,
-                        useBackdrop = false,
-                        dark = true,
+                if (backdrop != null) {
+                    Modifier.drawBackdrop(
+                        backdrop = backdrop,
+                        shape = { RoundedCornerShape(0.dp) },
+                        effects = { blur(16f.dp.toPx()) },
+                        onDrawSurface = { drawRect(Color.White.copy(alpha = 0.20f)) },
                     )
                 } else {
-                    Modifier.background(Color(0xFF0A0B10).copy(alpha = 0.86f))
+                    Modifier.frostedSheetBackdrop(RoundedCornerShape(0.dp))
                 },
             ),
     )
