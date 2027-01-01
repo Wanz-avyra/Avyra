@@ -202,9 +202,17 @@ class DesktopTokenProvider internal constructor(
         videoId: String,
         visitorData: String,
         cookie: String?,
-    ): PoTokenResult? = getPoToken(videoId, visitorData, cookie, null)
+    ): PoTokenResult? = getPoTokenRouteAware(videoId, visitorData, cookie, null)
 
     override suspend fun getPoToken(
+        videoId: String,
+        visitorData: String,
+        cookie: String?,
+        acceptedKinds: Set<PoTokenProviderKind>,
+    ): PoTokenResult? = getPoTokenRouteAware(videoId, visitorData, cookie, acceptedKinds)
+
+    // Nullable acceptedKinds keeps the pre-caedd9d meaning: null = no route restriction.
+    private suspend fun getPoTokenRouteAware(
         videoId: String,
         visitorData: String,
         cookie: String?,
