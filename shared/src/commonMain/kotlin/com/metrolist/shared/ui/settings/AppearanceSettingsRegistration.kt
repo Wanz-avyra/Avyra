@@ -23,6 +23,7 @@ import com.metrolist.shared.settings.AnimatedCoverResolution
 import com.metrolist.shared.settings.AppLayout
 import com.metrolist.shared.settings.DensityScale
 import com.metrolist.shared.settings.LibraryGridColumnsRange
+import com.metrolist.shared.settings.LockScreenLyricsStyle
 import com.metrolist.shared.settings.MiniPlayerType
 import com.metrolist.shared.settings.MusicVideoQuality
 import com.metrolist.shared.settings.PlayerBackgroundStyle
@@ -780,6 +781,15 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     checked = settings.lockScreenLyrics,
                 ) {
                     settings.lockScreenLyrics = it
+                }
+                if (host.platform == SettingsPlatform.ANDROID) {
+                    navigation(
+                        id = "lockScreenStyle",
+                        title = stringResource(Res.string.lock_screen_style_title),
+                        destination = SettingsPageId.LOCK_SCREEN_STYLE,
+                        valueLabel = LockScreenLyricsStyle.fromNameOrDefault(settings.lockScreenStyle).label,
+                        enabled = settings.lockScreenLyrics,
+                    )
                 }
                 switch(
                     id = "monochromePlayerControls",

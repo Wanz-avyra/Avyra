@@ -55,6 +55,7 @@ import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.player.CanvasCache
 import com.metrolist.android.ui.screens.settings.AndroidAboutScreen
 import com.metrolist.android.ui.screens.settings.AndroidAutoScreen
+import com.metrolist.android.ui.screens.settings.LockScreenStyleScreen
 import com.metrolist.android.ui.screens.settings.BackupRestoreScreen
 import com.metrolist.android.ui.screens.settings.DevtoolsSettingsScreen
 import com.metrolist.android.ui.screens.settings.PlaybackBenchmarkSettingsScreen
@@ -548,6 +549,7 @@ fun SettingsScreen(
                 add(SettingsPageId.PLAYBACK_BENCHMARK)
             }
             add(SettingsPageId.ANDROID_AUTO)
+            add(SettingsPageId.LOCK_SCREEN_STYLE)
         }
 
     fun openSupportedLinks() {
@@ -703,6 +705,10 @@ fun SettingsScreen(
 
                                 SettingsPageId.ANDROID_AUTO -> {
                                     AndroidAutoScreen(onNavigateBack = onBack)
+                                }
+
+                                SettingsPageId.LOCK_SCREEN_STYLE -> {
+                                    LockScreenStyleScreen(onBack)
                                 }
 
                                 SettingsPageId.STORAGE -> {

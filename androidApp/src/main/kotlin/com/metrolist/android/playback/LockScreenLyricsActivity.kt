@@ -1449,7 +1449,7 @@ internal fun formatClock(ms: Long): String {
 }
 
 /** Downscales the cover and softens it so it reads as a frosted lock-screen backdrop. */
-private fun blurredCover(src: Bitmap): Bitmap {
+internal fun blurredCover(src: Bitmap): Bitmap {
     val targetWidth = 96
     val targetHeight = (src.height * targetWidth / src.width.coerceAtLeast(1)).coerceIn(1, 160)
     val scaled = Bitmap.createScaledBitmap(src, targetWidth, targetHeight, true)

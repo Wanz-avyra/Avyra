@@ -67,6 +67,7 @@ enum class SettingsPageId {
     REMOTE_API,
     LISTEN_TOGETHER,
     EQUALIZER,
+    LOCK_SCREEN_STYLE,
 }
 
 enum class SettingsChangeEffect {
