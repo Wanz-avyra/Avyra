@@ -939,8 +939,8 @@ private fun FrostedSheetBackdropLayer() {
                     Modifier.drawBackdrop(
                         backdrop = backdrop,
                         shape = { RoundedCornerShape(0.dp) },
-                        effects = { blur(16f.dp.toPx()) },
-                        onDrawSurface = { drawRect(Color.White.copy(alpha = 0.20f)) },
+                        effects = { blur(30f.dp.toPx()) },
+                        onDrawSurface = { drawRect(Color.White.copy(alpha = 0.22f)) },
                     )
                 } else {
                     Modifier.frostedSheetBackdrop(RoundedCornerShape(0.dp))

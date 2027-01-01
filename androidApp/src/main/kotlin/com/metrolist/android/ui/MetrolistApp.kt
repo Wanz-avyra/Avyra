@@ -106,7 +106,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
@@ -1492,10 +1491,6 @@ fun MetrolistApp(
                                         .focusProperties {
                                             onEnter = { if (isPlayerExpandedOrExpanding) cancelFocusChange() }
                                         }.focusGroup()
-                                        // Blur the app layer behind the player sheet, not the sheet itself.
-                                        .then(
-                                            if (playerBottomSheetState.progress > 0f) Modifier.blur(18.dp) else Modifier,
-                                        )
                                         .graphicsLayer {
                                             // Cache the static content as a texture during sheet motion to avoid redrawing it each frame.
                                             compositingStrategy =
@@ -1928,8 +1923,11 @@ fun MetrolistApp(
                                         modifier =
                                             Modifier
                                                 .fillMaxSize()
-                                                // No dark scrim: the content behind this sheet is blurred instead.
-                                                .drawBehind { },
+                                                .drawBehind {
+                                                    if (!playerBackgroundOpaque || !playerBottomSheetState.isSettledExpanded) {
+                                                        drawRect(Color.Black.copy(alpha = 0.45f))
+                                                    }
+                                                },
                                     )
                                 }
                             },
