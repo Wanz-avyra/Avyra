@@ -109,6 +109,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.absoluteValue
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -399,7 +400,7 @@ fun MiniPlayer(
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(
-                                    imageVector = MetrolistIcons.Outlined.PlayArrow,
+                                    imageVector = IosTabIcons.PlayFill,
                                     contentDescription = null,
                                     tint = Color.White,
                                     modifier = Modifier.size(20.dp),
@@ -511,7 +512,7 @@ fun MiniPlayer(
                                 )
                             } else {
                                 Icon(
-                                    imageVector = if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
+                                    imageVector = if (isPlaying) IosTabIcons.PauseFill else IosTabIcons.PlayFill,
                                     contentDescription = stringResource(if (isPlaying) Res.string.pause else Res.string.play),
                                     tint = contentColor,
                                 )
@@ -529,7 +530,7 @@ fun MiniPlayer(
                             shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(
-                                imageVector = MetrolistIcons.Rounded.SkipNext,
+                                imageVector = IosTabIcons.SkipNextFill,
                                 contentDescription = stringResource(Res.string.next),
                                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
                             )

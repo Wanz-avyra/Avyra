@@ -338,7 +338,7 @@ fun SongListItem(
                 .alpha(if (enabled) 1f else 0.38f)
                 .clip(if (isCurrent) CircleShape else gridCellShape())
                 // Clear glass row: the shelf shows many of these, so it shares the tint and rim without a blur.
-                .clip(if (isCurrent) CircleShape else gridCellShape()).background(MaterialTheme.colorScheme.surfaceContainerHigh, if (isCurrent) CircleShape else gridCellShape())
+                .obsidianGlassCard(shape = if (isCurrent) CircleShape else gridCellShape())
                 .background(colors.container)
                 .focusOutline(if (isCurrent) CircleShape else gridCellShape())
                 .currentSongSemantics(isCurrent, isPlaying)
@@ -851,7 +851,7 @@ fun YTListItem(
                 .alpha(if (itemEnabled) 1f else 0.38f)
                 .clip(if (currentSong) CircleShape else gridCellShape())
                 // Clear glass row: the shelf shows many of these, so it shares the tint and rim without a blur.
-                .clip(if (currentSong) CircleShape else gridCellShape()).background(MaterialTheme.colorScheme.surfaceContainerHigh, if (currentSong) CircleShape else gridCellShape())
+                .obsidianGlassCard(shape = if (currentSong) CircleShape else gridCellShape())
                 .background(colors.container)
                 .focusOutline(if (currentSong) CircleShape else gridCellShape())
                 .currentSongSemantics(currentSong, isPlaying)

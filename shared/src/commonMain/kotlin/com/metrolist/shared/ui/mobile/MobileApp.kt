@@ -333,6 +333,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.mp.KoinPlatform
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 private data class MobileMenuSelection(
     val item: YTItem,
@@ -839,20 +840,20 @@ fun MobileApp(
             AdaptiveNavigationItem<MobileRoute>(
                 MobileRoute.Home,
                 stringResource(Res.string.home),
-                MetrolistIcons.Outlined.Home,
-                MetrolistIcons.Filled.Home,
+                IosTabIcons.House,
+                IosTabIcons.HouseFill,
             ),
             AdaptiveNavigationItem<MobileRoute>(
                 MobileRoute.Search,
                 stringResource(Res.string.search),
-                MetrolistIcons.Outlined.Search,
-                MetrolistIcons.Filled.Search,
+                IosTabIcons.Magnifier,
+                IosTabIcons.Magnifier,
             ),
             AdaptiveNavigationItem<MobileRoute>(
                 MobileRoute.Library,
                 stringResource(Res.string.library),
-                MetrolistIcons.Outlined.LibraryMusic,
-                MetrolistIcons.Filled.LibraryMusic,
+                IosTabIcons.MusicNoteList,
+                IosTabIcons.MusicNoteList,
             ),
             AdaptiveNavigationItem<MobileRoute>(
                 MobileRoute.ListenTogether(),

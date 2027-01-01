@@ -183,6 +183,7 @@ import timber.log.Timber
 import kotlin.math.PI
 import kotlin.math.absoluteValue
 import kotlin.math.roundToInt
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 private val MiniPlayerProgressDiameter = 48.dp
 
@@ -1286,8 +1287,8 @@ private fun VintageMiniPlayerContent(
                         when {
                             isListenTogetherGuest && isMuted -> MetrolistIcons.AutoMirrored.Filled.VolumeOff
                             isListenTogetherGuest -> MetrolistIcons.AutoMirrored.Filled.VolumeUp
-                            isPlaying -> MetrolistIcons.Rounded.Pause
-                            else -> MetrolistIcons.Rounded.PlayArrow
+                            isPlaying -> IosTabIcons.PauseFill
+                            else -> IosTabIcons.PlayFill
                         },
                     contentDescription =
                         stringResource(
@@ -1318,7 +1319,7 @@ private fun VintageMiniPlayerContent(
             shapes = IconButtonDefaults.shapes(),
         ) {
             Icon(
-                imageVector = MetrolistIcons.Rounded.SkipNext,
+                imageVector = IosTabIcons.SkipNextFill,
                 contentDescription = stringResource(Res.string.next),
                 modifier = Modifier.size(28.dp),
             )
@@ -1438,7 +1439,7 @@ private fun PlayButtonWithProgress(
                                 MetrolistIcons.AutoMirrored.Filled.VolumeUp
                             }
                         } else {
-                            MetrolistIcons.Outlined.PlayArrow
+                            IosTabIcons.PlayFill
                         },
                     contentDescription = null,
                     tint = Color.White,

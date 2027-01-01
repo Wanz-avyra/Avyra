@@ -128,6 +128,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 data class PlayerControlAction(
     val icon: ImageVector,
@@ -447,7 +448,7 @@ fun PlayerPrimaryControls(
                         .then(if (useGlassSideControls) Modifier.liquidGlass(shape = sideShape, tintAlpha = 0.45f, blur = false) else Modifier)
                         .episodeLongPress(onSkipPrevious != null, forward = false, action = onLongSkipPrevious),
             ) {
-                Icon(MetrolistIcons.Rounded.SkipPrevious, previousText, modifier = Modifier.size(iconSize))
+                Icon(IosTabIcons.SkipPreviousFill, previousText, modifier = Modifier.size(iconSize))
             }
 
             PlayerPrimaryControlButton(
@@ -513,7 +514,7 @@ fun PlayerPrimaryControls(
                     )
                 } else {
                     Icon(
-                        if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
+                        if (isPlaying) IosTabIcons.PauseFill else IosTabIcons.PlayFill,
                         if (isPlaying) pauseText else playText,
                         modifier =
                             Modifier
@@ -550,7 +551,7 @@ fun PlayerPrimaryControls(
                         .then(if (useGlassSideControls) Modifier.liquidGlass(shape = sideShape, tintAlpha = 0.45f, blur = false) else Modifier)
                         .episodeLongPress(onSkipNext != null, forward = true, action = onLongSkipNext),
             ) {
-                Icon(MetrolistIcons.Rounded.SkipNext, nextText, modifier = Modifier.size(iconSize))
+                Icon(IosTabIcons.SkipNextFill, nextText, modifier = Modifier.size(iconSize))
             }
         }
 
@@ -653,7 +654,7 @@ private fun PlayPauseLabel(
                 },
         content = {
             Icon(
-                if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
+                if (isPlaying) IosTabIcons.PauseFill else IosTabIcons.PlayFill,
                 contentDescription = null,
                 modifier = Modifier.size(if (isCompact) 20.dp else 28.dp),
             )
@@ -948,7 +949,7 @@ fun PlayerLikeShareButtons(
                                 ).semantics { contentDescription = likeDesc },
                     ) {
                         Icon(
-                            if (isLiked) MetrolistIcons.Default.Favorite else MetrolistIcons.Outlined.FavoriteBorder,
+                            if (isLiked) MetrolistIcons.Default.Favorite else IosTabIcons.HeartBorder,
                             contentDescription = null,
                             modifier = Modifier.size(iconSize),
                         )
@@ -958,7 +959,7 @@ fun PlayerLikeShareButtons(
                     DropdownMenuItem(
                         leadingIcon = {
                             Icon(
-                                if (isLiked) MetrolistIcons.Default.Favorite else MetrolistIcons.Outlined.FavoriteBorder,
+                                if (isLiked) MetrolistIcons.Default.Favorite else IosTabIcons.HeartBorder,
                                 contentDescription = null,
                             )
                         },

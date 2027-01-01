@@ -85,6 +85,7 @@ import com.metrolist.shared.ui.components.liquidGlass
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 /** Immutable snapshot of everything a lock-screen style needs to draw itself. */
 internal data class LockStyleUiState(
@@ -401,7 +402,7 @@ internal fun LockTransport(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = MetrolistIcons.Rounded.SkipPrevious,
+                imageVector = IosTabIcons.SkipPreviousFill,
                 contentDescription = null,
                 tint = Color.White.copy(alpha = 0.92f),
                 modifier = Modifier.size((26f * state.uiScale).dp),
@@ -419,7 +420,7 @@ internal fun LockTransport(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = if (state.isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
+                    imageVector = if (state.isPlaying) IosTabIcons.PauseFill else IosTabIcons.PlayFill,
                     contentDescription = null,
                     tint = Color.White,
                     modifier = Modifier.size((26f * state.uiScale).dp),
@@ -431,7 +432,7 @@ internal fun LockTransport(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = if (state.isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
+                    imageVector = if (state.isPlaying) IosTabIcons.PauseFill else IosTabIcons.PlayFill,
                     contentDescription = null,
                     tint = Color.White,
                     modifier = Modifier.size((34f * state.uiScale).dp),
@@ -443,7 +444,7 @@ internal fun LockTransport(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = MetrolistIcons.Rounded.SkipNext,
+                imageVector = IosTabIcons.SkipNextFill,
                 contentDescription = null,
                 tint = Color.White.copy(alpha = 0.92f),
                 modifier = Modifier.size((26f * state.uiScale).dp),
@@ -1259,9 +1260,9 @@ private fun PosterLockStyle(
                         Icon(
                             imageVector =
                                 if (state.isPlaying) {
-                                    MetrolistIcons.Rounded.Pause
+                                    IosTabIcons.PauseFill
                                 } else {
-                                    MetrolistIcons.Rounded.PlayArrow
+                                    IosTabIcons.PlayFill
                                 },
                             contentDescription = null,
                             tint = Color(0xFF14161C),
@@ -1503,7 +1504,7 @@ private fun MinimLockStyle(
                 ) {
                     Icon(
                         imageVector =
-                            if (state.isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
+                            if (state.isPlaying) IosTabIcons.PauseFill else IosTabIcons.PlayFill,
                         contentDescription = null,
                         tint = Color.White.copy(alpha = 0.9f),
                         modifier = Modifier.size(22.dp),

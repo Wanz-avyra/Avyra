@@ -220,6 +220,9 @@ import kotlin.math.sin
 import kotlin.time.Clock
 import android.provider.Settings as AndroidSettings
 import com.metrolist.shared.ui.utils.ScrollReveal
+import com.metrolist.shared.ui.components.GlassButton
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.components.GlassTextButton
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -334,7 +337,7 @@ fun RecognitionScreen(
             title = { Text(stringResource(Res.string.recognition_microphone_permission_not_granted)) },
             text = { Text(stringResource(Res.string.recognition_microphone_permission_description)) },
             confirmButton = {
-                Button(onClick = {
+                GlassButton(onClick = {
                     showPermissionDialog = false
                     if (canRequestAgain) {
                         permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
@@ -343,12 +346,12 @@ fun RecognitionScreen(
                             Intent(AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri()),
                         )
                     }
-                }, shapes = ButtonDefaults.shapes()) {
+                }) {
                     Text(stringResource(if (canRequestAgain) Res.string.try_again else Res.string.shortcut_open_settings))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showPermissionDialog = false }, shapes = ButtonDefaults.shapes()) {
+                GlassTextButton(onClick = { showPermissionDialog = false }) {
                     Text(stringResource(Res.string.cancel))
                 }
             },
@@ -379,7 +382,7 @@ fun RecognitionScreen(
         title = stringResource(Res.string.recognition),
         onNavigateBack = onNavigateBack,
         actions = {
-            IconButton(onClick = onNavigateToHistory, shapes = IconButtonDefaults.shapes()) {
+            GlassIconButton(onClick = onNavigateToHistory) {
                 Icon(
                     imageVector = MetrolistIcons.Outlined.History,
                     contentDescription = stringResource(Res.string.recognition_history),
@@ -583,7 +586,7 @@ fun RecognitionHistoryContent(
                     },
                     trailingIcon = {
                         if (query.isNotEmpty()) {
-                            IconButton(onClick = { onQueryChange("") }, shapes = IconButtonDefaults.shapes()) {
+                            GlassIconButton(onClick = { onQueryChange("") }) {
                                 Icon(
                                     imageVector = MetrolistIcons.Default.Clear,
                                     contentDescription = stringResource(Res.string.clear_search),
@@ -714,7 +717,7 @@ private fun RecognitionHistoryRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            IconButton(onClick = onDelete, shapes = IconButtonDefaults.shapes()) {
+            GlassIconButton(onClick = onDelete) {
                 Icon(
                     imageVector = MetrolistIcons.Outlined.Delete,
                     contentDescription = stringResource(Res.string.delete),
@@ -1022,10 +1025,9 @@ private fun RecognitionCaptureFooter(
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(24.dp))
-                FilledTonalButton(
+                GlassButton(
                     onClick = onCancel,
                     modifier = Modifier.tvFocusHighlight(RoundedCornerShape(100.dp)),
-                    shapes = ButtonDefaults.shapes(),
                 ) {
                     Icon(
                         imageVector = MetrolistIcons.Outlined.Close,
@@ -1577,10 +1579,9 @@ private fun RecognitionMessageContent(
 
         if (onRetry != null) {
             Spacer(Modifier.height(24.dp))
-            Button(
+            GlassButton(
                 onClick = onRetry,
                 modifier = Modifier.tvFocusHighlight(RoundedCornerShape(100.dp)),
-                shapes = ButtonDefaults.shapes(),
             ) {
                 Icon(
                     imageVector = MetrolistIcons.Outlined.Refresh,

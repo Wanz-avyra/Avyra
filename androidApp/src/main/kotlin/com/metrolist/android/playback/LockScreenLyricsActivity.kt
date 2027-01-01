@@ -133,6 +133,7 @@ import org.koin.core.context.GlobalContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.metrolist.shared.ui.icons.IosTabIcons
 
 /**
  * Full-screen lock-screen surface with running synced lyrics: blurred cover backdrop, clock on top,
@@ -1084,7 +1085,7 @@ private fun LockScreenPlayerCard(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = if (isLiked) MetrolistIcons.Filled.Favorite else MetrolistIcons.Filled.FavoriteBorder,
+                        imageVector = if (isLiked) IosTabIcons.HeartFill else IosTabIcons.HeartFillBorder,
                         contentDescription = null,
                         tint = Color.White,
                         modifier = Modifier.size(15.dp),
@@ -1193,7 +1194,7 @@ private fun LockScreenPlayerCard(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = MetrolistIcons.Rounded.SkipPrevious,
+                    imageVector = IosTabIcons.SkipPreviousFill,
                     contentDescription = null,
                     tint = Color.White.copy(alpha = 0.88f),
                     modifier = Modifier.size(22.dp),
@@ -1209,7 +1210,7 @@ private fun LockScreenPlayerCard(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
+                    imageVector = if (isPlaying) IosTabIcons.PauseFill else IosTabIcons.PlayFill,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(24.dp),
@@ -1224,7 +1225,7 @@ private fun LockScreenPlayerCard(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = MetrolistIcons.Rounded.SkipNext,
+                    imageVector = IosTabIcons.SkipNextFill,
                     contentDescription = null,
                     tint = Color.White.copy(alpha = 0.88f),
                     modifier = Modifier.size(22.dp),

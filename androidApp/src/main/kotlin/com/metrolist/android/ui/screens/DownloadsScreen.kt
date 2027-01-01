@@ -102,6 +102,8 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import com.metrolist.shared.ui.utils.ScrollReveal
+import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.components.GlassTextButton
 
 @Composable
 fun DownloadsScreen(
@@ -137,17 +139,17 @@ fun DownloadsScreen(
         compactTopBar = true,
         actions = {
             if (visible.any { it.state.isRunnable }) {
-                IconButton(onClick = manager::pauseAll, shapes = IconButtonDefaults.shapes()) {
+                GlassIconButton(onClick = manager::pauseAll) {
                     Icon(MetrolistIcons.Filled.Pause, stringResource(Res.string.download_pause_all))
                 }
             }
             if (visible.any { it.state == DownloadQueueState.PAUSED }) {
-                IconButton(onClick = manager::resumeAll, shapes = IconButtonDefaults.shapes()) {
+                GlassIconButton(onClick = manager::resumeAll) {
                     Icon(MetrolistIcons.Filled.PlayArrow, stringResource(Res.string.download_resume_all))
                 }
             }
             if (visible.isNotEmpty()) {
-                IconButton(onClick = { showCancelAllDialog = true }, shapes = IconButtonDefaults.shapes()) {
+                GlassIconButton(onClick = { showCancelAllDialog = true }) {
                     Icon(MetrolistIcons.Default.Close, stringResource(Res.string.download_cancel_all))
                 }
             }
@@ -391,29 +393,26 @@ internal fun DownloadQueuePanel(
                         )
                     }
                 }
-                TextButton(onClick = onSeeAll, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.see_all)) }
+                GlassTextButton(onClick = onSeeAll) { Text(stringResource(Res.string.see_all)) }
             }
             pending.take(PANEL_ROWS).forEach { DownloadQueueRow(it, manager) }
             Row(Modifier.align(Alignment.End)) {
                 if (failedCount > 0) {
-                    TextButton(
+                    GlassTextButton(
                         onClick = manager::dismissFailed,
-                        shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(Res.string.dismiss)) }
-                    TextButton(onClick = manager::retryFailed, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.retry)) }
+                    GlassTextButton(onClick = manager::retryFailed) { Text(stringResource(Res.string.retry)) }
                 }
                 when {
                     pending.any { it.state.isRunnable } -> {
-                        TextButton(
+                        GlassTextButton(
                             onClick = manager::pauseAll,
-                            shapes = ButtonDefaults.shapes(),
                         ) { Text(stringResource(Res.string.download_pause_all)) }
                     }
 
                     pending.any { it.state == DownloadQueueState.PAUSED } -> {
-                        TextButton(
+                        GlassTextButton(
                             onClick = manager::resumeAll,
-                            shapes = ButtonDefaults.shapes(),
                         ) { Text(stringResource(Res.string.download_resume_all)) }
                     }
                 }
@@ -486,24 +485,24 @@ private fun DownloadQueueRow(
         }
         when (request.state) {
             DownloadQueueState.RUNNING, DownloadQueueState.QUEUED -> {
-                IconButton(onClick = { manager.pause(songId) }, shapes = IconButtonDefaults.shapes()) {
+                GlassIconButton(onClick = { manager.pause(songId) }) {
                     Icon(MetrolistIcons.Filled.Pause, stringResource(Res.string.pause))
                 }
             }
 
             DownloadQueueState.PAUSED -> {
-                IconButton(onClick = { manager.resume(songId) }, shapes = IconButtonDefaults.shapes()) {
+                GlassIconButton(onClick = { manager.resume(songId) }) {
                     Icon(MetrolistIcons.Filled.PlayArrow, stringResource(Res.string.continue_action))
                 }
             }
 
             else -> {
-                IconButton(onClick = { manager.retryFailed(songId) }, shapes = IconButtonDefaults.shapes()) {
+                GlassIconButton(onClick = { manager.retryFailed(songId) }) {
                     Icon(MetrolistIcons.Filled.Refresh, stringResource(Res.string.retry))
                 }
             }
         }
-        IconButton(onClick = { manager.cancel(request.song) }, shapes = IconButtonDefaults.shapes()) {
+        GlassIconButton(onClick = { manager.cancel(request.song) }) {
             Icon(MetrolistIcons.Default.Close, stringResource(Res.string.remove))
         }
     }
@@ -573,10 +572,10 @@ private fun DownloadLibraryRow(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            IconButton(onClick = onPlay, shapes = IconButtonDefaults.shapes()) {
+            GlassIconButton(onClick = onPlay) {
                 Icon(MetrolistIcons.Filled.PlayArrow, contentDescription = null)
             }
-            TextButton(onClick = onDelete, shapes = ButtonDefaults.shapes()) {
+            GlassTextButton(onClick = onDelete) {
                 Text(stringResource(Res.string.remove))
             }
         }
