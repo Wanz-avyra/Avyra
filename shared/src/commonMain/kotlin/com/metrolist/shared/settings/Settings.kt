@@ -511,7 +511,7 @@ class Settings(
     var equalizerEnabled by preference(EqualizerEnabledKey, false)
     var audioBoostDb by preference(AudioBoostDbKey, 0f)
     var playerType by preference(PlayerType.MODERN)
-    var miniPlayerType by preference(MiniPlayerType.EXPRESSIVE)
+    var miniPlayerType by preference(MiniPlayerType.MODERN)
     var useRoundedRectPlayButton by preference(false)
 
     /** Floating pill over other apps with the cover, song, artist and an equalizer. */

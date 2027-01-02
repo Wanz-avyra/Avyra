@@ -37,8 +37,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,18 +49,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathMeasure
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -90,7 +81,6 @@ import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.previous
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isLive
-import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.settings.MiniPlayerType
 import com.metrolist.shared.settings.Settings
@@ -171,7 +161,6 @@ fun MiniPlayer(
     val isModern = Settings.shared.miniPlayerType == MiniPlayerType.MODERN
     val artworkMorph = LocalPlayerArtworkMorph.current
     val artworkMorphDensity = LocalDensity.current
-    val isVideoSong = song.isVideoSong
     val cornerRadius = if (isModern) modernMiniPlayerHeight(LocalDensity.current) / 2 else 16.dp
 
     val bgStyle = Settings.shared.miniPlayerBackgroundStyle
@@ -186,7 +175,6 @@ fun MiniPlayer(
     val backgroundColor = if (useSolidBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainer
     val contentColor = if (useSolidBlack || useBlur || useGradient) Color.White else MaterialTheme.colorScheme.onSurface
     val secondaryContentColor = if (useBlur) contentColor else contentColor.copy(alpha = 0.7f)
-    val buttonBorderColor = contentColor.copy(alpha = 0.25f)
 
     val layoutDirection = LocalLayoutDirection.current
     val playbackAction = stringResource(if (isPlaying) Res.string.pause else Res.string.play)
@@ -250,18 +238,7 @@ fun MiniPlayer(
         cornerRadius = cornerRadius,
         elevation = 10.dp,
         color = if (useSolidBlack) Color(0xFF0A0C12).copy(alpha = 0.86f) else backgroundColor.copy(alpha = 0.84f),
-        border =
-            BorderStroke(
-                width = 1.dp,
-                brush =
-                    Brush.linearGradient(
-                        listOf(
-                            Color.White.copy(alpha = 0.26f),
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.34f),
-                            Color.White.copy(alpha = 0.08f),
-                        ),
-                    ),
-            ),
+        border = BorderStroke(0.5.dp, contentColor.copy(alpha = 0.15f)),
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             if (useBlur) {
@@ -294,65 +271,25 @@ fun MiniPlayer(
             }
 
             if (isModern) {
+                // iOS-style mini player (Apple Music compact bar): clean squircle
+                // artwork (tap = play/pause), static title/artist, plain glyphs on
+                // the right -- like, next, play/pause -- with no circled button
+                // chrome and no progress ring; progress is a hairline along the
+                // bottom edge. Add-to-playlist / subscribe live in the full player.
+                val artworkShape = RoundedCornerShape(10.dp)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier =
                         Modifier
                             .fillMaxSize()
-                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                            .padding(horizontal = 8.dp, vertical = 6.dp),
                 ) {
-                    val trackColor = buttonBorderColor.copy(alpha = 0.2f)
-                    val primaryColor = MaterialTheme.colorScheme.primary
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier =
                             Modifier
-                                .size(48.dp)
-                                .drawWithCache {
-                                    val strokeWidthPx = 3.dp.toPx()
-                                    val inset = strokeWidthPx / 2
-                                    val outline =
-                                        Path().apply {
-                                            addRoundRect(
-                                                RoundRect(inset, inset, size.width - inset, size.height - inset, CornerRadius(6.dp.toPx())),
-                                                direction = Path.Direction.Clockwise,
-                                            )
-                                        }
-                                    val measure = PathMeasure().apply { setPath(outline, false) }
-                                    val playedOutline = Path()
-                                    onDrawWithContent {
-                                        drawContent()
-                                        if (isVideoSong) {
-                                            drawPath(outline, trackColor, style = Stroke(strokeWidthPx))
-                                            playedOutline.reset()
-                                            measure.getSegment(0f, measure.length * progress(), playedOutline)
-                                            drawPath(playedOutline, primaryColor, style = Stroke(strokeWidthPx, cap = StrokeCap.Round))
-                                        } else {
-                                            val diameter = size.minDimension - strokeWidthPx
-                                            val topLeft = Offset((size.width - diameter) / 2, (size.height - diameter) / 2)
-                                            val arcSize = Size(diameter, diameter)
-
-                                            drawArc(
-                                                color = trackColor,
-                                                startAngle = 0f,
-                                                sweepAngle = 360f,
-                                                useCenter = false,
-                                                topLeft = topLeft,
-                                                size = arcSize,
-                                                style = Stroke(width = strokeWidthPx),
-                                            )
-                                            drawArc(
-                                                color = primaryColor,
-                                                startAngle = -90f,
-                                                sweepAngle = 360f * progress(),
-                                                useCenter = false,
-                                                topLeft = topLeft,
-                                                size = arcSize,
-                                                style = Stroke(width = strokeWidthPx, cap = StrokeCap.Round),
-                                            )
-                                        }
-                                    }
-                                }.clip(if (isVideoSong) RoundedCornerShape(6.dp) else CircleShape)
+                                .size(46.dp)
+                                .clip(artworkShape)
                                 .semantics { contentDescription = playbackAction }
                                 .clickable(enabled = playbackEnabled, role = Role.Button, onClick = {
                                     haptics.toggle(!isPlaying)
@@ -363,51 +300,23 @@ fun MiniPlayer(
                             url = song.previewThumbnailUrl,
                             contentDescription = null,
                             modifier =
-                                (
-                                    if (isVideoSong) {
-                                        Modifier.size(38.dp).clip(RoundedCornerShape(6.dp))
-                                    } else {
-                                        Modifier.size(38.dp).clip(CircleShape)
-                                    }
-                                ).then(
-                                    Modifier.artworkMorphMini(
-                                        artworkMorph,
-                                        if (isVideoSong) RoundedCornerShape(6.dp) else CircleShape,
-                                        artworkMorphDensity,
-                                    ),
-                                ),
+                                Modifier
+                                    .size(46.dp)
+                                    .clip(artworkShape)
+                                    .then(Modifier.artworkMorphMini(artworkMorph, artworkShape, artworkMorphDensity)),
                             contentScale = ContentScale.Crop,
                         )
 
                         if (isLoading && active) {
                             val loadingText = stringResource(Res.string.loading)
                             IosActivityIndicator(
-                                modifier = Modifier.size(24.dp).semantics { contentDescription = loadingText },
-                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(22.dp).semantics { contentDescription = loadingText },
+                                color = Color.White,
                             )
-                        } else if (!isPlaying) {
-                            Box(
-                                modifier =
-                                    (
-                                        if (isVideoSong) {
-                                            Modifier.size(38.dp).clip(RoundedCornerShape(6.dp))
-                                        } else {
-                                            Modifier.size(38.dp).clip(CircleShape)
-                                        }
-                                    ).background(Color.Black.copy(alpha = 0.35f)),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    imageVector = IosTabIcons.PlayFill,
-                                    contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(20.dp),
-                                )
-                            }
                         }
                     }
 
-                    Spacer(modifier = Modifier.width(14.dp))
+                    Spacer(modifier = Modifier.width(10.dp))
 
                     Column(
                         modifier = Modifier.weight(1f),
@@ -416,37 +325,97 @@ fun MiniPlayer(
                         Text(
                             text = song.title,
                             color = contentColor,
-                            fontSize = 13.sp,
-                            lineHeight = 16.sp,
-                            fontWeight = FontWeight.Medium,
+                            fontSize = 14.sp,
+                            lineHeight = 17.sp,
+                            fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = marqueeModifier,
                         )
 
                         Text(
                             text = song.artists.displayNames(),
                             color = secondaryContentColor,
-                            fontSize = 11.sp,
-                            lineHeight = 14.sp,
+                            fontSize = 12.sp,
+                            lineHeight = 15.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = marqueeModifier,
                         )
                     }
 
-                    Spacer(modifier = Modifier.width(10.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
 
-                    MiniPlayerActions(
-                        isLiked = isLiked,
-                        isArtistSubscribed = isArtistSubscribed,
-                        onAddToPlaylist = onAddToPlaylist,
-                        onLike = onLike,
-                        onSubscribeToggle = onSubscribeToggle.takeIf { artistId != null },
-                        borderColor = buttonBorderColor,
-                        contentColor = secondaryContentColor,
-                    )
+                    if (Settings.shared.showMiniPlayerLikeButton && onLike != null) {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier =
+                                Modifier
+                                    .size(36.dp)
+                                    .clip(CircleShape)
+                                    .clickable(role = Role.Button, onClick = {
+                                        haptics.toggle(!isLiked)
+                                        onLike()
+                                    }),
+                        ) {
+                            Icon(
+                                imageVector = if (isLiked) IosTabIcons.HeartFill else IosTabIcons.Heart,
+                                contentDescription = stringResource(if (isLiked) Res.string.remove_from_favorites else Res.string.add_to_favorites),
+                                tint = if (isLiked) MaterialTheme.colorScheme.error else contentColor.copy(alpha = 0.85f),
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                    }
+
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier =
+                            Modifier
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .clickable(enabled = canSkipNext, role = Role.Button, onClick = onSkipNext),
+                    ) {
+                        Icon(
+                            imageVector = IosTabIcons.SkipNextFill,
+                            contentDescription = stringResource(Res.string.next),
+                            tint = if (canSkipNext) contentColor.copy(alpha = 0.9f) else contentColor.copy(alpha = 0.3f),
+                            modifier = Modifier.size(24.dp),
+                        )
+                    }
+
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier =
+                            Modifier
+                                .size(42.dp)
+                                .clip(CircleShape)
+                                .clickable(enabled = playbackEnabled, role = Role.Button, onClick = {
+                                    haptics.toggle(!isPlaying)
+                                    onTogglePlay()
+                                }),
+                    ) {
+                        Icon(
+                            imageVector = if (isPlaying) IosTabIcons.PauseFill else IosTabIcons.PlayFill,
+                            contentDescription = playbackAction,
+                            tint = contentColor,
+                            modifier = Modifier.size(27.dp),
+                        )
+                    }
                 }
+
+                // Hairline progress along the bottom edge (iOS compact player).
+                Box(
+                    modifier =
+                        Modifier
+                            .align(Alignment.BottomStart)
+                            .fillMaxWidth()
+                            .height(2.dp)
+                            .background(contentColor.copy(alpha = 0.12f))
+                            .drawWithContent {
+                                drawContent()
+                                val width = size.width * progress()
+                                val left = if (layoutDirection == LayoutDirection.Rtl) size.width - width else 0f
+                                drawRect(contentColor.copy(alpha = 0.85f), topLeft = Offset(left, 0f), size = Size(width, size.height))
+                            },
+                )
             } else {
                 Row(
                     modifier =

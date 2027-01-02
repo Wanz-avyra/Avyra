@@ -479,7 +479,7 @@
     <string name="listen_together_guest_solo">Keluar dan dengarkan sendiri</string>
     <string name="listen_together_waiting_for_approval">Menunggu host menyetujui permintaan Anda…</string>
     <string name="listen_together_host">Host</string>
-    <string name="player_type_modern">Modern</string>
+    <string name="player_type_modern">Modern (iOS)</string>
     <string name="player_thumbnail_style">Thumbnail</string>
     <string name="player_background_style">Latar belakang</string>
     <string name="slider_style">Gaya slider</string>
