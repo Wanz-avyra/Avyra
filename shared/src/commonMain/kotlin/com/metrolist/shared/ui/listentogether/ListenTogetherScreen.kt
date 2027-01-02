@@ -2251,7 +2251,6 @@ private fun ConnectedUserAvatar(
             expanded = menuExpanded,
             onDismissRequest = { menuExpanded = false },
             shape = RoundedCornerShape(20.dp),
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ) {
             Text(
                 text = user.username,

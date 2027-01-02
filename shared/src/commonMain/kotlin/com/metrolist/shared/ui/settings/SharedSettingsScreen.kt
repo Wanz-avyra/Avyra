@@ -917,6 +917,7 @@ private fun SettingsPageList(
     onRefresh: (() -> Unit)? = null,
 ) {
     var dialogItem by remember { mutableStateOf<SettingsItemRegistration?>(null) }
+    val choiceMenuCoordinator = remember { ChoiceMenuCoordinator() }
     val groups = page.groups.filter { it.items.isNotEmpty() }
     val mainSwitch =
         groups
@@ -1054,6 +1055,7 @@ private fun SettingsPageList(
                 }
             }
         }
+        CompositionLocalProvider(LocalChoiceMenuCoordinator provides choiceMenuCoordinator) {
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(if (fixedPreview) 16.dp else 0.dp)) {
             if (fixedPreview) {
                 lyricsPreview(Modifier.fillMaxWidth().height(previewHeight).padding(horizontal = 16.dp))
@@ -1087,6 +1089,7 @@ private fun SettingsPageList(
                     content = listContent,
                 )
             }
+        }
         }
     }
 
@@ -1513,6 +1516,15 @@ internal fun SettingsItemGroup(
     }
 }
 
+/** Tracks which CHOICE settings menu is open so only one dropdown popup shows at a time:
+ * each row used to own its expanded state, so opening a second menu left the first
+ * popup hanging over the page. */
+private class ChoiceMenuCoordinator {
+    var openChoiceId by mutableStateOf<String?>(null)
+}
+
+private val LocalChoiceMenuCoordinator = compositionLocalOf<ChoiceMenuCoordinator?> { null }
+
 @Composable
 private fun SettingsItemRow(
     item: SettingsItemRegistration,
@@ -1581,7 +1593,29 @@ private fun SettingsItemRow(
         }
     }
     val interactive = item.enabled && item.control != SettingsControl.CUSTOM
-    var choiceMenuExpanded by remember(item.id) { mutableStateOf(false) }
+    val choiceMenuCoordinator = LocalChoiceMenuCoordinator.current
+    var localChoiceMenuExpanded by remember(item.id) { mutableStateOf(false) }
+    val choiceMenuExpanded =
+        if (choiceMenuCoordinator != null) {
+            choiceMenuCoordinator.openChoiceId == item.id
+        } else {
+            localChoiceMenuExpanded
+        }
+
+    fun setChoiceMenuExpanded(expanded: Boolean) {
+        if (choiceMenuCoordinator != null) {
+            choiceMenuCoordinator.openChoiceId =
+                if (expanded) {
+                    item.id
+                } else if (choiceMenuCoordinator.openChoiceId == item.id) {
+                    null
+                } else {
+                    choiceMenuCoordinator.openChoiceId
+                }
+        } else {
+            localChoiceMenuExpanded = expanded
+        }
+    }
     var choiceMenuOffset by remember(item.id) { mutableStateOf(IntOffset.Zero) }
     Box(modifier = Modifier.fillMaxWidth().trackPressPosition { choiceMenuOffset = it.round() }) {
         Row(
@@ -1621,7 +1655,7 @@ private fun SettingsItemRow(
                                 interactionSource = interactionSource,
                                 onClick =
                                     if (item.control == SettingsControl.CHOICE) {
-                                        { choiceMenuExpanded = true }
+                                        { setChoiceMenuExpanded(true) }
                                     } else {
                                         onClick
                                     },
@@ -1730,7 +1764,7 @@ private fun SettingsItemRow(
         if (item.control == SettingsControl.CHOICE) {
             ExpressiveSelectionMenu(
                 expanded = choiceMenuExpanded,
-                onDismissRequest = { choiceMenuExpanded = false },
+                onDismissRequest = { setChoiceMenuExpanded(false) },
                 anchorOffset = choiceMenuOffset,
                 options = item.choices,
                 selectedOption = item.choices.find { it.id == item.selectedChoiceId },
