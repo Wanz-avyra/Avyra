@@ -8,6 +8,7 @@ package com.metrolist.shared.ui.components.sliders
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -40,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
@@ -76,6 +79,8 @@ fun PlaybackProgressSlider(
     valueProvider: (() -> Float)? = null,
     songId: String? = null,
     metroTransitionState: MetroProgressTransitionState = remember { MetroProgressTransitionState() },
+    // iOS scrubber (Apple Music): slim rounded track, small knob that grows while dragging.
+    iosPlain: Boolean = false,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
 
@@ -131,6 +136,75 @@ fun PlaybackProgressSlider(
                 track = bufferedTrack,
             )
         }
+        return
+    }
+    if (iosPlain) {
+        val dragging by interactionSource.collectIsDraggedAsState()
+        val thumbScale by animateFloatAsState(
+            targetValue = if (dragging) 1.45f else 1f,
+            animationSpec = if (animate) ProgressIndicatorDefaults.ProgressAnimationSpec else snap(),
+            label = "iosThumbScale",
+        )
+        val activeColor = if (enabled) colors.activeTrackColor else colors.disabledActiveTrackColor
+        val inactiveColor = if (enabled) colors.inactiveTrackColor else colors.disabledInactiveTrackColor
+        Slider(
+            state = sliderState,
+            modifier =
+                modifier
+                    .retainPlaybackKeyFocus()
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .then(if (isTv && focused) Modifier.border(3.dp, focusColor, RoundedCornerShape(8.dp)) else Modifier),
+            enabled = enabled,
+            onValueChange = onValueChange,
+            onValueChangeFinished = onValueChangeFinished,
+            colors = colors,
+            interactionSource = interactionSource,
+            thumb = {
+                if (showThumb) {
+                    Box(
+                        Modifier
+                            .size(12.dp * thumbScale)
+                            .shadow(3.dp, CircleShape)
+                            .clip(CircleShape)
+                            .background(if (enabled) colors.thumbColor else colors.disabledThumbColor),
+                    )
+                } else {
+                    Spacer(Modifier.size(0.dp))
+                }
+            },
+            track = { state ->
+                Canvas(Modifier.fillMaxWidth().height(5.dp)) {
+                    val raw = state.value.coerceIn(0f, 1f)
+                    val rtl = layoutDirection == LayoutDirection.Rtl
+                    val playX = if (rtl) size.width * (1f - raw) else size.width * raw
+                    val buffered = bufferedFractionProvider().coerceIn(0f, 1f)
+                    val bufferedX = if (rtl) size.width * (1f - buffered) else size.width * buffered
+                    val corner = CornerRadius(size.height / 2f, size.height / 2f)
+                    drawRoundRect(inactiveColor, cornerRadius = corner)
+                    val bufStart = minOf(playX, bufferedX)
+                    val bufEnd = maxOf(playX, bufferedX)
+                    if (bufEnd > bufStart) {
+                        drawRoundRect(
+                            color = activeColor.copy(alpha = 0.28f),
+                            topLeft = Offset(bufStart, 0f),
+                            size = Size(bufEnd - bufStart, size.height),
+                            cornerRadius = corner,
+                        )
+                    }
+                    val fillStart = if (rtl) playX else 0f
+                    val fillWidth = if (rtl) size.width - playX else playX
+                    if (fillWidth > 0f) {
+                        drawRoundRect(
+                            color = activeColor,
+                            topLeft = Offset(fillStart, 0f),
+                            size = Size(fillWidth, size.height),
+                            cornerRadius = corner,
+                        )
+                    }
+                }
+            },
+        )
         return
     }
     if (style == SliderStyle.DEFAULT) {

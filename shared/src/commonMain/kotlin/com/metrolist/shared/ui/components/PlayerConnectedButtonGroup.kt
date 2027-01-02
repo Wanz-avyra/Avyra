@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
@@ -82,9 +83,10 @@ fun PlayerConnectedButtonGroup(
     touchTarget: Dp = 40.dp,
     sectioned: Boolean = false,
     glass: Boolean = true,
+    iosPlain: Boolean = false,
 ) {
     val iconSize = if (compact) 20.dp else 24.dp
-    val buttonWidth = if (glass) playerGroupButtonWidth(touchTarget) else touchTarget + 4.dp
+    val buttonWidth = if (glass && !iosPlain) playerGroupButtonWidth(touchTarget) else touchTarget + 4.dp
 
     val actions =
         listOfNotNull(
@@ -180,9 +182,9 @@ fun PlayerConnectedButtonGroup(
     ButtonGroup(
         overflowIndicator = { menuState -> ButtonGroupDefaults.OverflowIndicator(menuState) },
         expandedRatio = 1f,
-        horizontalArrangement = Arrangement.spacedBy(if (glass) ButtonGroupDefaults.ConnectedSpaceBetween else 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (iosPlain) 2.dp else if (glass) ButtonGroupDefaults.ConnectedSpaceBetween else 6.dp),
         verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier.height(touchTarget).then(if (glass) Modifier.playerControlBlend() else Modifier),
+        modifier = modifier.height(touchTarget).then(if (glass && !iosPlain) Modifier.playerControlBlend() else Modifier),
     ) {
         actions.forEachIndexed { index, action ->
             customItem(
@@ -197,6 +199,7 @@ fun PlayerConnectedButtonGroup(
                         height = touchTarget,
                         enabled = action.enabled,
                         glass = glass,
+                        iosPlain = iosPlain,
                         contentPadding =
                             if (action.text != null) {
                                 PaddingValues(horizontal = 8.dp)
@@ -207,7 +210,7 @@ fun PlayerConnectedButtonGroup(
                             Modifier
                                 .navigationPopupSource()
                                 .then(if (action.text != null) Modifier.widthIn(min = buttonWidth) else Modifier.width(buttonWidth))
-                                .tvFocusHighlight(if (glass) playerGroupButtonShapes(leading, trailing).shape else RoundedCornerShape(14.dp), bringIntoView = false),
+                                .tvFocusHighlight(if (iosPlain) CircleShape else if (glass) playerGroupButtonShapes(leading, trailing).shape else RoundedCornerShape(14.dp), bringIntoView = false),
                     ) {
                         if (action.text != null) {
                             Text(

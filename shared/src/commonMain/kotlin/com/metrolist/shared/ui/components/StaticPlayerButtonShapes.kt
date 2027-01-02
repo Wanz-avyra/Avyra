@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.player.asStaticShape
 
 internal fun ToggleButtonShapes.withStaticCorners(): ToggleButtonShapes =
@@ -83,6 +84,8 @@ fun PlayerGroupToggleButton(
     interactionSource: MutableInteractionSource? = null,
     contentPadding: PaddingValues = PaddingValues(0.dp),
     glass: Boolean = true,
+    // iOS toolbar: no container at all -- plain glyph, iOS-pink when active.
+    iosPlain: Boolean = false,
     content: @Composable RowScope.() -> Unit,
 ) {
     val monochrome = usesAdaptiveMonochromePlayerControls()
@@ -94,6 +97,7 @@ fun PlayerGroupToggleButton(
     val containerColor by animateColorAsState(
         targetValue =
             when {
+                iosPlain -> Color.Transparent
                 !glass && checked -> if (monochrome) playerAccentContainerColor() else accent
                 !glass -> if (monochrome) (if (adaptiveBackdropIsDark()) Color(0xFF262626) else Color(0xFFE6E6E6)) else Aureon.GlassSurfaceElevated.copy(alpha = 0.80f)
                 !checked -> Color.Transparent
@@ -105,6 +109,22 @@ fun PlayerGroupToggleButton(
     val contentColor by animateColorAsState(
         targetValue =
             when {
+                iosPlain && checked ->
+                    if (monochrome) {
+                        adaptivePlayerControlContentColor()
+                    } else if (Settings.shared.monochromePlayerControls) {
+                        accent
+                    } else {
+                        Color(0xFFFF375F) // iOS system pink, Apple Music active tint
+                    }
+
+                iosPlain ->
+                    if (monochrome) {
+                        adaptivePlayerControlContentColor()
+                    } else {
+                        playerControlContentColor()
+                    }
+
                 !glass && checked -> if (monochrome) playerOnAccentContentColor() else onAccent
                 !glass -> if (monochrome) adaptivePlayerControlContentColor() else MaterialTheme.colorScheme.onSurface
                 !checked -> if (monochrome) adaptivePlayerControlContentColor() else Color.White
@@ -120,9 +140,16 @@ fun PlayerGroupToggleButton(
             checked = checked,
             onCheckedChange = onCheckedChange,
             // A fixed height: the button's 40dp minimum would overflow a shorter group and be clipped by the blend layer.
-            modifier = (if (glass) Modifier.liquidGlass(glassShape, tintAlpha = 0.55f, blur = false) else Modifier).then(modifier.height(height)),
+            modifier = (if (glass && !iosPlain) Modifier.liquidGlass(glassShape, tintAlpha = 0.55f, blur = false) else Modifier).then(modifier.height(height)),
             enabled = enabled,
-            shapes = if (glass) playerGroupButtonShapes(leading, trailing) else playerGroupButtonShapes(leading, trailing).copy(shape = solidShape, pressedShape = RoundedCornerShape(10.dp), checkedShape = solidShape),
+            shapes =
+                if (iosPlain) {
+                    ToggleButtonShapes(shape = CircleShape, pressedShape = CircleShape, checkedShape = CircleShape)
+                } else if (glass) {
+                    playerGroupButtonShapes(leading, trailing)
+                } else {
+                    playerGroupButtonShapes(leading, trailing).copy(shape = solidShape, pressedShape = RoundedCornerShape(10.dp), checkedShape = solidShape)
+                },
             colors =
                 ToggleButtonDefaults.colors(
                     containerColor = containerColor,

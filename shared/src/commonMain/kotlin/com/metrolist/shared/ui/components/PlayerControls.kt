@@ -359,6 +359,9 @@ fun PlayerPrimaryControls(
     centerButtonContentColor: Color = playerOnAccentContentColor(),
     useRoundedRect: Boolean = false,
     circularCenter: Boolean = false,
+    // iOS transport: plain filled glyphs with no button containers or glass
+    // discs (Apple Music full player), press = gentle scale-down.
+    iosPlain: Boolean = false,
     playPauseFocusRequester: FocusRequester? = null,
     previousText: String = stringResource(Res.string.previous),
     nextText: String = stringResource(Res.string.next),
@@ -412,7 +415,7 @@ fun PlayerPrimaryControls(
             label = "playPauseCorner",
         )
     val playShape = remember(playCorner) { AnimatedCornerShape(playCorner) }
-    val iconSize = if (isCompact) 20.dp else 32.dp
+    val iconSize = if (isCompact) 20.dp else if (iosPlain) 36.dp else 32.dp
     val loadingText = stringResource(Res.string.loading)
 
     val gap = if (isCompact) 6.dp else 8.dp
@@ -442,7 +445,18 @@ fun PlayerPrimaryControls(
                         .pointerHoverIcon(PointerIcon.Hand)
                         .tvFocusHighlight(sideShape, scale = 1f)
                         .playerControlBlend()
-                        .then(if (useGlassSideControls) Modifier.liquidGlass(shape = sideShape, tintAlpha = 0.45f, blur = false) else Modifier)
+                        .then(
+                            if (iosPlain) {
+                                Modifier.graphicsLayer {
+                                    val s = if (isPrevPressed) 0.86f else 1f
+                                    scaleX = s
+                                    scaleY = s
+                                }
+                            } else {
+                                Modifier
+                            },
+                        )
+                        .then(if (useGlassSideControls && !iosPlain) Modifier.liquidGlass(shape = sideShape, tintAlpha = 0.45f, blur = false) else Modifier)
                         .episodeLongPress(onSkipPrevious != null, forward = false, action = onLongSkipPrevious),
             ) {
                 Icon(IosTabIcons.SkipPreviousFill, previousText, modifier = Modifier.size(iconSize))
@@ -479,7 +493,18 @@ fun PlayerPrimaryControls(
                         .pointerHoverIcon(PointerIcon.Hand)
                         .tvFocusHighlight(playShape, scale = 1f, color = centerButtonContentColor)
                         .then(
-                            if (circularCenter && !usesAdaptiveMonochromePlayerControls()) {
+                            if (iosPlain) {
+                                Modifier.graphicsLayer {
+                                    val s = if (isPlayPausePressed) 0.9f else 1f
+                                    scaleX = s
+                                    scaleY = s
+                                }
+                            } else {
+                                Modifier
+                            },
+                        )
+                        .then(
+                            if (circularCenter && !iosPlain && !usesAdaptiveMonochromePlayerControls()) {
                                 Modifier.liquidGlass(shape = playShape, tintAlpha = 0.3f, blur = false)
                             } else {
                                 Modifier
@@ -516,7 +541,7 @@ fun PlayerPrimaryControls(
                         modifier =
                             Modifier
                                 .padding(horizontal = if (isCompact) 0.dp else 8.dp)
-                                .size(if (isCompact) 20.dp else 44.dp),
+                                .size(if (isCompact) 20.dp else if (iosPlain) 54.dp else 44.dp),
                     )
                 }
             }
@@ -545,7 +570,18 @@ fun PlayerPrimaryControls(
                         .pointerHoverIcon(PointerIcon.Hand)
                         .tvFocusHighlight(sideShape, scale = 1f)
                         .playerControlBlend()
-                        .then(if (useGlassSideControls) Modifier.liquidGlass(shape = sideShape, tintAlpha = 0.45f, blur = false) else Modifier)
+                        .then(
+                            if (iosPlain) {
+                                Modifier.graphicsLayer {
+                                    val s = if (isNextPressed) 0.86f else 1f
+                                    scaleX = s
+                                    scaleY = s
+                                }
+                            } else {
+                                Modifier
+                            },
+                        )
+                        .then(if (useGlassSideControls && !iosPlain) Modifier.liquidGlass(shape = sideShape, tintAlpha = 0.45f, blur = false) else Modifier)
                         .episodeLongPress(onSkipNext != null, forward = true, action = onLongSkipNext),
             ) {
                 Icon(IosTabIcons.SkipNextFill, nextText, modifier = Modifier.size(iconSize))

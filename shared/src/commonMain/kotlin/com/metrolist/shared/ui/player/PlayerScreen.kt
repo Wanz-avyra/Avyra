@@ -2802,7 +2802,12 @@ fun PlayerScreen(
                                                             } else {
                                                                 MaterialTheme.typography.titleLarge
                                                             },
-                                                        fontWeight = FontWeight.Bold,
+                                                        fontWeight =
+                                                            if (usesCanvasThumbnail || compactLyrics) {
+                                                                FontWeight.Bold
+                                                            } else {
+                                                                FontWeight.SemiBold
+                                                            },
                                                         color = textBackgroundColor,
                                                         maxLines = if (compactLyrics) 2 else 1,
                                                         softWrap = compactLyrics,
@@ -3109,6 +3114,7 @@ fun PlayerScreen(
                                                             modifier =
                                                                 Modifier
                                                                     .size(48.dp)
+                                                                    .clip(CircleShape)
                                                                     .clickable {
                                                                         hapticManager.perform(HapticEvent.PRESS)
                                                                         openQueueSheet()
@@ -3156,6 +3162,7 @@ fun PlayerScreen(
                                                             viewModel.nextTrack()
                                                         },
                                                         showLabels = true,
+                                                        iosPlain = true,
                                                         sideButtonContainerColor = Color.Transparent,
                                                         sideButtonContentColor = sideButtonContentColor,
                                                         centerButtonContainerColor = Color.Transparent,
@@ -3171,7 +3178,6 @@ fun PlayerScreen(
                                                             Modifier
                                                                 .size(48.dp)
                                                                 .clip(CircleShape)
-                                                                .background(Color(0xFFCDD39B))
                                                                 .clickable {
                                                                     hapticManager.perform(HapticEvent.PRESS)
                                                                     showSoundSheet = true
@@ -3181,8 +3187,8 @@ fun PlayerScreen(
                                                         Icon(
                                                             IosTabIcons.SlidersHorizontal,
                                                             stringResource(Res.string.sound_sheet_title),
-                                                            tint = Color(0xFF23281A),
-                                                            modifier = Modifier.size(24.dp),
+                                                            tint = playerControlContentColor(),
+                                                            modifier = Modifier.size(26.dp),
                                                         )
                                                     }
                                                     }

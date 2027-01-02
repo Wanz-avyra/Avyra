@@ -7,7 +7,6 @@
 
 package com.metrolist.shared.ui.player
 
-import com.metrolist.shared.ui.components.liquidGlass
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -21,12 +20,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
@@ -74,7 +72,6 @@ import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.utils.Logger
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import com.metrolist.shared.ui.components.GlassIconButton
 import com.metrolist.shared.ui.icons.IosTabIcons
 
 @Composable
@@ -169,27 +166,25 @@ internal fun PlayerBottomControls(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (onCollapse != null) {
-                FilledTonalIconButton(
-                    onClick = {
-                        hapticManager.perform(HapticEvent.PRESS)
-                        onCollapse()
-                    },
-                    shapes = IconButtonDefaults.shapes(shape = RoundedCornerShape(14.dp)),
+                Box(
                     modifier =
                         Modifier
                             .size(touchTarget)
-                            .liquidGlass(RoundedCornerShape(14.dp), tintAlpha = 0.55f)
-                            .focusedPlayerBorder(RoundedCornerShape(14.dp)),
-                    colors =
-                        IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = Color.Transparent,
-                            contentColor = playerControlContentColor(),
-                        ),
+                            .clip(CircleShape)
+                            .clickable(
+                                role = Role.Button,
+                                onClick = {
+                                    hapticManager.perform(HapticEvent.PRESS)
+                                    onCollapse()
+                                },
+                            ).focusedPlayerBorder(CircleShape),
+                    contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         IosTabIcons.ChevronDown,
                         contentDescription = stringResource(Res.string.collapse),
-                        modifier = Modifier.size(24.dp),
+                        tint = playerControlContentColor(),
+                        modifier = Modifier.size(26.dp),
                     )
                 }
             }
@@ -259,6 +254,7 @@ internal fun PlayerBottomControls(
                     isVideoActive = isVideoActive,
                     isVideoEnabled = isVideoEnabled,
                     touchTarget = touchTarget,
+                    iosPlain = true,
                 )
             }
 
@@ -267,16 +263,24 @@ internal fun PlayerBottomControls(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 if (isListenTogetherGuest) {
-                    GlassIconButton(
-                        onClick = {
-                            hapticManager.perform(HapticEvent.PRESS)
-                            if (volume > 0.01f) {
-                                playerConnection?.setVolume(0f)
-                            } else {
-                                playerConnection?.setVolume(lastAudibleVolume.coerceAtLeast(0.25f))
-                            }
-                        },
-                        modifier = Modifier.size(touchTarget)) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .size(touchTarget)
+                                .clip(CircleShape)
+                                .clickable(
+                                    role = Role.Button,
+                                    onClick = {
+                                        hapticManager.perform(HapticEvent.PRESS)
+                                        if (volume > 0.01f) {
+                                            playerConnection?.setVolume(0f)
+                                        } else {
+                                            playerConnection?.setVolume(lastAudibleVolume.coerceAtLeast(0.25f))
+                                        }
+                                    },
+                                ),
+                        contentAlignment = Alignment.Center,
+                    ) {
                         Icon(
                             imageVector =
                                 if (volume > 0.01f) {
@@ -285,34 +289,32 @@ internal fun PlayerBottomControls(
                                     IosTabIcons.VolumeOff
                                 },
                             contentDescription = stringResource(if (volume > 0.01f) Res.string.mute else Res.string.unmute),
-                            modifier = Modifier.size(22.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(24.dp),
+                            tint = playerControlContentColor(),
                         )
                     }
                 }
 
-                FilledTonalIconButton(
-                    onClick = {
-                        hapticManager.perform(HapticEvent.PRESS)
-                        onShowPlayerMenu()
-                    },
-                    shapes = IconButtonDefaults.shapes(shape = RoundedCornerShape(14.dp)),
+                Box(
                     modifier =
                         Modifier
                             .size(touchTarget)
-                            .liquidGlass(RoundedCornerShape(14.dp), tintAlpha = 0.55f)
-                            .focusedPlayerBorder(RoundedCornerShape(14.dp))
+                            .clip(CircleShape)
+                            .clickable(
+                                role = Role.Button,
+                                onClick = {
+                                    hapticManager.perform(HapticEvent.PRESS)
+                                    onShowPlayerMenu()
+                                },
+                            ).focusedPlayerBorder(CircleShape)
                             .navigationPopupSource(),
-                    colors =
-                        IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = Color.Transparent,
-                            contentColor = playerControlContentColor(),
-                        ),
+                    contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         IosTabIcons.Ellipsis,
                         contentDescription = stringResource(Res.string.more_options),
-                        modifier = Modifier.size(24.dp),
+                        tint = playerControlContentColor(),
+                        modifier = Modifier.size(26.dp),
                     )
                 }
             }

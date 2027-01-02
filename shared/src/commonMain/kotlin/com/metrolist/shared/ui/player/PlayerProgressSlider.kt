@@ -222,6 +222,7 @@ internal fun PlayerProgressSlider(
             isPlaying = isPlaying && !isPlaybackLoading,
             bufferedFraction = if (isLive) 1f else bufferedProgress,
             animate = active,
+            iosPlain = true,
             colors =
                 if (isLive) {
                     val activeColor = MaterialTheme.colorScheme.primary
