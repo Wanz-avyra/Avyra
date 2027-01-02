@@ -910,7 +910,15 @@ fun MetrolistApp(
         val navigationBottomInset =
             when {
                 !hasBottomNavigation -> 0.dp
-                useFloatingNavBar -> maxOf(floatingNavBarHeight, floatingNavBarOccupiedFloor)
+                // No pill on this page (detail/settings pages, search results): collapse
+                // the inset so the mini player docks to the safe area instead of hovering
+                // at pill height with content showing through underneath it.
+                useFloatingNavBar ->
+                    if (shouldShowNavigationBar) {
+                        maxOf(floatingNavBarHeight, floatingNavBarOccupiedFloor)
+                    } else {
+                        0.dp
+                    }
                 else -> navigationBarContentInset
             }
         val contentNavigationBottomInset =
@@ -933,6 +941,8 @@ fun MetrolistApp(
         val miniPlayerInsets by
             remember(
                 shouldRenderMiniPlayer,
+                shouldShowNavigationBar,
+                floatingNavBarHeight,
                 safeBottomPadding,
                 navigationBarBottomPadding,
                 navigationConsumesSpace,
