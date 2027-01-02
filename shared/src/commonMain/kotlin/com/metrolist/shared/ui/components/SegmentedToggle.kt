@@ -2,6 +2,7 @@ package com.metrolist.shared.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,6 +15,8 @@ import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -30,8 +33,12 @@ fun SegmentedToggle(
         modifier = modifier.fillMaxWidth(),
         contentAlignment = Alignment.Center,
     ) {
+        // Fill the available width and share it equally: with long labels (e.g. the lockscreen
+        // editor's "Ikuti gaya" / "huruf kecil") a wrap-content row overflows the screen and
+        // clips the last pill. Equal weights + tight padding + one-line ellipsized text keep
+        // every segment inside the row at any label length or font scale.
         Row(
-            modifier = Modifier.height(48.dp),
+            modifier = Modifier.fillMaxWidth().height(48.dp),
             horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
         ) {
             labels.forEachIndexed { index, label ->
@@ -44,10 +51,15 @@ fun SegmentedToggle(
                 GlassToggleButton(
                     checked = selectedIndex == index,
                     onCheckedChange = { onSelected(index) },
-                    modifier = Modifier.fillMaxHeight()) {
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                ) {
                     Text(
                         text = label,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center,
                     )
                 }
             }
