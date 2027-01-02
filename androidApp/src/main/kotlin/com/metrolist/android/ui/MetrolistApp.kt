@@ -899,11 +899,14 @@ fun MetrolistApp(
             }
         val hiddenMiniPlayerBottomOffset = safeBottomPadding + miniPlayerBottomSpacing
         // The navigation inset is constant while scrolling; the bar never shrinks or hides.
-        // Floor for the floating bar's occupied height: the pill is 64dp plus 6dp vertical padding
-        // on each side. The scaffold reports the measured height, but if that callback has not run
-        // (or reports zero), the mini player would sink behind the bar; the floor keeps the mini
-        // player above the pill at all times.
-        val floatingNavBarOccupiedFloor = safeBottomPadding + 76.dp
+        // Floor for the floating bar's occupied height: the Kyant pill tray is 52dp plus 4dp
+        // vertical padding on each side (FloatingNavigationBar's Row), i.e. 60dp total. The
+        // scaffold reports the measured height (which already includes the bottom window
+        // inset), but if that callback has not run (or reports zero), the mini player would
+        // sink behind the bar; the floor keeps it above the pill at all times. This must track
+        // the pill's real metrics: at the old 76dp floor (64dp pill + 6dp padding) the mini
+        // player docked a visible 16dp too high above the 52dp pill and looked adrift.
+        val floatingNavBarOccupiedFloor = safeBottomPadding + 60.dp
         val navigationBottomInset =
             when {
                 !hasBottomNavigation -> 0.dp
