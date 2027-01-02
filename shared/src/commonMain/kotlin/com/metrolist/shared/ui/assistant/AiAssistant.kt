@@ -7,7 +7,6 @@ package com.metrolist.shared.ui.assistant
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
@@ -173,6 +172,8 @@ import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.ui.components.GlassButton
 import com.metrolist.shared.ui.icons.IosTabIcons
 import com.metrolist.shared.ui.components.IosEasingStandard
+import com.metrolist.shared.ui.components.IosEasingEnter
+import com.metrolist.shared.ui.components.IosEasingExit
 import com.metrolist.shared.ui.components.IosActivityIndicator
 
 /** What Avy is doing right now; drives his expression, mouth, gaze and gestures. */
@@ -189,12 +190,12 @@ enum class AiAssistantPersonaState {
  * robot drawn in code — docked above the mini player / navigation bar. Tapping
  * it grows the chat page smoothly out of the bubble corner. Avy reacts while
  * answering — thinking glances, a talking LED mouth during the typewriter
- * reveal, a happy bounce afterwards — and he waves when you tap him.
+ * reveal, a happy bounce afterwards — and he does an excited hop when you tap him.
  *
  * Drop it into the top-level shell Box and give it the shell's floating
  * actions bottom inset so the bubble clears the mini player and nav bar.
  */
-// Obsidian Liquid Glass x Emerald palette for the redesigned Avyra AI Orb & Chat
+// Obsidian Liquid Glass x Emerald palette for Avy, the Avyra AI mascot & chat
 private val AiObsidian = Color(0xFF050506)
 private val AiSurface = Color(0xFF0D0E11)
 private val AiGlass = Color(0xFF141418).copy(alpha = 0.88f)
@@ -403,7 +404,7 @@ fun AiAssistantHost(
         )
 
     Box(modifier = modifier.fillMaxSize()) {
-        // --- Floating Obsidian Liquid Glass × Gold AI Orb -------------------------
+        // --- Floating Avy mascot bubble ------------------------------------------
         AnimatedVisibility(
             visible = bubbleVisible && !open,
             enter = fadeIn(tween(200, easing = IosEasingStandard)) + scaleIn(animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f), initialScale = 0.6f),
@@ -558,13 +559,6 @@ private fun AiAssistantBubble(
             animationSpec = infiniteRepeatable(tween(2200, easing = IosEasingStandard), RepeatMode.Reverse),
             label = "aiOrbFloatY",
         )
-    val ringDegState =
-        orbTransition?.animateFloat(
-            initialValue = 0f,
-            targetValue = 360f,
-            animationSpec = infiniteRepeatable(tween(if (personaState == AiAssistantPersonaState.Thinking) 1800 else 6500, easing = LinearEasing), RepeatMode.Restart),
-            label = "aiOrbRingDeg",
-        )
     val haloState =
         orbTransition?.animateFloat(
             initialValue = 1f,
@@ -581,7 +575,6 @@ private fun AiAssistantBubble(
             label = "aiOrbPress",
         )
     val floatY = floatYState?.value ?: 0f
-    val ringDeg = ringDegState?.value ?: 25f
     val haloScale = haloState?.value ?: 1.08f
 
     Box(
@@ -606,57 +599,23 @@ private fun AiAssistantBubble(
                         CircleShape,
                     ),
         )
-        // Main circular Obsidian Liquid Glass AI Orb
+        // Avy himself fills the bubble — no dark orb disc behind him
         Box(
             modifier =
                 Modifier
                     .fillMaxSize()
+                    .padding(1.dp)
                     .graphicsLayer {
                         scaleX = pulse.value * pressScale
                         scaleY = pulse.value * pressScale
                         translationY = floatY
-                    }.shadow(14.dp, CircleShape, ambientColor = AiGold.copy(alpha = 0.4f), spotColor = Color.Black)
-                    .clip(CircleShape)
-                    .background(
-                        Brush.radialGradient(
-                            0f to Color(0xFF202638),
-                            0.58f to Color(0xFF0E121B),
-                            1f to Color(0xFF07090F),
-                        ),
-                    ).clickable(interactionSource = interactionSource, role = Role.Button, onClick = onClick)
+                    }.clickable(interactionSource = interactionSource, role = Role.Button, onClick = onClick)
                     .semantics { contentDescription = openDescription },
             contentAlignment = Alignment.Center,
         ) {
-            // Rotating liquid-glass gold-to-ice sweep rim
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                withTransform({ rotate(ringDeg) }) {
-                    drawCircle(
-                        brush =
-                            Brush.sweepGradient(
-                                0f to AiGold,
-                                0.25f to Color.White.copy(alpha = 0.85f),
-                                0.50f to AiIce.copy(alpha = 0.8f),
-                                0.75f to AiGoldDeep.copy(alpha = 0.45f),
-                                1f to AiGold,
-                            ),
-                        style = Stroke(width = 1.9.dp.toPx()),
-                        radius = size.minDimension / 2f - 1.dp.toPx(),
-                    )
-                }
-                // Subtle glass highlight arc at top-left
-                drawCircle(
-                    brush =
-                        Brush.radialGradient(
-                            0f to Color.White.copy(alpha = 0.22f),
-                            0.6f to Color.Transparent,
-                            center = Offset(size.width * 0.30f, size.height * 0.24f),
-                            radius = size.width * 0.52f,
-                        ),
-                )
-            }
             AiAssistantPersona(
                 state = personaState,
-                modifier = Modifier.size(44.dp),
+                modifier = Modifier.fillMaxSize(),
             )
         }
         if (hasUnread) {
@@ -671,124 +630,6 @@ private fun AiAssistantBubble(
                         .border(1.8.dp, AiObsidian, CircleShape),
             )
         }
-    }
-}
-
-/**
- * Custom celestial Avyra AI sparkle emblem rendered crisply in [Canvas]:
- * a glowing 4-point star flanked by two micro-sparkles, morphing smoothly
- * for Idle, Thinking, Speaking (mini soundwave bars), Happy, and Error.
- */
-@Composable
-private fun AiOrbEmblem(
-    state: AiAssistantPersonaState,
-    modifier: Modifier = Modifier,
-) {
-    // Paused while a page slides (same gate as the bubble): a static emblem beats a Canvas
-    // redraw loop running underneath a page transition.
-    val navigating = LocalNavigationBusy.current
-    val transition = if (navigating) null else rememberInfiniteTransition(label = "aiOrbEmblem")
-    val phaseState =
-        transition?.animateFloat(
-            initialValue = 0f,
-            targetValue = twoPiFloat(),
-            animationSpec = infiniteRepeatable(tween(2400, easing = LinearEasing), RepeatMode.Restart),
-            label = "aiOrbEmblemPhase",
-        )
-    val phase = phaseState?.value ?: 0f
-    val accent =
-        when (state) {
-            AiAssistantPersonaState.Error -> AiError
-            AiAssistantPersonaState.Happy -> AiEmerald
-            else -> AiGoldBright
-        }
-    val secondary =
-        when (state) {
-            AiAssistantPersonaState.Error -> AiError.copy(alpha = 0.7f)
-            else -> AiIce
-        }
-
-    Canvas(modifier = modifier) {
-        val cx = size.width / 2f
-        val cy = size.height / 2f
-        val unit = min(size.width, size.height)
-
-        if (state == AiAssistantPersonaState.Speaking) {
-            // Animated 5-bar gold equalizer wave while replying
-            val barW = unit * 0.095f
-            val gap = unit * 0.075f
-            val totalW = 5 * barW + 4 * gap
-            val startX = cx - totalW / 2f
-            for (i in 0 until 5) {
-                val amp = 0.24f + 0.56f * abs(sin(phase * 2.2f + i * 0.75f))
-                val h = unit * amp
-                val x = startX + i * (barW + gap)
-                drawRoundRect(
-                    brush = Brush.verticalGradient(listOf(Color.White, accent)),
-                    topLeft = Offset(x, cy - h / 2f),
-                    size = Size(barW, h),
-                    cornerRadius = CornerRadius(barW / 2f, barW / 2f),
-                )
-            }
-            return@Canvas
-        }
-
-        // Main celestial 4-point star
-        val breathe =
-            when (state) {
-                AiAssistantPersonaState.Thinking -> 0.88f + 0.16f * abs(sin(phase * 1.8f))
-                AiAssistantPersonaState.Happy -> 1.06f + 0.06f * sin(phase * 2f)
-                else -> 0.96f + 0.05f * sin(phase)
-            }
-        val spin =
-            when (state) {
-                AiAssistantPersonaState.Thinking -> (phase / twoPiFloat()) * 180f
-                else -> sin(phase * 0.5f) * 6f
-            }
-        val rOuter = unit * 0.40f * breathe
-        val rInner = rOuter * 0.28f
-
-        fun drawStar(
-            center: Offset,
-            outer: Float,
-            inner: Float,
-            brush: Brush,
-        ) {
-            val path =
-                Path().apply {
-                    moveTo(center.x, center.y - outer)
-                    quadraticTo(center.x + inner * 0.65f, center.y - inner * 0.65f, center.x + outer, center.y)
-                    quadraticTo(center.x + inner * 0.65f, center.y + inner * 0.65f, center.x, center.y + outer)
-                    quadraticTo(center.x - inner * 0.65f, center.y + inner * 0.65f, center.x - outer, center.y)
-                    quadraticTo(center.x - inner * 0.65f, center.y - inner * 0.65f, center.x, center.y - outer)
-                    close()
-                }
-            drawPath(path, brush = brush)
-        }
-
-        withTransform({ rotate(spin, Offset(cx, cy)) }) {
-            drawStar(
-                center = Offset(cx, cy),
-                outer = rOuter,
-                inner = rInner,
-                brush = Brush.linearGradient(listOf(Color.White, accent, AiGoldDeep)),
-            )
-        }
-        // Top-right micro sparkle
-        val twinkle = 0.55f + 0.45f * abs(sin(phase * 1.5f + 0.7f))
-        drawStar(
-            center = Offset(cx + unit * 0.29f, cy - unit * 0.27f),
-            outer = unit * 0.13f * twinkle,
-            inner = unit * 0.04f * twinkle,
-            brush = Brush.linearGradient(listOf(Color.White, secondary)),
-        )
-        // Bottom-left tiny dot glint
-        val glintAlpha = 0.45f + 0.55f * abs(cos(phase * 1.2f))
-        drawCircle(
-            color = secondary.copy(alpha = glintAlpha),
-            radius = unit * 0.045f,
-            center = Offset(cx - unit * 0.29f, cy + unit * 0.27f),
-        )
     }
 }
 
@@ -921,26 +762,17 @@ private fun AiAssistantChatPage(
                             contentDescription = stringResource(Res.string.back),
                             onClick = onClose,
                         )
-                        Box(
+                        AiAssistantPersona(
+                            state = personaState,
+                            waveSignal = waveSignal,
                             modifier =
                                 Modifier
-                                    .size(40.dp)
-                                    .clip(CircleShape)
-                                    .background(
-                                        Brush.radialGradient(listOf(Color(0xFF202638), Color(0xFF0A0D14))),
-                                    ).border(1.2.dp, AiGoldBorder, CircleShape)
+                                    .size(42.dp)
                                     .clickable {
                                         waveSignal++
                                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                     }.semantics { contentDescription = "Avyra AI" },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            AiAssistantPersona(
-                                state = personaState,
-                                waveSignal = waveSignal,
-                                modifier = Modifier.size(34.dp),
-                            )
-                        }
+                        )
                         Column(modifier = Modifier.weight(1f)) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
@@ -1027,7 +859,7 @@ private fun AiAssistantChatPage(
                     }
                 }
 
-                // --- Messages or Celestial Hero Empty State --------------------------
+                // --- Messages or Avy Hero Empty State --------------------------
                 Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                     if (messages.isEmpty()) {
                         AiAssistantHeroEmptyState(
@@ -1282,16 +1114,9 @@ private fun AiAssistantHeroEmptyState(
     onAvatarTap: () -> Unit,
     onPickPrompt: (String) -> Unit,
 ) {
-    val ringTransition = rememberInfiniteTransition(label = "heroOrb")
-    val ringDeg by
-        ringTransition.animateFloat(
-            initialValue = 0f,
-            targetValue = 360f,
-            animationSpec = infiniteRepeatable(tween(11_000, easing = LinearEasing), RepeatMode.Restart),
-            label = "heroOrbDeg",
-        )
+    val glowTransition = rememberInfiniteTransition(label = "heroGlow")
     val glowPulse by
-        ringTransition.animateFloat(
+        glowTransition.animateFloat(
             initialValue = 0.95f,
             targetValue = 1.07f,
             animationSpec = infiniteRepeatable(tween(2_200, easing = IosEasingStandard), RepeatMode.Reverse),
@@ -1305,7 +1130,7 @@ private fun AiAssistantHeroEmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        // Large Celestial Obsidian-Gold AI Orb Hero with interactive Avy robot
+        // Big Avy on his glow stage — tap him and he hops.
         Box(
             modifier =
                 Modifier
@@ -1319,56 +1144,18 @@ private fun AiAssistantHeroEmptyState(
                 drawCircle(
                     brush =
                         Brush.radialGradient(
-                            0f to AiGold.copy(alpha = 0.28f),
-                            0.6f to AiIce.copy(alpha = 0.12f),
+                            0f to AiGold.copy(alpha = 0.26f),
+                            0.6f to AiGoldBright.copy(alpha = 0.10f),
                             1f to Color.Transparent,
                         ),
                     radius = r * glowPulse,
                 )
-                withTransform({ rotate(ringDeg) }) {
-                    drawArc(
-                        color = AiGold.copy(alpha = 0.58f),
-                        startAngle = 0f,
-                        sweepAngle = 115f,
-                        useCenter = false,
-                        topLeft = Offset(size.width * 0.06f, size.height * 0.06f),
-                        size = Size(size.width * 0.88f, size.height * 0.88f),
-                        style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round),
-                    )
-                }
-                withTransform({ rotate(-ringDeg * 1.3f) }) {
-                    drawArc(
-                        color = AiIce.copy(alpha = 0.42f),
-                        startAngle = 180f,
-                        sweepAngle = 95f,
-                        useCenter = false,
-                        topLeft = Offset(size.width * 0.0f, size.height * 0.0f),
-                        size = size,
-                        style = Stroke(width = 1.2.dp.toPx(), cap = StrokeCap.Round),
-                    )
-                }
             }
-            Box(
-                modifier =
-                    Modifier
-                        .size(104.dp)
-                        .shadow(18.dp, CircleShape, ambientColor = AiGold.copy(alpha = 0.45f))
-                        .clip(CircleShape)
-                        .background(
-                            Brush.radialGradient(
-                                0f to Color(0xFF252C40),
-                                0.62f to Color(0xFF0E121B),
-                                1f to Color(0xFF06080D),
-                            ),
-                        ).border(1.4.dp, AiGoldBorder, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                AiAssistantPersona(
-                    state = personaState,
-                    waveSignal = waveSignal,
-                    modifier = Modifier.size(84.dp),
-                )
-            }
+            AiAssistantPersona(
+                state = personaState,
+                waveSignal = waveSignal,
+                modifier = Modifier.size(124.dp),
+            )
         }
         Spacer(Modifier.height(18.dp))
         Text(
@@ -1515,21 +1302,10 @@ private fun AiAssistantBubbleMessage(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.Top,
         ) {
-            Box(
-                modifier =
-                    Modifier
-                        .padding(top = 4.dp)
-                        .size(30.dp)
-                        .clip(CircleShape)
-                        .background(Brush.radialGradient(listOf(Color(0xFF202638), Color(0xFF0A0D14))))
-                        .border(1.dp, AiGoldBorder, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                AiAssistantPersona(
-                    state = personaState,
-                    modifier = Modifier.size(26.dp),
-                )
-            }
+            AiAssistantPersona(
+                state = personaState,
+                modifier = Modifier.padding(top = 4.dp).size(30.dp),
+            )
             Column(
                 modifier = Modifier.widthIn(max = 316.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -1746,20 +1522,10 @@ private fun AiAssistantThinkingBubble() {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.Bottom,
     ) {
-        Box(
-            modifier =
-                Modifier
-                    .size(30.dp)
-                    .clip(CircleShape)
-                    .background(Brush.radialGradient(listOf(Color(0xFF202638), Color(0xFF0A0D14))))
-                    .border(1.dp, AiGoldBorder, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            AiAssistantPersona(
-                state = AiAssistantPersonaState.Thinking,
-                modifier = Modifier.size(26.dp),
-            )
-        }
+        AiAssistantPersona(
+            state = AiAssistantPersonaState.Thinking,
+            modifier = Modifier.size(30.dp),
+        )
         Box(
             modifier =
                 Modifier
@@ -1888,16 +1654,17 @@ private fun AiAssistantQuickPrompts(
 }
 
 /**
- * Avy, the cool robot pal behind Avyra AI — drawn in [Canvas] so the floating
- * bubble, the header, the hero stage and the message avatars all share the same
- * living robot: pearl-white shell, dark glass face screen, glowing LED eyes and
- * mouth, pulsing antenna orb and a glowing chest core. Idle: soft bob, blinking
- * LED eyes wandering around, gentle smile, breathing cheek lights. Thinking:
- * eyes glance up and around, antenna spins up, small pulsing dot mouth, head
- * tilts. Speaking: LED equalizer mouth dancing to the typewriter rhythm.
- * Happy: arc eyes and a big LED grin. Error: dim orange droopy eyes, wavy flat
- * mouth, red antenna, small head droop. Tapping him (see [waveSignal]) raises
- * his right arm and waves.
+ * Avy, the Avyra AI mascot — a big-headed little robot drawn in [Canvas] so the
+ * floating bubble, the chat header, the hero stage and the tiny message avatars
+ * all share the same face: dark obsidian-glass head with an emerald rim, ear
+ * pods, a pulsing antenna orb, and an oversized LED face (big pill eyes, smile)
+ * on a dark glass screen. Idle: gentle bob, blinking eyes glancing around, soft
+ * smile. Thinking: eyes glance up and about, head tilts, tiny pulsing dot
+ * mouth. Speaking: LED equalizer mouth dancing to the typewriter rhythm.
+ * Happy: arc eyes and a big filled grin. Error: droopy worried eyes, wavy
+ * mouth, red antenna, small head droop. Tapping him (see [waveSignal]) sends
+ * him into an excited hop-and-wiggle. The face is deliberately huge — at 30.dp
+ * avatar size the eyes and mouth stay readable.
  */
 @Composable
 fun AiAssistantPersona(
@@ -1905,10 +1672,6 @@ fun AiAssistantPersona(
     modifier: Modifier = Modifier,
     waveSignal: Int = 0,
 ) {
-    val primary = MaterialTheme.colorScheme.primary
-    val tertiary = MaterialTheme.colorScheme.tertiary
-    val errorColor = MaterialTheme.colorScheme.error
-
     var seconds by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) {
         val start = withFrameNanos { it }
@@ -1935,18 +1698,16 @@ fun AiAssistantPersona(
         val t = seconds
         val wave = waveAnim.value
         val twoPi = (PI * 2).toFloat()
+        val cx = w * 0.5f
 
-        val shellLight = Color(0xFFFFFFFF)
-        val shellMid = Color(0xFFE4EAF4)
-        val shellDark = Color(0xFFAEBdd2)
-        val metal = Color(0xFF8494AD)
-        val jointDark = Color(0xFF2A3446)
-        val screenTop = Color(0xFF1C2739)
-        val screenBottom = Color(0xFF0A0F1A)
-        val ledCyan = Color(0xFF6FE3FF)
-        val ledPink = Color(0xFFFF9DB8)
+        val shellTop = Color(0xFF2B3448)
+        val shellMid = Color(0xFF161D2C)
+        val shellBottom = Color(0xFF090D16)
+        val podDark = Color(0xFF39445C)
+        val led = if (state == AiAssistantPersonaState.Error) AiError else AiGoldBright
+        val ledDeep = if (state == AiAssistantPersonaState.Error) AiError.copy(alpha = 0.65f) else AiGoldDeep
 
-        // Bobbing / breathing rhythm per state (periods in seconds).
+        // Bobbing rhythm per state (periods in seconds), plus the tap hop.
         val bobPeriod =
             when (state) {
                 AiAssistantPersonaState.Speaking -> 1.15f
@@ -1964,22 +1725,20 @@ fun AiAssistantPersona(
                 else -> 0.009f
             }
         val bob = sin(t * twoPi / bobPeriod) * h * bobAmp
-        val droop =
-            if (state == AiAssistantPersonaState.Error) {
-                h * 0.012f
-            } else {
-                0f
-            }
+        val hop = -abs(sin(t * twoPi / 0.42f)) * h * 0.030f * wave
+        val droop = if (state == AiAssistantPersonaState.Error) h * 0.014f else 0f
         val tilt =
-            when (state) {
-                AiAssistantPersonaState.Thinking -> sin(t * twoPi / 3.1f) * 2.6f
-                AiAssistantPersonaState.Happy -> sin(t * twoPi / 1.2f) * 1.6f
-                AiAssistantPersonaState.Speaking -> sin(t * twoPi / 1.7f) * 0.8f
-                AiAssistantPersonaState.Error -> -2.2f
-                else -> sin(t * twoPi / 5.2f) * 0.6f
-            }
+            (
+                when (state) {
+                    AiAssistantPersonaState.Thinking -> sin(t * twoPi / 3.1f) * 2.6f
+                    AiAssistantPersonaState.Happy -> sin(t * twoPi / 1.2f) * 1.6f
+                    AiAssistantPersonaState.Speaking -> sin(t * twoPi / 1.7f) * 0.8f
+                    AiAssistantPersonaState.Error -> -2.2f
+                    else -> sin(t * twoPi / 5.2f) * 0.6f
+                }
+            ) + sin(t * twoPi / 0.30f) * 5f * wave
 
-        // Brand glow behind the head while he works.
+        // Ambient emerald glow behind the head while he works.
         if (state == AiAssistantPersonaState.Thinking || state == AiAssistantPersonaState.Speaking) {
             val glowPulse = 0.5f + 0.5f * sin(t * twoPi / 1.5f)
             drawCircle(
@@ -1987,236 +1746,53 @@ fun AiAssistantPersona(
                     Brush.radialGradient(
                         colors =
                             listOf(
-                                tertiary.copy(alpha = 0.16f + 0.09f * glowPulse),
+                                AiGoldBright.copy(alpha = 0.14f + 0.08f * glowPulse),
                                 Color.Transparent,
                             ),
-                        center = Offset(w * 0.5f, h * 0.44f),
-                        radius = w * 0.60f,
+                        center = Offset(cx, h * 0.52f),
+                        radius = w * 0.62f,
                     ),
-                radius = w * 0.60f,
-                center = Offset(w * 0.5f, h * 0.44f),
+                radius = w * 0.62f,
+                center = Offset(cx, h * 0.52f),
             )
         }
 
-        // Ground shadow.
+        // Soft shadow under the chin.
         drawOval(
-            color = Color.Black.copy(alpha = 0.15f),
-            topLeft = Offset(w * 0.27f, h * 0.93f),
-            size = Size(w * 0.46f, h * 0.055f),
+            color = Color.Black.copy(alpha = 0.18f),
+            topLeft = Offset(w * 0.30f, h * 0.925f),
+            size = Size(w * 0.40f, h * 0.045f),
         )
 
         withTransform({
-            translate(left = w * 0.5f, top = h * 0.60f)
-            rotate(degrees = tilt, pivot = Offset(0f, h * 0.16f))
-            translate(left = -w * 0.5f, top = -h * 0.60f + bob + droop)
+            translate(left = cx, top = h * 0.55f)
+            rotate(degrees = tilt, pivot = Offset(0f, 0f))
+            translate(left = -cx, top = -h * 0.55f + bob + droop + hop)
         }) {
-            // ---- Waving right arm (behind the torso) -----------------------------------
-            val shoulder = Offset(w * 0.755f, h * 0.74f)
-            val restAngle = -16f
-            val raisedAngle = -132f + sin(t * twoPi / 0.30f) * 14f
-            val armAngle = restAngle + (raisedAngle - restAngle) * wave
-            withTransform({
-                translate(left = shoulder.x, top = shoulder.y)
-                rotate(degrees = armAngle, pivot = Offset(0f, 0f))
-            }) {
-                // Upper arm
-                drawLine(
-                    color = metal,
-                    start = Offset(0f, 0f),
-                    end = Offset(0f, h * 0.13f),
-                    strokeWidth = w * 0.068f,
-                    cap = StrokeCap.Round,
-                )
-                drawCircle(color = shellMid, radius = w * 0.038f, center = Offset(0f, h * 0.13f))
-                // Forearm
-                drawLine(
-                    color = shellMid,
-                    start = Offset(0f, h * 0.13f),
-                    end = Offset(0f, h * 0.24f),
-                    strokeWidth = w * 0.054f,
-                    cap = StrokeCap.Round,
-                )
-                // Spherical hand with three gripper fingers
-                drawCircle(color = shellLight, radius = w * 0.044f, center = Offset(0f, h * 0.262f))
-                drawCircle(
-                    color = shellDark,
-                    radius = w * 0.044f,
-                    center = Offset(0f, h * 0.262f),
-                    style = Stroke(width = w * 0.008f),
-                )
-                val fingerW = w * 0.013f
-                drawLine(metal, Offset(0f, h * 0.262f), Offset(-w * 0.026f, h * 0.306f), strokeWidth = fingerW, cap = StrokeCap.Round)
-                drawLine(metal, Offset(0f, h * 0.262f), Offset(0f, h * 0.316f), strokeWidth = fingerW, cap = StrokeCap.Round)
-                drawLine(metal, Offset(0f, h * 0.262f), Offset(w * 0.026f, h * 0.306f), strokeWidth = fingerW, cap = StrokeCap.Round)
-            }
-
-            // ---- Left arm resting beside the torso --------------------------------------
-            drawLine(
-                color = metal,
-                start = Offset(w * 0.245f, h * 0.76f),
-                end = Offset(w * 0.205f, h * 0.94f),
-                strokeWidth = w * 0.062f,
-                cap = StrokeCap.Round,
-            )
-            drawCircle(color = shellLight, radius = w * 0.040f, center = Offset(w * 0.20f, h * 0.96f))
-            drawCircle(
-                color = shellDark,
-                radius = w * 0.040f,
-                center = Offset(w * 0.20f, h * 0.96f),
-                style = Stroke(width = w * 0.007f),
-            )
-
-            // ---- Neck -------------------------------------------------------------------
-            drawRoundRect(
-                color = jointDark,
-                topLeft = Offset(w * 0.455f, h * 0.60f),
-                size = Size(w * 0.09f, h * 0.12f),
-                cornerRadius = CornerRadius(w * 0.03f, w * 0.03f),
-            )
-            drawLine(
-                color = Color.White.copy(alpha = 0.18f),
-                start = Offset(w * 0.465f, h * 0.66f),
-                end = Offset(w * 0.535f, h * 0.66f),
-                strokeWidth = w * 0.010f,
-                cap = StrokeCap.Round,
-            )
-
-            // ---- Torso shell --------------------------------------------------------------
-            drawRoundRect(
-                brush =
-                    Brush.linearGradient(
-                        colors = listOf(shellLight, shellMid, shellDark),
-                        start = Offset(0f, h * 0.66f),
-                        end = Offset(0f, h * 1.02f),
-                    ),
-                topLeft = Offset(w * 0.23f, h * 0.66f),
-                size = Size(w * 0.54f, h * 0.38f),
-                cornerRadius = CornerRadius(w * 0.14f, w * 0.14f),
-            )
-            drawRoundRect(
-                color = shellDark.copy(alpha = 0.55f),
-                topLeft = Offset(w * 0.23f, h * 0.66f),
-                size = Size(w * 0.54f, h * 0.38f),
-                cornerRadius = CornerRadius(w * 0.14f, w * 0.14f),
-                style = Stroke(width = w * 0.010f),
-            )
-            // Soft shadow where the head sits over the torso.
-            drawOval(
-                color = Color.Black.copy(alpha = 0.10f),
-                topLeft = Offset(w * 0.36f, h * 0.655f),
-                size = Size(w * 0.28f, h * 0.035f),
-            )
-
-            // ---- Chest screen with glowing core ----------------------------------------------
-            drawRoundRect(
-                brush =
-                    Brush.linearGradient(
-                        colors = listOf(screenTop, screenBottom),
-                        start = Offset(0f, h * 0.74f),
-                        end = Offset(0f, h * 0.95f),
-                    ),
-                topLeft = Offset(w * 0.365f, h * 0.74f),
-                size = Size(w * 0.27f, h * 0.205f),
-                cornerRadius = CornerRadius(w * 0.07f, w * 0.07f),
-            )
-            val corePulse = 1f + 0.14f * sin(t * twoPi / 1.6f)
-            drawCircle(
-                brush =
-                    Brush.radialGradient(
-                        colors = listOf(primary.copy(alpha = 0.45f), Color.Transparent),
-                        center = Offset(w * 0.5f, h * 0.815f),
-                        radius = w * 0.085f * corePulse,
-                    ),
-                radius = w * 0.085f * corePulse,
-                center = Offset(w * 0.5f, h * 0.815f),
-            )
-            drawCircle(
-                brush = Brush.linearGradient(listOf(primary, tertiary)),
-                radius = w * 0.045f * corePulse,
-                center = Offset(w * 0.5f, h * 0.815f),
-            )
-            drawCircle(
-                color = Color.White.copy(alpha = 0.85f),
-                radius = w * 0.016f * corePulse,
-                center = Offset(w * 0.5f - w * 0.012f, h * 0.815f - h * 0.012f),
-            )
-            // Tiny LED level row under the core.
-            for (i in -1..1) {
-                val level = 0.5f + 0.5f * sin(t * twoPi / 0.9f + i * 1.4f)
-                drawCircle(
-                    color = ledCyan.copy(alpha = 0.35f + 0.6f * level),
-                    radius = w * 0.011f,
-                    center = Offset(w * 0.5f + i * w * 0.055f, h * 0.905f),
-                )
-            }
-
-            // ---- Shoulder balls (over the arm roots) --------------------------------------------
-            listOf(w * 0.245f, w * 0.755f).forEach { sx ->
-                drawCircle(color = shellMid, radius = w * 0.055f, center = Offset(sx, h * 0.735f))
-                drawCircle(
-                    color = shellDark.copy(alpha = 0.7f),
-                    radius = w * 0.055f,
-                    center = Offset(sx, h * 0.735f),
-                    style = Stroke(width = w * 0.009f),
-                )
-                drawCircle(color = primary.copy(alpha = 0.85f), radius = w * 0.014f, center = Offset(sx, h * 0.735f))
-            }
-
-            // ---- Ear pods --------------------------------------------------------------------------
+            // ---- Ear pods (behind the head shell) -------------------------------------
             fun earPod(left: Float) {
                 drawRoundRect(
                     brush =
                         Brush.linearGradient(
-                            colors = listOf(shellLight, shellDark),
-                            start = Offset(0f, h * 0.33f),
-                            end = Offset(0f, h * 0.51f),
+                            colors = listOf(shellTop, podDark),
+                            start = Offset(0f, h * 0.40f),
+                            end = Offset(0f, h * 0.66f),
                         ),
-                    topLeft = Offset(left, h * 0.335f),
-                    size = Size(w * 0.075f, h * 0.17f),
-                    cornerRadius = CornerRadius(w * 0.035f, w * 0.035f),
+                    topLeft = Offset(left, h * 0.40f),
+                    size = Size(w * 0.11f, h * 0.26f),
+                    cornerRadius = CornerRadius(w * 0.055f, w * 0.055f),
                 )
-                drawOval(
-                    color = jointDark,
-                    topLeft = Offset(left + w * 0.016f, h * 0.385f),
-                    size = Size(w * 0.043f, h * 0.07f),
-                )
-                drawOval(
-                    color = primary.copy(alpha = 0.9f),
-                    topLeft = Offset(left + w * 0.024f, h * 0.405f),
-                    size = Size(w * 0.027f, h * 0.03f),
-                    style = Stroke(width = w * 0.009f),
+                drawRoundRect(
+                    color = led.copy(alpha = 0.85f),
+                    topLeft = Offset(left + w * 0.032f, h * 0.475f),
+                    size = Size(w * 0.046f, h * 0.11f),
+                    cornerRadius = CornerRadius(w * 0.023f, w * 0.023f),
                 )
             }
-            earPod(w * 0.175f)
-            earPod(w * 0.75f)
+            earPod(w * 0.075f)
+            earPod(w * 0.815f)
 
-            // ---- Head shell ---------------------------------------------------------------------------
-            drawRoundRect(
-                brush =
-                    Brush.linearGradient(
-                        colors = listOf(shellLight, shellMid, shellDark),
-                        start = Offset(w * 0.25f, h * 0.15f),
-                        end = Offset(w * 0.75f, h * 0.65f),
-                    ),
-                topLeft = Offset(w * 0.25f, h * 0.15f),
-                size = Size(w * 0.50f, h * 0.50f),
-                cornerRadius = CornerRadius(w * 0.17f, w * 0.17f),
-            )
-            drawRoundRect(
-                color = shellDark.copy(alpha = 0.45f),
-                topLeft = Offset(w * 0.25f, h * 0.15f),
-                size = Size(w * 0.50f, h * 0.50f),
-                cornerRadius = CornerRadius(w * 0.17f, w * 0.17f),
-                style = Stroke(width = w * 0.009f),
-            )
-            // Pearlescent sheen streak on the shell.
-            drawOval(
-                color = Color.White.copy(alpha = 0.35f),
-                topLeft = Offset(w * 0.315f, h * 0.175f),
-                size = Size(w * 0.15f, h * 0.040f),
-            )
-
-            // ---- Antenna with glowing orb ----------------------------------------------------------------
+            // ---- Antenna with glowing orb ------------------------------------------------
             val orbPulse =
                 when (state) {
                     AiAssistantPersonaState.Thinking -> 0.5f + 0.5f * sin(t * twoPi / 0.8f)
@@ -2224,103 +1800,151 @@ fun AiAssistantPersona(
                     AiAssistantPersonaState.Happy -> 0.5f + 0.5f * sin(t * twoPi / 0.9f)
                     else -> 0.5f + 0.5f * sin(t * twoPi / 2.2f)
                 }
-            val orbColor: Color =
-                if (state == AiAssistantPersonaState.Error) errorColor else primary
-            val orbColor2: Color =
-                if (state == AiAssistantPersonaState.Error) errorColor.copy(alpha = 0.55f) else tertiary
             drawLine(
-                color = metal,
-                start = Offset(w * 0.5f, h * 0.155f),
-                end = Offset(w * 0.5f, h * 0.082f),
-                strokeWidth = w * 0.020f,
+                color = podDark,
+                start = Offset(cx, h * 0.175f),
+                end = Offset(cx, h * 0.085f),
+                strokeWidth = w * 0.026f,
                 cap = StrokeCap.Round,
             )
-            drawRoundRect(
-                color = metal,
-                topLeft = Offset(w * 0.462f, h * 0.138f),
-                size = Size(w * 0.076f, h * 0.034f),
-                cornerRadius = CornerRadius(w * 0.016f, w * 0.016f),
-            )
-            val orbR = w * (0.036f + 0.010f * orbPulse)
+            val orbR = w * (0.048f + 0.012f * orbPulse)
             drawCircle(
                 brush =
                     Brush.radialGradient(
-                        colors = listOf(orbColor.copy(alpha = 0.40f), Color.Transparent),
-                        center = Offset(w * 0.5f, h * 0.056f),
-                        radius = orbR * 2.1f,
+                        colors = listOf(led.copy(alpha = 0.45f), Color.Transparent),
+                        center = Offset(cx, h * 0.062f),
+                        radius = orbR * 2.2f,
                     ),
-                radius = orbR * 2.1f,
-                center = Offset(w * 0.5f, h * 0.056f),
+                radius = orbR * 2.2f,
+                center = Offset(cx, h * 0.062f),
             )
             drawCircle(
-                brush = Brush.linearGradient(listOf(orbColor2, orbColor)),
+                brush = Brush.linearGradient(listOf(led, ledDeep)),
                 radius = orbR,
-                center = Offset(w * 0.5f, h * 0.056f),
+                center = Offset(cx, h * 0.062f),
             )
             drawCircle(
                 color = Color.White.copy(alpha = 0.9f),
                 radius = orbR * 0.38f,
-                center = Offset(w * 0.5f - orbR * 0.35f, h * 0.056f - orbR * 0.35f),
+                center = Offset(cx - orbR * 0.35f, h * 0.062f - orbR * 0.35f),
             )
 
-            // ---- Face screen ------------------------------------------------------------------------------
+            // ---- Head shell ------------------------------------------------------------------
+            val headLeft = w * 0.145f
+            val headTop = h * 0.155f
+            val headW = w * 0.71f
+            val headH = h * 0.765f
+            drawRoundRect(
+                brush =
+                    Brush.verticalGradient(
+                        colors = listOf(shellTop, shellMid, shellBottom),
+                        startY = headTop,
+                        endY = headTop + headH,
+                    ),
+                topLeft = Offset(headLeft, headTop),
+                size = Size(headW, headH),
+                cornerRadius = CornerRadius(w * 0.24f, w * 0.24f),
+            )
+            drawRoundRect(
+                color = AiGold.copy(alpha = 0.38f),
+                topLeft = Offset(headLeft, headTop),
+                size = Size(headW, headH),
+                cornerRadius = CornerRadius(w * 0.24f, w * 0.24f),
+                style = Stroke(width = w * 0.014f),
+            )
+            // Top rim highlight.
+            drawArc(
+                color = Color.White.copy(alpha = 0.18f),
+                startAngle = 180f,
+                sweepAngle = 180f,
+                useCenter = false,
+                topLeft = Offset(headLeft + w * 0.03f, headTop + h * 0.025f),
+                size = Size(headW - w * 0.06f, headH - h * 0.05f),
+                style = Stroke(width = w * 0.012f, cap = StrokeCap.Round),
+            )
+
+            // ---- Face screen -------------------------------------------------------------------
+            val scrLeft = w * 0.225f
+            val scrTop = h * 0.305f
+            val scrW = w * 0.55f
+            val scrH = h * 0.485f
+            val scrR = w * 0.19f
+            drawRoundRect(
+                brush =
+                    Brush.verticalGradient(
+                        colors = listOf(Color(0xFF0D1420), Color(0xFF04070D)),
+                        startY = scrTop,
+                        endY = scrTop + scrH,
+                    ),
+                topLeft = Offset(scrLeft, scrTop),
+                size = Size(scrW, scrH),
+                cornerRadius = CornerRadius(scrR, scrR),
+            )
             val screenPath =
                 Path().apply {
                     addRoundRect(
                         RoundRect(
-                            left = w * 0.315f,
-                            top = h * 0.235f,
-                            right = w * (0.315f + 0.37f),
-                            bottom = h * (0.235f + 0.335f),
-                            cornerRadius = CornerRadius(w * 0.115f, w * 0.115f),
+                            left = scrLeft,
+                            top = scrTop,
+                            right = scrLeft + scrW,
+                            bottom = scrTop + scrH,
+                            cornerRadius = CornerRadius(scrR, scrR),
                         ),
                     )
                 }
-            drawPath(
-                screenPath,
-                brush =
-                    Brush.linearGradient(
-                        colors = listOf(screenTop, screenBottom),
-                        start = Offset(0f, h * 0.235f),
-                        end = Offset(0f, h * 0.57f),
-                    ),
-            )
-            // Diagonal glass reflection inside the screen.
-            val glassBands =
-                Path().apply {
-                    moveTo(w * 0.345f, h * 0.235f)
-                    lineTo(w * 0.450f, h * 0.235f)
-                    lineTo(w * 0.395f, h * 0.570f)
-                    lineTo(w * 0.325f, h * 0.570f)
-                    close()
-                }
             clipPath(screenPath) {
-                drawPath(glassBands, color = Color.White.copy(alpha = 0.055f))
+                // Diagonal glass sheen across the screen.
+                val sheen =
+                    Path().apply {
+                        moveTo(scrLeft + scrW * 0.18f, scrTop)
+                        lineTo(scrLeft + scrW * 0.42f, scrTop)
+                        lineTo(scrLeft + scrW * 0.24f, scrTop + scrH)
+                        lineTo(scrLeft + scrW * 0.02f, scrTop + scrH)
+                        close()
+                    }
+                drawPath(sheen, color = Color.White.copy(alpha = 0.06f))
+                // Gentle emerald underglow inside the screen.
+                drawCircle(
+                    brush =
+                        Brush.radialGradient(
+                            colors = listOf(led.copy(alpha = 0.10f), Color.Transparent),
+                            center = Offset(cx, scrTop + scrH),
+                            radius = scrW * 0.7f,
+                        ),
+                    radius = scrW * 0.7f,
+                    center = Offset(cx, scrTop + scrH),
+                )
             }
+            drawRoundRect(
+                color = Color.White.copy(alpha = 0.08f),
+                topLeft = Offset(scrLeft, scrTop),
+                size = Size(scrW, scrH),
+                cornerRadius = CornerRadius(scrR, scrR),
+                style = Stroke(width = w * 0.010f),
+            )
 
-            // ---- LED face ----------------------------------------------------------------------
+            // ---- LED face -------------------------------------------------------------------------
             val eyeY =
                 when (state) {
-                    AiAssistantPersonaState.Thinking -> h * 0.382f
-                    AiAssistantPersonaState.Error -> h * 0.412f
-                    else -> h * 0.395f
+                    AiAssistantPersonaState.Thinking -> h * 0.465f
+                    AiAssistantPersonaState.Error -> h * 0.495f
+                    else -> h * 0.480f
                 }
-            val eyeDx = w * 0.085f
-            val faceCx = w * 0.5f
-            val mouthY = h * 0.498f
+            val eyeDx = w * 0.135f
+            val mouthY = h * 0.655f
 
             val lookX =
                 when (state) {
-                    AiAssistantPersonaState.Thinking -> sin(t * twoPi / 1.9f) * w * 0.016f
-                    AiAssistantPersonaState.Speaking -> sin(t * twoPi / 4.2f) * w * 0.009f
-                    else -> sin(t * twoPi / 5.5f) * w * 0.011f
+                    AiAssistantPersonaState.Thinking -> sin(t * twoPi / 1.9f) * w * 0.020f
+                    AiAssistantPersonaState.Speaking -> sin(t * twoPi / 4.2f) * w * 0.011f
+                    else -> sin(t * twoPi / 5.5f) * w * 0.013f
                 }
             val lookY =
                 when (state) {
-                    AiAssistantPersonaState.Thinking -> -h * 0.014f
+                    AiAssistantPersonaState.Thinking -> -h * 0.016f
                     AiAssistantPersonaState.Error -> h * 0.006f
                     AiAssistantPersonaState.Speaking -> h * 0.003f
-                    else -> sin(t * twoPi / 3.7f) * h * 0.004f
+                    else -> sin(t * twoPi / 3.7f) * h * 0.005f
                 }
             val blinkPhase = t % 3.8f
             val blinking =
@@ -2328,54 +1952,61 @@ fun AiAssistantPersona(
                     state != AiAssistantPersonaState.Happy &&
                     state != AiAssistantPersonaState.Thinking
 
-            fun ledEye(cx: Float) {
+            fun ledEye(ex0: Float) {
                 when (state) {
                     AiAssistantPersonaState.Happy -> {
+                        // ^ ^ closed happy eyes.
                         drawArc(
-                            color = ledCyan,
+                            color = led,
                             startAngle = 180f,
                             sweepAngle = 180f,
                             useCenter = false,
-                            topLeft = Offset(cx - w * 0.042f, eyeY - h * 0.030f),
-                            size = Size(w * 0.084f, h * 0.060f),
-                            style = Stroke(width = w * 0.016f, cap = StrokeCap.Round),
+                            topLeft = Offset(ex0 - w * 0.048f, eyeY - h * 0.036f),
+                            size = Size(w * 0.096f, h * 0.072f),
+                            style = Stroke(width = w * 0.024f, cap = StrokeCap.Round),
                         )
                     }
                     AiAssistantPersonaState.Error -> {
-                        // Droopy worried LED eyes slanting down toward the middle.
-                        val dir = if (cx < faceCx) 1f else -1f
+                        // Droopy worried eyes slanting down toward the middle.
+                        val dir = if (ex0 < cx) 1f else -1f
                         drawLine(
-                            color = errorColor.copy(alpha = 0.95f),
-                            start = Offset(cx - dir * w * 0.034f, eyeY - h * 0.018f),
-                            end = Offset(cx + dir * w * 0.030f, eyeY + h * 0.014f),
-                            strokeWidth = w * 0.015f,
+                            color = led.copy(alpha = 0.95f),
+                            start = Offset(ex0 - dir * w * 0.045f, eyeY - h * 0.022f),
+                            end = Offset(ex0 + dir * w * 0.045f, eyeY + h * 0.020f),
+                            strokeWidth = w * 0.022f,
                             cap = StrokeCap.Round,
                         )
                     }
                     else -> {
-                        val eh = h * 0.064f * if (blinking) 0.12f else 1f
-                        val ex = cx + lookX
+                        val eh = h * 0.135f * if (blinking) 0.12f else 1f
+                        val ex = ex0 + lookX
                         val ey = eyeY + lookY
                         // Soft glow halo behind each pill eye.
                         drawRoundRect(
-                            color = ledCyan.copy(alpha = 0.20f),
-                            topLeft = Offset(ex - w * 0.034f, ey - eh * 0.85f),
-                            size = Size(w * 0.068f, eh * 1.7f),
-                            cornerRadius = CornerRadius(w * 0.034f, w * 0.034f),
+                            color = led.copy(alpha = 0.22f),
+                            topLeft = Offset(ex - w * 0.052f, ey - eh * 0.82f),
+                            size = Size(w * 0.104f, eh * 1.64f),
+                            cornerRadius = CornerRadius(w * 0.052f, w * 0.052f),
                         )
                         drawRoundRect(
-                            color = ledCyan,
-                            topLeft = Offset(ex - w * 0.021f, ey - eh / 2f),
-                            size = Size(w * 0.042f, eh),
-                            cornerRadius = CornerRadius(w * 0.021f, w * 0.021f),
+                            color = led,
+                            topLeft = Offset(ex - w * 0.034f, ey - eh / 2f),
+                            size = Size(w * 0.068f, eh),
+                            cornerRadius = CornerRadius(w * 0.034f, w * 0.034f),
+                        )
+                        // Sparkle highlight in the eye.
+                        drawCircle(
+                            color = Color.White.copy(alpha = 0.85f),
+                            radius = w * 0.011f,
+                            center = Offset(ex - w * 0.012f, ey - eh * 0.22f),
                         )
                     }
                 }
             }
-            ledEye(faceCx - eyeDx)
-            ledEye(faceCx + eyeDx)
+            ledEye(cx - eyeDx)
+            ledEye(cx + eyeDx)
 
-            // LED cheek lights.
+            // Soft emerald cheek lights.
             val cheekAlpha =
                 when (state) {
                     AiAssistantPersonaState.Happy -> 0.85f
@@ -2387,14 +2018,14 @@ fun AiAssistantPersona(
             if (cheekAlpha > 0f) {
                 val breathe = 0.85f + 0.15f * sin(t * twoPi / 2.4f)
                 drawCircle(
-                    color = ledPink.copy(alpha = cheekAlpha * breathe),
-                    radius = w * 0.016f,
-                    center = Offset(faceCx - w * 0.128f, h * 0.488f),
+                    color = led.copy(alpha = cheekAlpha * 0.35f * breathe),
+                    radius = w * 0.038f,
+                    center = Offset(cx - w * 0.185f, h * 0.625f),
                 )
                 drawCircle(
-                    color = ledPink.copy(alpha = cheekAlpha * breathe),
-                    radius = w * 0.016f,
-                    center = Offset(faceCx + w * 0.128f, h * 0.488f),
+                    color = led.copy(alpha = cheekAlpha * 0.35f * breathe),
+                    radius = w * 0.038f,
+                    center = Offset(cx + w * 0.185f, h * 0.625f),
                 )
             }
 
@@ -2402,76 +2033,61 @@ fun AiAssistantPersona(
             when (state) {
                 AiAssistantPersonaState.Idle -> {
                     drawArc(
-                        color = ledCyan,
+                        color = led,
                         startAngle = 20f,
                         sweepAngle = 140f,
                         useCenter = false,
-                        topLeft = Offset(faceCx - w * 0.050f, mouthY - h * 0.042f),
-                        size = Size(w * 0.10f, h * 0.065f),
-                        style = Stroke(width = w * 0.013f, cap = StrokeCap.Round),
+                        topLeft = Offset(cx - w * 0.075f, mouthY - h * 0.055f),
+                        size = Size(w * 0.15f, h * 0.10f),
+                        style = Stroke(width = w * 0.022f, cap = StrokeCap.Round),
                     )
                 }
                 AiAssistantPersonaState.Happy -> {
+                    // Big filled grin.
                     val grin =
                         Path().apply {
-                            moveTo(faceCx - w * 0.055f, mouthY - h * 0.010f)
-                            quadraticBezierTo(faceCx, mouthY + h * 0.092f, faceCx + w * 0.055f, mouthY - h * 0.010f)
+                            moveTo(cx - w * 0.085f, mouthY - h * 0.015f)
+                            quadraticBezierTo(cx, mouthY + h * 0.135f, cx + w * 0.085f, mouthY - h * 0.015f)
+                            quadraticBezierTo(cx, mouthY + h * 0.015f, cx - w * 0.085f, mouthY - h * 0.015f)
                             close()
                         }
-                    drawPath(grin, color = ledCyan.copy(alpha = 0.28f))
-                    val inner =
-                        Path().apply {
-                            moveTo(faceCx - w * 0.048f, mouthY - h * 0.008f)
-                            quadraticBezierTo(faceCx, mouthY + h * 0.078f, faceCx + w * 0.048f, mouthY - h * 0.008f)
-                            close()
-                        }
-                    drawPath(inner, color = ledCyan)
+                    drawPath(grin, color = led.copy(alpha = 0.95f))
                 }
                 AiAssistantPersonaState.Thinking -> {
                     val pulse = 1f + 0.28f * sin(t * twoPi / 0.85f)
                     drawCircle(
-                        color = ledCyan,
-                        radius = w * 0.014f * pulse,
-                        center = Offset(faceCx + w * 0.012f, mouthY),
+                        color = led,
+                        radius = w * 0.020f * pulse,
+                        center = Offset(cx + w * 0.020f, mouthY),
                     )
                 }
                 AiAssistantPersonaState.Speaking -> {
                     // LED equalizer mouth dancing to the reply rhythm.
+                    val barW = w * 0.034f
                     for (i in -1..1) {
                         val phase = t * twoPi / 0.42f + i * 1.15f
-                        val barH = h * (0.020f + 0.038f * abs(sin(phase)))
+                        val barH = h * (0.045f + 0.075f * abs(sin(phase)))
                         drawRoundRect(
-                            color = ledCyan,
-                            topLeft = Offset(faceCx + i * w * 0.045f - w * 0.009f, mouthY - barH / 2f),
-                            size = Size(w * 0.018f, barH),
-                            cornerRadius = CornerRadius(w * 0.009f, w * 0.009f),
+                            color = led,
+                            topLeft = Offset(cx + i * w * 0.062f - barW / 2f, mouthY - barH / 2f),
+                            size = Size(barW, barH),
+                            cornerRadius = CornerRadius(barW / 2f, barW / 2f),
                         )
                     }
                 }
                 AiAssistantPersonaState.Error -> {
                     val wavy =
                         Path().apply {
-                            moveTo(faceCx - w * 0.048f, mouthY + h * 0.010f)
-                            quadraticBezierTo(faceCx - w * 0.016f, mouthY - h * 0.005f, faceCx, mouthY + h * 0.006f)
-                            quadraticBezierTo(faceCx + w * 0.018f, mouthY - h * 0.003f, faceCx + w * 0.048f, mouthY + h * 0.012f)
+                            moveTo(cx - w * 0.070f, mouthY + h * 0.012f)
+                            quadraticBezierTo(cx - w * 0.024f, mouthY - h * 0.008f, cx, mouthY + h * 0.008f)
+                            quadraticBezierTo(cx + w * 0.026f, mouthY - h * 0.006f, cx + w * 0.070f, mouthY + h * 0.014f)
                         }
                     drawPath(
                         wavy,
-                        color = ledCyan.copy(alpha = 0.55f),
-                        style = Stroke(width = w * 0.011f, cap = StrokeCap.Round),
+                        color = led.copy(alpha = 0.70f),
+                        style = Stroke(width = w * 0.020f, cap = StrokeCap.Round),
                     )
                 }
-            }
-
-            // Chin vent slits on the shell under the screen.
-            for (i in -1..1) {
-                drawLine(
-                    color = metal.copy(alpha = 0.55f),
-                    start = Offset(faceCx + i * w * 0.032f, h * 0.598f),
-                    end = Offset(faceCx + i * w * 0.032f, h * 0.622f),
-                    strokeWidth = w * 0.008f,
-                    cap = StrokeCap.Round,
-                )
             }
         }
     }
