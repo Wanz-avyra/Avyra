@@ -413,8 +413,11 @@ fun Modifier.liquidGlassButton(
     shape: Shape,
     surface: Color,
     tintAlpha: Float = 0.45f,
-    /** Lens refraction is a per-pixel runtime shader; large cards opt out to stay light. */
-    useLens: Boolean = true,
+    /**
+     * Lens refraction is a per-pixel runtime shader: costly on every button and it makes a
+     * doubled/ghosted rim over bright backdrops, so flat blur is the default; opt in per call.
+     */
+    useLens: Boolean = false,
 ): Modifier {
     val backdrop = LocalLiquidBackdrop.current
     if (backdrop != null) {
@@ -431,5 +434,5 @@ fun Modifier.liquidGlassButton(
             onDrawSurface = { drawRect(surface) },
         )
     }
-    return this.liquidGlass(shape = shape, tintAlpha = tintAlpha, rim = false)
+    return this.liquidGlass(shape = shape, tintAlpha = tintAlpha, rim = false, depthOverride = 0f)
 }
