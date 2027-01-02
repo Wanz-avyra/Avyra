@@ -80,6 +80,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -427,46 +428,34 @@ fun <T> AdaptiveNavigationScaffold(
                             .onGloballyPositioned { floatingNavBackdropOrigin.value = it }
                             .clipToBounds(),
                     ) {
-                        // Ambient Liquid Glass backdrop: a deep emerald/rose glow behind the content
-                        // that every glass surface blurs and refracts. Without it the glass sits on
-                        // flat black and disappears.
+                        // Ambient Liquid Glass backdrop: a calm neutral gradient behind the
+                        // content that every glass surface blurs and refracts. Without some
+                        // tone variation the glass sits on flat black and disappears.
                         Box(
                             Modifier
                                 .fillMaxSize()
                                 .layerBackdrop(liquidBackdrop)
                                 .drawBehind {
+                                    // Modern static backdrop: one neutral vertical gradient, no
+                                    // radial colour blobs or circles. The gentle top-to-bottom
+                                    // tone shift still gives sampled glass something to refract.
+                                    val light = MaterialTheme.colorScheme.surface.luminance() >= 0.5f
                                     drawRect(
                                         brush =
                                             Brush.verticalGradient(
-                                                listOf(
-                                                    Color(0xFF0E1710),
-                                                    Color(0xFF050506),
-                                                    Color(0xFF0A0812),
-                                                ),
-                                            ),
-                                    )
-                                    drawCircle(
-                                        brush =
-                                            Brush.radialGradient(
-                                                colors =
+                                                if (light) {
                                                     listOf(
-                                                        Color(0xFF20CE5E).copy(alpha = 0.22f),
-                                                        Color.Transparent,
-                                                    ),
-                                                center = Offset(size.width * 0.85f, size.height * 0.06f),
-                                                radius = size.maxDimension * 0.55f,
-                                            ),
-                                    )
-                                    drawCircle(
-                                        brush =
-                                            Brush.radialGradient(
-                                                colors =
+                                                        Color(0xFFF4F6FA),
+                                                        Color(0xFFE9EDF3),
+                                                        Color(0xFFDFE4EE),
+                                                    )
+                                                } else {
                                                     listOf(
-                                                        Color(0xFFCB80A9).copy(alpha = 0.13f),
-                                                        Color.Transparent,
-                                                    ),
-                                                center = Offset(size.width * 0.08f, size.height * 0.92f),
-                                                radius = size.maxDimension * 0.5f,
+                                                        Color(0xFF0C0F16),
+                                                        Color(0xFF07080B),
+                                                        Color(0xFF030304),
+                                                    )
+                                                },
                                             ),
                                     )
                                 },
