@@ -25,7 +25,10 @@ fun modernMiniPlayerHeight(density: Density): Dp =
     }
 
 val ModernMiniPlayerHorizontalPadding = 12.dp
-val ModernMiniPlayerBottomSpacing = 6.dp
+// Extra space between the mini player and whatever sits below it. With the floating
+// navigation bar visible the total gap to the pill is this plus the pill's top padding
+// (4.dp), i.e. 8.dp — docked, not floating.
+val ModernMiniPlayerBottomSpacing = 4.dp
 val QueuePeekHeight = 64.dp
 
 val ListItemHeight = 64.dp

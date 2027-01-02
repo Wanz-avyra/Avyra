@@ -29,6 +29,8 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -86,6 +88,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
+import com.metrolist.shared.ui.navigation.FloatingBarMaxWidth
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -1068,6 +1071,20 @@ fun MobileApp(
                             Box(
                                 Modifier
                                     .fillMaxWidth()
+                                    .then(
+                                        // Docked to the floating bar: while the pill navigation is
+                                        // visible, the mini player takes the bar's centered column
+                                        // width so the two stack edge-aligned as one unit, instead
+                                        // of floating wider than the bar with the page showing
+                                        // through the gap. Bounds/morph math derives from the
+                                        // measured layout, so it follows automatically.
+                                        if (useFloatingNavBar && navBarVisible) {
+                                            Modifier.wrapContentWidth(Alignment.CenterHorizontally)
+                                                .widthIn(max = FloatingBarMaxWidth)
+                                        } else {
+                                            Modifier
+                                        },
+                                    )
                                     .then(
                                         // Without a bar below it, the mini player keeps clear of the home indicator itself.
                                         if (isFloatingMiniPlayer &&

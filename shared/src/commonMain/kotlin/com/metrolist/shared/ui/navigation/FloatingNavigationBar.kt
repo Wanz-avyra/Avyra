@@ -89,7 +89,7 @@ fun FloatingNavScrollEffect(gridState: LazyGridState) {
 internal val FloatingBarHeight = 52.dp
 
 /** Compact floating width like the reference pill: the bar no longer stretches edge-to-edge. */
-private val FloatingBarMaxWidth = 320.dp
+internal val FloatingBarMaxWidth = 320.dp
 
 /** Horizontal padding the bar row leaves on both sides, outside the pill itself. */
 internal val FloatingBarOuterPadding = 24.dp
