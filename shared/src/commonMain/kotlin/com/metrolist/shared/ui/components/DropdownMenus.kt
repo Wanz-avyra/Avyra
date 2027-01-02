@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.window.PopupProperties
+import com.metrolist.shared.ui.navigation.LocalFloatingNavigationHaze
 import com.metrolist.shared.ui.theme.currentAppearanceLocals
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
@@ -36,14 +37,18 @@ fun DropdownMenu(
     containerColor: Color = Color.Transparent,
     tonalElevation: Dp = 0.dp,
     shadowElevation: Dp = MenuDefaults.ShadowElevation,
-    border: BorderStroke? = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)),
+    border: BorderStroke? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val appearanceLocals = currentAppearanceLocals()
+    val floatingHaze = LocalFloatingNavigationHaze.current
     MaterialDropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
-        modifier = modifier.liquidGlass(shape = shape, tintAlpha = 0.55f),
+        // Separate-window glass (same pattern as modal sheets): frostedSheetBackdrop blurs the
+        // page behind the popup via HazeInput.Sources with a light veil + border, so page text
+        // diffuses instead of showing through sharp. (liquidGlass/Backdrop cannot cross windows.)
+        modifier = modifier.frostedSheetBackdrop(shape),
         offset = offset,
         scrollState = scrollState,
         properties = properties,
@@ -53,7 +58,12 @@ fun DropdownMenu(
         shadowElevation = shadowElevation,
         border = border,
     ) {
-        CompositionLocalProvider(*appearanceLocals) { content() }
+        CompositionLocalProvider(
+            *appearanceLocals,
+            LocalFloatingNavigationHaze provides floatingHaze,
+        ) {
+            content()
+        }
     }
 }
 
