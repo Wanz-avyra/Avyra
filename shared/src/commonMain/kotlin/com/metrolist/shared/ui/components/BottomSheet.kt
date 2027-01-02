@@ -367,7 +367,10 @@ fun BottomSheet(
                             }
                         clip = true
                     }
-                    .sheetGlassBackdrop(),
+                    // In morph mode the opaque container fill drawn below covers this glass
+                    // layer at every progress value, so capturing a live blur behind it during
+                    // the drag/expand is pure GPU cost with zero visual contribution.
+                    .sheetGlassBackdrop(blurEnabled = !morphCollapsedContainer),
             )
             background()
         },

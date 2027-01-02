@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.navigation.LocalFloatingNavigationHaze
+import com.metrolist.shared.ui.navigation.LocalNavigationBusy
 import com.metrolist.shared.ui.theme.Aureon
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.blur.HazeBlurStyle
@@ -108,7 +109,11 @@ fun Modifier.liquidGlass(
                     specularIntensity(if (rim) 0.85f else 0.45f)
                 }
         }
-    if (hazeState != null && blur) {
+    // While a page is moving (LocalNavigationBusy), the backdrop itself is translating, so
+    // live refraction would re-sample the whole page every frame for an invisible gain.
+    // Fall back to the cheap gradient veil for the duration of the move (see NavigationBusy).
+    val navigationBusy = LocalNavigationBusy.current
+    if (hazeState != null && blur && !navigationBusy) {
         val input =
             if (useBackdrop) HazeInput.Backdrop(hazeState) else HazeInput.Sources(hazeState)
         return this
@@ -183,7 +188,8 @@ fun Modifier.obsidianGlassCard(
                     specularIntensity(if (elevated) 0.95f else 0.80f)
                 }
         }
-    if (hazeState != null) {
+    val navigationBusy = LocalNavigationBusy.current
+    if (hazeState != null && !navigationBusy) {
         return this.hazeGlass(
             input = HazeInput.Backdrop(hazeState),
             style = glassStyle,
@@ -232,7 +238,7 @@ fun Modifier.frostedSheetBackdrop(shape: Shape): Modifier {
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val fallback = if (dark) Color(0xFF222228) else Color(0xFFFFFFFF)
     val borderColor = if (dark) Color(0x1FFFFFFF) else Color(0x99FFFFFF)
-    if (hazeState == null) {
+    if (hazeState == null || LocalNavigationBusy.current) {
         return this.clip(shape).background(fallback, shape).border(1.dp, borderColor, shape)
     }
     val style = sheetGlassStyle(dark, fallback, bening = true)
@@ -250,11 +256,11 @@ fun Modifier.frostedSheetBackdrop(shape: Shape): Modifier {
  * only, so the blurred artwork behind the queue dominates the panel.
  */
 @Composable
-fun Modifier.sheetGlassBackdrop(): Modifier {
+fun Modifier.sheetGlassBackdrop(blurEnabled: Boolean = true): Modifier {
     val hazeState = LocalFloatingNavigationHaze.current
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val fallback = if (dark) Color(0xFF222228) else Color(0xFFFFFFFF)
-    if (hazeState == null) {
+    if (hazeState == null || !blurEnabled || LocalNavigationBusy.current) {
         return this.background(fallback)
     }
     val style = sheetGlassStyle(dark, fallback, bening = true)
@@ -391,7 +397,7 @@ fun Modifier.liquidGlassButton(
     useLens: Boolean = false,
 ): Modifier {
     val backdrop = LocalLiquidBackdrop.current
-    if (backdrop != null) {
+    if (backdrop != null && !LocalNavigationBusy.current) {
         val glassShape = (shape as? CornerBasedShape) ?: RoundedCornerShape(50)
         return this.drawBackdrop(
             backdrop = backdrop,
