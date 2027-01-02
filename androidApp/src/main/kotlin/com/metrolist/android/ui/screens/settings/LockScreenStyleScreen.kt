@@ -10,6 +10,12 @@ import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import android.net.Uri
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -39,6 +45,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.GlassSlider
+import com.metrolist.shared.ui.components.IosEasingExit
+import com.metrolist.shared.ui.components.IosEasingStandard
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Slider
@@ -757,23 +765,36 @@ fun LockScreenStyleScreen(onBack: () -> Unit) {
         onDispose { LockStyleEditorVisibility.active = false }
     }
     var nav by remember { mutableStateOf<LockStyleNav>(LockStyleNav.Picker) }
-    when (val current = nav) {
-        LockStyleNav.Picker ->
-            LockStylePickerScreen(
-                onBack = onBack,
-                onOpenCustomize = { style -> nav = LockStyleNav.Customize(style) },
-                onOpenEditor = { nav = LockStyleNav.Editor },
-            )
-        is LockStyleNav.Customize ->
-            LockStyleCustomizeScreen(
-                style = current.style,
-                onBack = { nav = LockStyleNav.Picker },
-            )
-        LockStyleNav.Editor ->
-            LockScreenCustomEditorScreen(
-                onBack = { nav = LockStyleNav.Picker },
-                onSaved = { nav = LockStyleNav.Picker },
-            )
+    // Smooth crossfade+scale between picker / customize / editor so the phone
+    // preview rises and shrinks (or grows back) as one continuous motion; the
+    // density width-scaling inside LockScreenStyleContent keeps every style's
+    // proportions exact at both the large pager size and the small raised size.
+    AnimatedContent(
+        targetState = nav,
+        transitionSpec = {
+            (fadeIn(tween(200, easing = IosEasingStandard)) + scaleIn(initialScale = 0.97f)) togetherWith
+                (fadeOut(tween(120, easing = IosEasingExit)) + scaleOut(targetScale = 0.97f))
+        },
+        label = "lockStyleNav",
+    ) { current ->
+        when (current) {
+            LockStyleNav.Picker ->
+                LockStylePickerScreen(
+                    onBack = onBack,
+                    onOpenCustomize = { style -> nav = LockStyleNav.Customize(style) },
+                    onOpenEditor = { nav = LockStyleNav.Editor },
+                )
+            is LockStyleNav.Customize ->
+                LockStyleCustomizeScreen(
+                    style = current.style,
+                    onBack = { nav = LockStyleNav.Picker },
+                )
+            LockStyleNav.Editor ->
+                LockScreenCustomEditorScreen(
+                    onBack = { nav = LockStyleNav.Picker },
+                    onSaved = { nav = LockStyleNav.Picker },
+                )
+        }
     }
 }
 

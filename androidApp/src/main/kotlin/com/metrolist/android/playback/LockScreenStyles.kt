@@ -36,6 +36,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -61,6 +62,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -108,7 +110,8 @@ internal data class LockStyleUiState(
     val timeText: String,
     val dateText: String,
     val isLiked: Boolean,
-    /** Proportion scale for previews narrower than a real phone (~360dp). */
+    /** Caller proportion factor (1 on the real lock screen and in previews). Preview
+     *  width scaling is carried by density in [LockScreenStyleContent], not here. */
     val uiScale: Float = 1f,
 )
 
@@ -685,23 +688,34 @@ internal fun LockScreenStyleContent(
     callbacks: LockStyleCallbacks,
 ) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        // Scale typography to the actual width so gallery previews keep the proportions
-        // of the real lock screen instead of overflowing like a shrunken screenshot.
-        val scale = (maxWidth.value / 360f).coerceIn(0.35f, 1.12f)
-        val scaledState = state.copy(uiScale = state.uiScale * scale)
-        when (scaledState.style) {
-            LockScreenLyricsStyle.KLASIK -> ClassicLockStyle(scaledState, callbacks)
-            LockScreenLyricsStyle.RAKSASA -> RaksasaLockStyle(scaledState, callbacks)
-            LockScreenLyricsStyle.POSTER -> PosterLockStyle(scaledState, callbacks)
-            LockScreenLyricsStyle.SINEMA -> SinemaLockStyle(scaledState, callbacks)
-            LockScreenLyricsStyle.MINIM -> MinimLockStyle(scaledState, callbacks)
-            LockScreenLyricsStyle.PIRINGAN -> PiringanLockStyle(scaledState, callbacks)
-            LockScreenLyricsStyle.CUSTOM ->
-                CustomLockStyleContent(
-                    state = scaledState,
-                    callbacks = callbacks,
-                    modifier = Modifier.fillMaxSize(),
-                )
+        // Render every style inside a virtual 360dp-wide phone by scaling the density
+        // to the actual width: all dp/sp (fonts, paddings, spacers, transport, seek
+        // bar, swipe hint) then shrink in exact proportion when this surface is a
+        // smaller preview — picker pager, the raised customize preview, editor — so
+        // each style stays a scaled-down screenshot of the real lock screen at any
+        // size. (Previously only hand-picked values were multiplied by a uiScale
+        // factor, so styles with fixed spacers/sizes overflowed or crowded in small
+        // previews while others shrank cleanly.) state.uiScale remains the caller's
+        // own factor and is 1 here; the density carries the width factor.
+        val widthScale = (maxWidth.value / 360f).coerceIn(0.35f, 1.12f)
+        val baseDensity = LocalDensity.current
+        CompositionLocalProvider(
+            LocalDensity provides Density(baseDensity.density * widthScale, baseDensity.fontScale),
+        ) {
+            when (state.style) {
+                LockScreenLyricsStyle.KLASIK -> ClassicLockStyle(state, callbacks)
+                LockScreenLyricsStyle.RAKSASA -> RaksasaLockStyle(state, callbacks)
+                LockScreenLyricsStyle.POSTER -> PosterLockStyle(state, callbacks)
+                LockScreenLyricsStyle.SINEMA -> SinemaLockStyle(state, callbacks)
+                LockScreenLyricsStyle.MINIM -> MinimLockStyle(state, callbacks)
+                LockScreenLyricsStyle.PIRINGAN -> PiringanLockStyle(state, callbacks)
+                LockScreenLyricsStyle.CUSTOM ->
+                    CustomLockStyleContent(
+                        state = state,
+                        callbacks = callbacks,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+            }
         }
     }
 }
