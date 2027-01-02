@@ -330,7 +330,37 @@ fun BottomSheet(
                             (1.4f * (state.progress.coerceAtLeast(0.1f) - 0.1f).pow(0.5f)).coerceIn(0f, 1f)
                         }
                 }.fillMaxSize(),
-        content = { background() },
+        content = {
+            // Sheet glass (kjmin-dev/xds glassSurface, sheet=true) with the morph container's
+            // exact translation/clip, so it covers only the sheet area, never the page above.
+            Box(
+                Modifier.fillMaxSize()
+                    .graphicsLayer {
+                        translationY = (state.expandedBound - state.value).toPx().coerceAtLeast(0f)
+                        alpha = state.progress.coerceIn(0f, 1f)
+                        val bounds = container?.bounds
+                        val style = container?.style
+                        shape =
+                            if (bounds != null && style != null) {
+                                outlineCache.shape(bounds, style, state.progress.coerceIn(0f, 1f))
+                            } else {
+                                BottomSheetClipShape(
+                                    progress = state.progress,
+                                    cornerRadius =
+                                        if (state.isSettledExpanded) {
+                                            0f
+                                        } else {
+                                            16.dp.toPx() * (1f - state.progress.coerceIn(0f, 1f))
+                                        },
+                                    collapsedHeaderHeightPx = collapsedHeaderHeight.toPx(),
+                                )
+                            }
+                        clip = true
+                    }
+                    .sheetGlassBackdrop(),
+            )
+            background()
+        },
     )
     Box(
         modifier =
@@ -393,13 +423,6 @@ fun BottomSheet(
                     }
                 }.then(if (state.isCollapsed && !isDraggableWhenCollapsed) Modifier else dragGestureModifier),
     ) {
-        // Sheet glass (kjmin-dev/xds glassSurface, sheet=true): clipped by the morph outline
-        // above, faded in with expansion progress. The scrim stays in the full-screen box.
-        Box(
-            Modifier.fillMaxSize()
-                .graphicsLayer { alpha = state.progress.coerceIn(0f, 1f) }
-                .sheetGlassBackdrop(),
-        )
         if (!predictiveBack) {
             NavigationBackHandler(enabled = backHandlerEnabled && handlesBack, onBack = state::collapseSoft)
         }

@@ -223,27 +223,36 @@ fun Modifier.obsidianGlassCard(
 const val GlassSheetAlpha = 0.88f
 
 /**
- * Frosted sheet surface grafted from kjmin-dev/xds `glassSurface(sheet = true)` (Glass.kt)
- * with its design tokens: the backdrop source is blurred at performance-mode resolution, then
- * scrim tint, saturation boost, strong glass tint and a top highlight gradient are stacked
- * over it, so content behind the sheet reads only as a soft color wash. Sheets in their own
- * window (Material3 modal sheets) sample the page behind them via [HazeInput.Sources];
- * without a Haze source the sheet falls back to the opaque glass fallback color.
+ * Frosted sheet backdrop for sheets in their own window (Material3 modal sheets): flat
+ * Haze glass (fixed 20dp blur, no refraction depth, thin light tint) sampling the page
+ * behind the window via [HazeInput.Sources], so it diffuses into a soft wash. This is the
+ * exact recipe behind the verified SoundSheet look; the kjmin-dev/xds stack is used only
+ * for same-window sheets ([sheetGlassBackdrop]). Fallback without a Haze source is a
+ * translucent light gradient with the same intent.
  */
 @Composable
 fun Modifier.frostedSheetBackdrop(shape: Shape): Modifier {
     val hazeState = LocalFloatingNavigationHaze.current
-    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val fallback = if (dark) Color(0xFF222228) else Color(0xFFFFFFFF)
-    val borderColor = if (dark) Color(0x1FFFFFFF) else Color(0x99FFFFFF)
-    if (hazeState == null) {
-        return this.clip(shape).background(fallback, shape).border(1.dp, borderColor, shape)
+    if (hazeState != null) {
+        return this.liquidGlass(
+            shape = shape,
+            tintAlpha = 0.24f,
+            useBackdrop = false,
+            dark = false,
+            blurRadiusOverride = 20.dp,
+            depthOverride = 0f,
+        )
     }
-    val style = sheetGlassStyle(dark, fallback)
     return this
         .clip(shape)
-        .hazeBlur(HazeInput.Sources(hazeState), style, performanceMode = HazePerformanceMode.Performance)
-        .border(1.dp, borderColor, shape)
+        .background(
+            Brush.verticalGradient(
+                0f to Color.White.copy(alpha = 0.34f),
+                1f to Color(0xFF3A3F4C).copy(alpha = 0.62f),
+            ),
+            shape,
+        )
+        .border(1.dp, Color.White.copy(alpha = 0.22f), shape)
 }
 
 /**
