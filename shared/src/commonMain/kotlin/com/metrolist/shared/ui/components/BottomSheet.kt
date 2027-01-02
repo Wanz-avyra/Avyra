@@ -90,6 +90,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.pow
+import kotlin.math.roundToInt
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
 
@@ -162,12 +163,16 @@ private class PlayerSheetOutlineCache {
         style: PlayerSheetContainerStyle,
         progress: Float,
     ): Shape {
+        // Bucket progress to 1/64 steps: the exact float changes every morph frame, so an exact
+        // key misses the cache on every frame and allocates a fresh clip path per draw site.
+        // A 1/64 step moves the corner radius by at most ~0.4dp — visually identical.
+        val bucketed = ((progress.coerceIn(0f, 1f) * 64f).roundToInt() / 64f)
         val cached = shape
-        if (cached != null && this.bounds == bounds && this.style == style && this.progress == progress) return cached
+        if (cached != null && this.bounds == bounds && this.style == style && this.progress == bucketed) return cached
         this.bounds = bounds
         this.style = style
-        this.progress = progress
-        return MemoizedOutlineShape(PlayerSheetClipShape(bounds, style, progress)).also { shape = it }
+        this.progress = bucketed
+        return MemoizedOutlineShape(PlayerSheetClipShape(bounds, style, bucketed)).also { shape = it }
     }
 }
 
