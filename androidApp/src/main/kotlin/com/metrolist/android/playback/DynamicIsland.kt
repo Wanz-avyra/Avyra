@@ -27,7 +27,6 @@ import android.view.ViewOutlineProvider
 import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.LinearInterpolator
-import android.view.animation.OvershootInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -50,8 +49,11 @@ import com.metrolist.android.MainActivity
 import com.metrolist.android.R
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
+import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 /** Enter motion for a new lyric line: the same 250ms ease the in-app active line uses. */
 private const val LYRIC_ENTRY_MS = 250L
@@ -281,6 +283,8 @@ object DynamicIsland {
         private var windowManager: WindowManager? = null
         private var velocityTracker: android.view.VelocityTracker? = null
         private var dismissing = false
+        private var pillSpringAnimator: ValueAnimator? = null
+        private var grabTranslationY = 0f
         private var downRawX = 0f
         private var downRawY = 0f
         private var movedBeyondSlop = false
@@ -1233,6 +1237,8 @@ object DynamicIsland {
             }
 
         fun release() {
+            pillSpringAnimator?.cancel()
+            pillSpringAnimator = null
             layoutAnimator?.cancel()
             layoutAnimator = null
             stopLyricFrameAnimator()
@@ -1259,8 +1265,14 @@ object DynamicIsland {
                     velocityTracker = android.view.VelocityTracker.obtain().apply { addMovement(event) }
                     dismissing = false
                     movedBeyondSlop = false
-                    translationY = 0f
-                    alpha = 1f
+                    // Catch the pill wherever it currently is (e.g. mid spring-back
+                    // or mid-dismiss flight): cancel the spring and continue the
+                    // drag from there instead of snapping back to rest.
+                    pillSpringAnimator?.cancel()
+                    pillSpringAnimator = null
+                    grabTranslationY = translationY
+                    pivotX = width / 2f
+                    pivotY = height / 2f
                     longPressed = false
                     removeCallbacks(longPressRunnable)
                     postDelayed(longPressRunnable, 450)
@@ -1269,24 +1281,48 @@ object DynamicIsland {
                     return true
                 }
                 MotionEvent.ACTION_MOVE -> {
+                    if (dismissing) return true
                     val dx = event.rawX - downRawX
                     val dy = event.rawY - downRawY
                     velocityTracker?.addMovement(event)
-                    if (!dismissing && dy < -110f * density) {
-                        // Dragged far enough up: fly away now, even before release.
-                        dismissing = true
-                        dismissPillUp()
-                        return true
-                    }
                     if (!movedBeyondSlop && (kotlin.math.abs(dx) > touchSlop || kotlin.math.abs(dy) > touchSlop)) {
                         movedBeyondSlop = true
                         removeCallbacks(longPressRunnable)
-                        animate().scaleX(1f).scaleY(1f).setDuration(120).start()
+                        if (kotlin.math.abs(dx) > kotlin.math.abs(dy)) {
+                            scaleX = 1f
+                            scaleY = 1f
+                        }
                     }
                     if (dy < 0f) {
-                        // Dragging the pill up lifts it with the finger; release far enough and it dismisses.
-                        translationY = dy
-                        alpha = (1f + dy / (320f * density)).coerceIn(0.25f, 1f)
+                        // The pill follows the finger up; the further it travels the
+                        // more it squashes (iOS island feedback), ghosting slightly
+                        // so the coming dismissal reads before release.
+                        translationY = grabTranslationY + dy
+                        alpha = (1f + translationY / (320f * density)).coerceIn(0.25f, 1f)
+                        val squash =
+                            1.03f - 0.13f * (kotlin.math.abs(dy) / (110f * density)).coerceIn(0f, 1f)
+                        scaleX = squash
+                        scaleY = squash
+                    } else if (dy > 0f) {
+                        // Downward drag meets resistance: the island is anchored to
+                        // the top edge, so it only leans a little way with the finger.
+                        translationY = grabTranslationY + dy * 0.3f
+                        alpha = 1f
+                        val relax = scaleX + (1.03f - scaleX) * 0.5f
+                        scaleX = relax
+                        scaleY = relax
+                    }
+                    if (dy < -170f * density) {
+                        // Safety valve only, far beyond any release threshold (the
+                        // finger is leaving the top edge): dismiss with the current
+                        // velocity instead of waiting for a release that may not land.
+                        dismissing = true
+                        val velY =
+                            velocityTracker?.let {
+                                it.computeCurrentVelocity(1000)
+                                it.yVelocity
+                            } ?: 0f
+                        dismissPillUp(velY)
                     }
                     return true
                 }
@@ -1304,16 +1340,17 @@ object DynamicIsland {
                         } ?: 0f
                     velocityTracker?.recycle()
                     velocityTracker = null
-                    // The pill sits at the very top edge, so an upward drag runs out of
-                    // screen long before 110dp: dismiss on a short upward drag OR a
-                    // fast upward flick (velocity), whichever the finger manages.
-                    if (up && !dismissing && (dyUp < -44f * density || velY < -850f * density)) {
+                    // Release decision like iOS: project where the drag would rest
+                    // given the release velocity (the pill sits at the top edge, so
+                    // a short drag or a fast upward flick both dismiss). Anything
+                    // else springs back from exactly where the finger left it, with
+                    // the release velocity carried into the spring — no jump.
+                    val projectedDy = dyUp + velY * 0.12f
+                    if (!dismissing && projectedDy < -40f * density) {
                         dismissing = true
-                        dismissPillUp()
+                        dismissPillUp(velY)
                     } else if (!dismissing) {
-                        animate().scaleX(1f).scaleY(1f).setDuration(230)
-                            .setInterpolator(OvershootInterpolator(1.6f)).start()
-                        resetPillTransform()
+                        springPillToRest(velY)
                         if (up && wasMoved) {
                             handleSwipe(event.rawX - downRawX, dyUp)
                         } else if (up && !wasLongPressed) {
@@ -1331,33 +1368,127 @@ object DynamicIsland {
             openApp(context)
         }
 
-        private fun resetPillTransform() {
-            android.animation.ObjectAnimator.ofFloat(this, android.view.View.TRANSLATION_Y, translationY, 0f).setDuration(180).start()
-            android.animation.ObjectAnimator.ofFloat(this, android.view.View.ALPHA, alpha, 1f).setDuration(180).start()
+        /**
+         * Analytic spring driving translationY (plus derived alpha/scale in the same
+         * pass) with the release velocity carried over — the same critically /
+         * under-damped motion the in-app Compose springs use (return: damping 0.88,
+         * omega 22 ≈ stiffness 480; dismiss: critically damped, no overshoot).
+         * One animator moves every property together, so nothing separates into
+         * mismatched per-property curves, and a slow release and a hard flick each
+         * keep their own speed profile.
+         */
+        private fun springPill(
+            targetY: Float,
+            initialVelocityY: Float,
+            dampingRatio: Float,
+            omega: Float,
+            endScale: Float,
+            fadeNearTargetPx: Float = 0f,
+            onFinished: () -> Unit,
+        ) {
+            pillSpringAnimator?.cancel()
+            val startY = translationY
+            val startScale = scaleX
+            val x0 = startY - targetY
+            val v0 = initialVelocityY
+            val zeta = dampingRatio
+            val wd = omega * sqrt(maxOf(0f, 1f - zeta * zeta))
+            val settleXPx = 0.75f * density
+            val settleVelPx = 24f * density
+            var finished = false
+            val animator =
+                ValueAnimator.ofFloat(0f, 1f).setDuration(700).apply {
+                    interpolator = LinearInterpolator
+                    addUpdateListener { anim ->
+                        if (finished) return@addUpdateListener
+                        val t = anim.currentPlayTime / 1000f
+                        val (x, v) =
+                            if (zeta >= 1f) {
+                                val c = v0 + omega * x0
+                                val e = exp(-omega * t)
+                                (targetY + (x0 + c * t) * e) to (v0 - omega * c * t) * e
+                            } else {
+                                val decay = exp(-zeta * omega * t)
+                                val cosT = cos(wd * t)
+                                val sinT = sin(wd * t)
+                                val b = (v0 + zeta * omega * x0) / wd
+                                val pos = targetY + decay * (x0 * cosT + b * sinT)
+                                val vel =
+                                    decay * (v0 * cosT - ((x0 * omega * omega + zeta * omega * v0) / wd) * sinT)
+                                pos to vel
+                            }
+                        val denom = startY - targetY
+                        val progress =
+                            if (kotlin.math.abs(denom) > 1f) {
+                                ((startY - x) / denom).coerceIn(0f, 1f)
+                            } else {
+                                (1f - exp(-10f * t)).coerceIn(0f, 1f)
+                            }
+                        translationY = x
+                        val newScale = startScale + (endScale - startScale) * progress
+                        scaleX = newScale
+                        scaleY = newScale
+                        alpha =
+                            if (fadeNearTargetPx > 0f) {
+                                ((x - targetY) / fadeNearTargetPx).coerceIn(0f, 1f)
+                            } else {
+                                (1f + x / (320f * density)).coerceIn(0.25f, 1f)
+                            }
+                        if ((kotlin.math.abs(x - targetY) < settleXPx && kotlin.math.abs(v) < settleVelPx) || t >= 0.7f) {
+                            finished = true
+                            cancel()
+                            onFinished()
+                        }
+                    }
+                }
+            pillSpringAnimator = animator
+            animator.start()
         }
 
-        private fun dismissPillUp() {
-            DynamicIsland.markDismissed(currentSongKey)
-            val flyUp =
-                android.animation.ObjectAnimator
-                    .ofFloat(this, android.view.View.TRANSLATION_Y, translationY, -340f * density)
-                    .setDuration(230)
-            val fade =
-                android.animation.ObjectAnimator
-                    .ofFloat(this, android.view.View.ALPHA, alpha, 0f)
-                    .setDuration(230)
-            fade.addListener(
-                object : AnimatorListenerAdapter() {
-                    override fun onAnimationEnd(animation: android.animation.Animator) {
-                        // Swiping the pill away hides it for the rest of this song (the
-                        // latch in sync() keeps it gone; the next song brings it back,
-                        // and Settings can still turn the island off for good).
-                        DynamicIsland.dismiss()
-                    }
-                },
-            )
-            flyUp.start()
-            fade.start()
+        /** Spring back to rest from the release point and velocity. */
+        private fun springPillToRest(initialVelocityY: Float) {
+            springPill(
+                targetY = 0f,
+                initialVelocityY = initialVelocityY,
+                dampingRatio = 0.88f,
+                omega = 22f,
+                endScale = 1f,
+            ) {
+                pillSpringAnimator = null
+                translationY = 0f
+                alpha = 1f
+                scaleX = 1f
+                scaleY = 1f
+            }
+        }
+
+        private fun dismissPillUp(initialVelocityY: Float = 0f) {
+            // Shrink toward the top edge (the camera area) as it flies off, iOS
+            // island style, instead of fading in place; opacity only goes in the
+            // last stretch of the flight.
+            pivotX = width / 2f
+            pivotY = 0f
+            val exitY = -(top + height).toFloat() - 56f * density
+            springPill(
+                targetY = exitY,
+                initialVelocityY = initialVelocityY.coerceIn(-6000f, 6000f),
+                dampingRatio = 1f,
+                omega = 18f,
+                endScale = 0.78f,
+                fadeNearTargetPx = 56f * density,
+            ) {
+                pillSpringAnimator = null
+                pivotX = width / 2f
+                pivotY = height / 2f
+                scaleX = 1f
+                scaleY = 1f
+                translationY = 0f
+                alpha = 1f
+                // Latch only once the pill is actually gone (catching it mid-flight
+                // revives it); sync() keeps it hidden for the rest of this song.
+                DynamicIsland.markDismissed(currentSongKey)
+                DynamicIsland.dismiss()
+            }
         }
 
         private fun handleSwipe(dx: Float, dy: Float) {
