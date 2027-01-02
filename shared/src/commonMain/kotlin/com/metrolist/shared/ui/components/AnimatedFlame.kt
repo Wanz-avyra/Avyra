@@ -12,7 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.lerp
 import com.metrolist.shared.listener.ListenerStreakTier
 import com.metrolist.shared.ui.navigation.LocalNavigationBusy
 import kotlinx.coroutines.isActive
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.math.PI
 import kotlin.math.sin
 
@@ -79,12 +80,23 @@ fun AnimatedFlame(
 ) {
     var seconds by remember { mutableFloatStateOf(0f) }
     val navigating = LocalNavigationBusy.current
-    LaunchedEffect(navigating) {
-        if (navigating) return@LaunchedEffect
+    val shown by LocalVisualWorkActive.current.collectAsState()
+    val frameInterval = maxOf(50.milliseconds, LocalDecorativeAnimationInterval.current)
+    LaunchedEffect(navigating, shown, frameInterval) {
+        if (navigating || !shown) return@LaunchedEffect
+        // Stepped at the shared decorative interval (50ms focused): the flame's
+        // fastest harmonic cycles in 0.8s, so 20fps steps are visually identical
+        // to the old per-frame loop at a fraction of the redraws. Phase is
+        // preserved across pauses via the accumulated elapsed base.
         val base = seconds
-        val start = withFrameNanos { it }
+        var previous = playbackAnimationOrigin.elapsedNow().inWholeMilliseconds
+        var elapsedMs = 0L
         while (isActive) {
-            seconds = base + (withFrameNanos { it } - start) / 1_000_000_000f
+            withPlaybackAnimationFrame(frameInterval) { now ->
+                elapsedMs += now - previous
+                previous = now
+                seconds = base + elapsedMs / 1000f
+            }
         }
     }
 

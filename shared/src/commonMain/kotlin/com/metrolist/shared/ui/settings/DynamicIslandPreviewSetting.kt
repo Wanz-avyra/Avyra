@@ -6,8 +6,8 @@
 package com.metrolist.shared.ui.settings
 
 import com.metrolist.shared.ui.components.GlassSlider
+import com.metrolist.shared.ui.components.rememberDecorativeAnimationPhase
 
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.StartOffset
 import androidx.compose.animation.core.animateFloat
@@ -273,17 +273,14 @@ internal fun DynamicIslandPreviewSetting(onSettingValueChanged: () -> Unit) {
             val effectColorMode = settings.dynamicIslandEffectColor.coerceIn(0, 6)
             val effectIntensity = settings.dynamicIslandEffectIntensity.coerceIn(0, 100) / 100f
             val effectReach = settings.dynamicIslandEffectReachDp.coerceIn(4, 32)
-            val effectPulseTransition = rememberInfiniteTransition(label = "previewEffectPulse")
-            val effectPulse by effectPulseTransition.animateFloat(
-                initialValue = 0.82f,
-                targetValue = 1f,
-                animationSpec =
-                    infiniteRepeatable(
-                        animation = tween(durationMillis = 1_150),
-                        repeatMode = RepeatMode.Reverse,
-                    ),
-                label = "previewEffectPulseValue",
-            )
+            // Stepped decorative phase (50ms): same 0.82<->1 breathing, a
+            // fraction of the redraws of a display-rate infinite transition.
+            val effectPulsePhase =
+                rememberDecorativeAnimationPhase(
+                    cycleMillis = 1_150,
+                    running = settings.dynamicIslandEffectPulse,
+                )
+            val effectPulse = 0.82f + 0.18f * effectPulsePhase.value
             val effectPulseFactor = if (settings.dynamicIslandEffectPulse) effectPulse else 1f
             val effectBaseColor =
                 when (effectColorMode) {
@@ -495,17 +492,8 @@ internal fun DynamicIslandPreviewSetting(onSettingValueChanged: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     // Round spinning cover, mirroring the real pill's vinyl disc.
-                    val coverTransition = rememberInfiniteTransition(label = "previewCoverSpin")
-                    val coverRotation by coverTransition.animateFloat(
-                        initialValue = 0f,
-                        targetValue = 360f,
-                        animationSpec =
-                            infiniteRepeatable(
-                                animation = tween(durationMillis = 9_000, easing = LinearEasing),
-                                repeatMode = RepeatMode.Restart,
-                            ),
-                        label = "previewCoverRotation",
-                    )
+                    val coverPhase = rememberDecorativeAnimationPhase(cycleMillis = 9_000)
+                    val coverRotation = coverPhase.value * 360f
                     Box(
                         modifier =
                             Modifier

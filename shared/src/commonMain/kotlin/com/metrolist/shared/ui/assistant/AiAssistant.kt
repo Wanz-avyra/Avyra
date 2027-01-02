@@ -75,7 +75,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -168,6 +167,7 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import com.metrolist.shared.db.MusicDatabase
@@ -180,7 +180,10 @@ import com.metrolist.shared.ui.components.IosEasingStandard
 import com.metrolist.shared.ui.components.IosEasingEnter
 import com.metrolist.shared.ui.components.IosEasingExit
 import com.metrolist.shared.ui.components.IosActivityIndicator
-
+import com.metrolist.shared.ui.components.LocalDecorativeAnimationInterval
+import com.metrolist.shared.ui.components.LocalVisualWorkActive
+import com.metrolist.shared.ui.components.playbackAnimationOrigin
+import com.metrolist.shared.ui.components.withPlaybackAnimationFrame
 /** What Avy is doing right now; drives his expression, mouth, gaze and gestures. */
 enum class AiAssistantPersonaState {
     Idle,
@@ -1732,11 +1735,23 @@ fun AiAssistantPersona(
     waveSignal: Int = 0,
 ) {
     var seconds by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(Unit) {
-        val start = withFrameNanos { it }
+    val navigating = LocalNavigationBusy.current
+    val shown by LocalVisualWorkActive.current.collectAsState()
+    val frameInterval = maxOf(50.milliseconds, LocalDecorativeAnimationInterval.current)
+    LaunchedEffect(navigating, shown, frameInterval) {
+        if (navigating || !shown) return@LaunchedEffect
+        // Mascot bob/blink/antenna are slow cycles, so the shared 50ms step is
+        // visually identical to a per-frame clock at a fraction of the redraws
+        // (this face sits on most pages via the floating bubble).
+        val base = seconds
+        var previous = playbackAnimationOrigin.elapsedNow().inWholeMilliseconds
+        var elapsedMs = 0L
         while (isActive) {
-            val now = withFrameNanos { it }
-            seconds = (now - start) / 1_000_000_000f
+            withPlaybackAnimationFrame(frameInterval) { now ->
+                elapsedMs += now - previous
+                previous = now
+                seconds = base + elapsedMs / 1000f
+            }
         }
     }
 
