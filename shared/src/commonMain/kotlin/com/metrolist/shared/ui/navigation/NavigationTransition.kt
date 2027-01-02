@@ -1,11 +1,15 @@
 package com.metrolist.shared.ui.navigation
 
 import androidx.compose.animation.AnimatedVisibilityScope
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import com.metrolist.shared.ui.components.IosDurationFastMs
+import com.metrolist.shared.ui.components.IosDurationNormalMs
+import com.metrolist.shared.ui.components.IosDurationSlowMs
+import com.metrolist.shared.ui.components.IosEasingEnter
+import com.metrolist.shared.ui.components.IosEasingExit
+import com.metrolist.shared.ui.components.IosEasingStandard
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -62,17 +66,17 @@ class NavigationMotion internal constructor(
 ) {
     // Page moves stay physical but tight: a springy glide with almost no overshoot, so pages feel
     // light and settle fast instead of drifting.
-    internal val effectsSpec: FiniteAnimationSpec<Float> = tween(240, easing = FastOutSlowInEasing)
-    internal val spatialSpec: FiniteAnimationSpec<Float> = spring(dampingRatio = 0.95f, stiffness = 540f)
+    internal val effectsSpec: FiniteAnimationSpec<Float> = tween(IosDurationNormalMs, easing = IosEasingStandard)
+    internal val spatialSpec: FiniteAnimationSpec<Float> = spring(dampingRatio = 0.9f, stiffness = 700f)
     // Page slides are position animations, so they need a spec for pixel offsets. A spring here started
     // abruptly and kept creeping at the end, which read as a jerk followed by a long tail; a single eased
     // tween glides in and settles on an exact frame, so the move feels smooth and finishes predictably.
     internal val slideSpec: FiniteAnimationSpec<IntOffset> =
-        tween(durationMillis = SLIDE_DURATION_MS, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f))
+        tween(durationMillis = SLIDE_DURATION_MS, easing = IosEasingStandard)
 
     private companion object {
         /** One page slide. Short enough to feel immediate, long enough to read as a clean glide. */
-        const val SLIDE_DURATION_MS = 280
+        const val SLIDE_DURATION_MS = IosDurationSlowMs
     }
 
     val popupEnter: EnterTransition
@@ -91,8 +95,8 @@ class NavigationMotion internal constructor(
         // Album/playlist opens keep their shared-element flight: quickly clear the outgoing page
         // before bringing the destination in so the two screens never double-expose on top of each other.
         if (enabled && pattern == NavigationPattern.Expressive) {
-            return fadeIn(tween(durationMillis = 200, delayMillis = 60, easing = FastOutSlowInEasing)) togetherWith
-                fadeOut(tween(durationMillis = 120, easing = FastOutSlowInEasing))
+            return fadeIn(tween(durationMillis = IosDurationNormalMs, delayMillis = 60, easing = IosEasingEnter)) togetherWith
+                fadeOut(tween(durationMillis = IosDurationFastMs, easing = IosEasingExit))
         }
         if (!pageTransitionsEnabled) return EnterTransition.None togetherWith ExitTransition.None
         // Edge-to-edge side-by-side slide (100% in, -100% out on the exact same curve) so the two

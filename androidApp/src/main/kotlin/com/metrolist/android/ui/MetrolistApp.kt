@@ -328,6 +328,9 @@ import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.YouTubeSyncSnackbar
 import com.metrolist.shared.ui.assistant.AiAssistantHost
 import com.metrolist.shared.ui.components.AlertDialog
+import com.metrolist.shared.ui.components.IosDurationSlowMs
+import com.metrolist.shared.ui.components.IosEasingEnter
+import com.metrolist.shared.ui.components.IosEasingExit
 import com.metrolist.shared.ui.components.BottomSheet
 import com.metrolist.shared.ui.components.DISMISSED_ANCHOR
 import com.metrolist.shared.ui.components.DynamicNotificationPill
@@ -1409,13 +1412,13 @@ fun MetrolistApp(
                             transitionSpec = {
                                 val toMusic = targetState == AvyraAppMode.MUSIC
                                 val enter =
-                                    slideInHorizontally(animationSpec = tween(260)) { w ->
+                                    slideInHorizontally(animationSpec = tween(IosDurationSlowMs, easing = IosEasingEnter)) { w ->
                                         if (toMusic) -w / 4 else w
-                                    } + fadeIn(animationSpec = tween(220))
+                                    } + fadeIn(animationSpec = tween(IosDurationSlowMs, easing = IosEasingEnter))
                                 val exit =
-                                    slideOutHorizontally(animationSpec = tween(240)) { w ->
+                                    slideOutHorizontally(animationSpec = tween(IosDurationSlowMs, easing = IosEasingExit)) { w ->
                                         if (toMusic) w else -w / 4
-                                    } + fadeOut(animationSpec = tween(180))
+                                    } + fadeOut(animationSpec = tween(IosDurationSlowMs, easing = IosEasingExit))
                                 enter togetherWith exit
                             },
                             label = "avyraAppModePage",

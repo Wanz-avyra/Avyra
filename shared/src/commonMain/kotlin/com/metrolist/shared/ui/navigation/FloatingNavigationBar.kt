@@ -3,7 +3,6 @@
 package com.metrolist.shared.ui.navigation
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -465,6 +464,8 @@ private fun <T> LiquidGlassNavigationPill(
         }?.key
     }
 
+    // Lens motion (kjmin-dev/xds MotionTokens): center glides on the default spatial spring
+    // (700/0.9), zoom/stretch on the fast spring (1400/0.9) — near-critically damped, no bounce.
     LaunchedEffect(selectedTargetCentre, isDragging) {
         val target = selectedTargetCentre ?: return@LaunchedEffect
         if (isDragging) return@LaunchedEffect
@@ -474,16 +475,16 @@ private fun <T> LiquidGlassNavigationPill(
             launch {
                 lensZoomAnim.animateTo(
                     targetValue = 0.55f,
-                    animationSpec = spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMedium),
+                    animationSpec = spring(dampingRatio = 0.9f, stiffness = 1400f),
                 )
                 lensZoomAnim.animateTo(
                     targetValue = 0f,
-                    animationSpec = spring(dampingRatio = 0.60f, stiffness = Spring.StiffnessMediumLow),
+                    animationSpec = spring(dampingRatio = 0.9f, stiffness = 1400f),
                 )
             }
             lensCenterAnim.animateTo(
                 targetValue = target,
-                animationSpec = spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMediumLow),
+                animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
             )
         }
     }
@@ -512,7 +513,7 @@ private fun <T> LiquidGlassNavigationPill(
                             scope.launch {
                                 lensZoomAnim.animateTo(
                                     targetValue = 1f,
-                                    animationSpec = spring(dampingRatio = 0.60f, stiffness = Spring.StiffnessMedium),
+                                    animationSpec = spring(dampingRatio = 0.9f, stiffness = 1400f),
                                 )
                             }
                         },
@@ -543,14 +544,14 @@ private fun <T> LiquidGlassNavigationPill(
                                 if (snapCentre != null) {
                                     lensCenterAnim.animateTo(
                                         targetValue = snapCentre,
-                                        animationSpec = spring(dampingRatio = 0.60f, stiffness = Spring.StiffnessMediumLow),
+                                        animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
                                     )
                                 }
                             }
                             scope.launch {
                                 lensZoomAnim.animateTo(
                                     targetValue = 0f,
-                                    animationSpec = spring(dampingRatio = 0.58f, stiffness = Spring.StiffnessMediumLow),
+                                    animationSpec = spring(dampingRatio = 0.9f, stiffness = 1400f),
                                 )
                             }
                         },
@@ -566,14 +567,14 @@ private fun <T> LiquidGlassNavigationPill(
                                 if (snapCentre != null) {
                                     lensCenterAnim.animateTo(
                                         targetValue = snapCentre,
-                                        animationSpec = spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMediumLow),
+                                        animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
                                     )
                                 }
                             }
                             scope.launch {
                                 lensZoomAnim.animateTo(
                                     targetValue = 0f,
-                                    animationSpec = spring(dampingRatio = 0.60f, stiffness = Spring.StiffnessMediumLow),
+                                    animationSpec = spring(dampingRatio = 0.9f, stiffness = 1400f),
                                 )
                             }
                         },
