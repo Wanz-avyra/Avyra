@@ -50,8 +50,6 @@ import com.metrolist.shared.ui.components.rememberModalSheetState
 import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.android.ui.component.DensityAwareDialog as Dialog
 import androidx.compose.ui.graphics.Color
-import androidx.compose.foundation.shape.RoundedCornerShape
-import com.metrolist.shared.ui.components.liquidGlass
 
 @Composable
 private fun ApplyPlayerImmersiveMode() {
@@ -106,7 +104,7 @@ fun AdaptiveModalBottomSheet(
                         .widthIn(max = sheetMaxWidth)
                         .heightIn(max = 640.dp),
                 shape = ComponentShapes.MenuExteriorShape,
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                color = MaterialTheme.colorScheme.surface,
             ) {
                 Column(
                     modifier =
@@ -126,8 +124,7 @@ fun AdaptiveModalBottomSheet(
             containerColor = Color.Transparent,
             modifier =
                 modifier
-                    .ignoreHeldActivationRelease()
-                    .liquidGlass(shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)),
+                    .ignoreHeldActivationRelease(),
             sheetState = sheetState,
             sheetMaxWidth = sheetMaxWidth,
             dragHandle = dragHandle,
