@@ -547,23 +547,26 @@ private fun AiAssistantBubble(
         }
     }
     val floatPx = with(LocalDensity.current) { 2.dp.toPx() }
-    val orbTransition = rememberInfiniteTransition(label = "aiOrbBubble")
+    // No infinite transition while a page is sliding: the values below fall back to the same
+    // frozen constants the UI substituted while navigating, without ticking a frame clock
+    // on top of the page transition.
+    val orbTransition = if (navigating) null else rememberInfiniteTransition(label = "aiOrbBubble")
     val floatYState =
-        orbTransition.animateFloat(
+        orbTransition?.animateFloat(
             initialValue = -floatPx,
             targetValue = floatPx,
             animationSpec = infiniteRepeatable(tween(2200, easing = FastOutSlowInEasing), RepeatMode.Reverse),
             label = "aiOrbFloatY",
         )
     val ringDegState =
-        orbTransition.animateFloat(
+        orbTransition?.animateFloat(
             initialValue = 0f,
             targetValue = 360f,
             animationSpec = infiniteRepeatable(tween(if (personaState == AiAssistantPersonaState.Thinking) 1800 else 6500, easing = LinearEasing), RepeatMode.Restart),
             label = "aiOrbRingDeg",
         )
     val haloState =
-        orbTransition.animateFloat(
+        orbTransition?.animateFloat(
             initialValue = 1f,
             targetValue = 1.28f,
             animationSpec = infiniteRepeatable(tween(1900, easing = FastOutSlowInEasing), RepeatMode.Reverse),
@@ -577,9 +580,9 @@ private fun AiAssistantBubble(
             animationSpec = spring(dampingRatio = 0.55f, stiffness = 520f),
             label = "aiOrbPress",
         )
-    val floatY = if (navigating) 0f else floatYState.value
-    val ringDeg = if (navigating) 25f else ringDegState.value
-    val haloScale = if (navigating) 1.08f else haloState.value
+    val floatY = floatYState?.value ?: 0f
+    val ringDeg = ringDegState?.value ?: 25f
+    val haloScale = haloState?.value ?: 1.08f
 
     Box(
         modifier = Modifier.size(54.dp),
@@ -681,14 +684,18 @@ private fun AiOrbEmblem(
     state: AiAssistantPersonaState,
     modifier: Modifier = Modifier,
 ) {
-    val transition = rememberInfiniteTransition(label = "aiOrbEmblem")
-    val phase by
-        transition.animateFloat(
+    // Paused while a page slides (same gate as the bubble): a static emblem beats a Canvas
+    // redraw loop running underneath a page transition.
+    val navigating = LocalNavigationBusy.current
+    val transition = if (navigating) null else rememberInfiniteTransition(label = "aiOrbEmblem")
+    val phaseState =
+        transition?.animateFloat(
             initialValue = 0f,
             targetValue = twoPiFloat(),
             animationSpec = infiniteRepeatable(tween(2400, easing = LinearEasing), RepeatMode.Restart),
             label = "aiOrbEmblemPhase",
         )
+    val phase = phaseState?.value ?: 0f
     val accent =
         when (state) {
             AiAssistantPersonaState.Error -> AiError

@@ -5,12 +5,6 @@
 
 package com.metrolist.shared.ui.components
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,7 +26,6 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.navigation.LocalFloatingNavigationHaze
-import com.metrolist.shared.ui.navigation.LocalNavigationBusy
 import com.metrolist.shared.ui.theme.Aureon
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.blur.HazeBlurStyle
@@ -69,7 +62,6 @@ fun Modifier.liquidGlass(
     tintAlpha: Float = 0.45f,
     blur: Boolean = true,
     rim: Boolean = true,
-    shimmer: Boolean = false,
     /** True for surfaces inside the registered hazeSource content; false for overlays above it. */
     useBackdrop: Boolean = true,
     /** Smoked dark-glass tint (navbar tray / separate button) instead of the white frosted tint. */
@@ -127,7 +119,6 @@ fun Modifier.liquidGlass(
             )
             .border(1.dp, Color.White.copy(alpha = 0.26f), shape)
     }
-    val navigating = LocalNavigationBusy.current
     return this
         .background(
             Brush.verticalGradient(
@@ -147,7 +138,7 @@ fun Modifier.liquidGlass(
                 ),
             shape = shape,
         )
-        .glassReflection(shimmer && !navigating)
+        .glassReflection()
 }
 
 /**
@@ -327,22 +318,11 @@ fun Modifier.glassSheetSheen(): Modifier =
 
 /**
  * Glass reflection painted over the fallback panel: top catchlight, soft diagonal specular streak
- * and faint bottom bounce. With `shimmer`, a highlight slowly sweeps across the surface.
+ * and faint bottom bounce. Fully static (the animated sweep had zero callers and kept an
+ * infinite transition alive for nothing).
  */
 @Composable
-private fun Modifier.glassReflection(shimmer: Boolean): Modifier {
-    val sweep =
-        if (shimmer) {
-            val transition = rememberInfiniteTransition(label = "glassShimmer")
-            transition.animateFloat(
-                initialValue = 0f,
-                targetValue = 1.6f,
-                animationSpec = infiniteRepeatable(tween(4600, easing = LinearEasing), RepeatMode.Restart),
-                label = "glassShimmerX",
-            )
-        } else {
-            null
-        }
+private fun Modifier.glassReflection(): Modifier {
     return this.drawWithCache {
         val w = size.width
         val h = size.height
@@ -383,19 +363,6 @@ private fun Modifier.glassReflection(shimmer: Boolean): Modifier {
                 end = lineEnd,
                 strokeWidth = topStrokeW,
             )
-            sweep?.let { x ->
-                val start = Offset(-w * 0.6f + w * 1.9f * x.value, 0f)
-                drawRect(
-                    brush =
-                        Brush.linearGradient(
-                            0f to Color.Transparent,
-                            0.5f to Color.White.copy(alpha = 0.10f),
-                            1f to Color.Transparent,
-                            start = start,
-                            end = Offset(start.x + w * 0.38f, h),
-                        ),
-                )
-            }
         }
     }
 }
