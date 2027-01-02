@@ -553,6 +553,9 @@ internal fun LockLyricsBand(
     anchorFraction: Float = 0.42f,
     textAlign: TextAlign = TextAlign.Start,
     onLineTap: (Long) -> Unit = {},
+    activeFillColor: Color? = null,
+    activeBaseColor: Color? = null,
+    lyricFontFamily: FontFamily? = null,
 ) {
     BoxWithConstraints(
         modifier =
@@ -582,7 +585,7 @@ internal fun LockLyricsBand(
         if (lines.isEmpty()) return@BoxWithConstraints
         val density = LocalDensity.current
         val textMeasurer = rememberTextMeasurer()
-        val fontFamily = LockFonts.family(state.config.clockFont)
+        val fontFamily = lyricFontFamily ?: LockFonts.family(state.config.clockFont)
         val textStyle =
             TextStyle(
                 fontSize = fontSizeSp.sp,
@@ -613,7 +616,7 @@ internal fun LockLyricsBand(
                 prefix
             }
         val anchorY = with(density) { maxHeight.toPx() * anchorFraction }
-        val primary = MaterialTheme.colorScheme.primary
+        val primary = activeFillColor ?: MaterialTheme.colorScheme.primary
         val windowFrom = (state.activeLineIndex - 2).coerceAtLeast(0)
         val windowTo = minOf(state.activeLineIndex + 3, lines.lastIndex)
         for (index in windowFrom..windowTo) {
@@ -663,7 +666,7 @@ internal fun LockLyricsBand(
                             textAlign = textAlign,
                             maxLines = 2,
                             filledColor = primary,
-                            baseColor = Color.White.copy(alpha = 0.45f),
+                            baseColor = activeBaseColor ?: Color.White.copy(alpha = 0.45f),
                             entrance = LockLyricEntrance.FADE,
                         )
                     } else {
@@ -720,7 +723,13 @@ internal fun LockScreenStyleContent(
     }
 }
 
-/** Preview rendering of the classic style (the activity draws the real one itself). */
+/**
+ * Preview rendering of the classic style. This mirrors the real lockscreen drawn by
+ * the activity — big clock with lock icon/date and the AVYRA pill, the scrolling
+ * lyric band between clock and player card with the white karaoke flow, and the
+ * very same [LockScreenPlayerCard] — so what the picker/customize previews show is
+ * what the lock screen actually draws, at preview scale via density.
+ */
 @Composable
 private fun ClassicLockStyle(
     state: LockStyleUiState,
@@ -729,8 +738,6 @@ private fun ClassicLockStyle(
     val config = state.config
     val s = state.uiScale
     val clockColor = LockStyleColors.parse(config.clockColorHex) ?: Color.White
-    val currentLine = state.lines.getOrNull(state.activeLineIndex)
-    val nextLine = state.lines.getOrNull(state.activeLineIndex + 1)
     Box(modifier = Modifier.fillMaxSize()) {
         LockBackground(
             backgroundType = config.backgroundType,
@@ -740,130 +747,101 @@ private fun ClassicLockStyle(
             tintHex = config.backgroundTintHex,
             modifier = Modifier.fillMaxSize(),
         )
-        Column(
-            modifier = Modifier.fillMaxSize().padding(horizontal = (24f * s).dp),
-            horizontalAlignment = lockAlignment(config.clockAlign),
-        ) {
-            Spacer(modifier = Modifier.height((52f * s).dp))
-            if (config.showLockIcon) {
-                Icon(
-                    imageVector = IosTabIcons.Lock,
-                    contentDescription = null,
-                    tint = Color.White.copy(alpha = 0.9f),
-                    modifier = Modifier.size((20f * s).dp),
-                )
-                Spacer(modifier = Modifier.height((8f * s).dp))
-            }
-            if (config.showDate) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(top = 36.dp),
+                horizontalAlignment = lockAlignment(config.clockAlign),
+            ) {
+                if (config.showLockIcon) {
+                    Icon(
+                        imageVector = IosTabIcons.Lock,
+                        contentDescription = null,
+                        tint = Color.White.copy(alpha = 0.95f),
+                        modifier = Modifier.size(24.dp),
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+                if (config.showDate) {
+                    Text(
+                        text = state.dateText,
+                        color = Color.White,
+                        fontSize = (16f * s).sp,
+                        fontWeight = FontWeight.Medium,
+                        fontFamily = LockFonts.family(config.clockFont),
+                        textAlign = lockTextAlign(config.clockAlign),
+                    )
+                }
                 Text(
-                    text = state.dateText,
-                    color = Color.White.copy(alpha = 0.82f),
-                    fontSize = (14f * s).sp,
-                    fontWeight = FontWeight.Medium,
+                    text = state.timeText,
+                    color = clockColor,
+                    fontSize = (92f * config.clockSizePct / 100f * s).sp,
+                    fontWeight = FontWeight(config.clockWeight.coerceIn(100, 900)),
                     fontFamily = LockFonts.family(config.clockFont),
                     textAlign = lockTextAlign(config.clockAlign),
+                    letterSpacing = (-2).sp,
+                    maxLines = 1,
                 )
-                Spacer(modifier = Modifier.height((2f * s).dp))
-            }
-            Text(
-                text = state.timeText,
-                color = clockColor,
-                fontSize = (62f * config.clockSizePct / 100f * s).sp,
-                fontWeight = FontWeight(config.clockWeight.coerceIn(100, 900)),
-                fontFamily = LockFonts.family(config.clockFont),
-                textAlign = lockTextAlign(config.clockAlign),
-                letterSpacing = (-1).sp,
-                maxLines = 1,
-            )
-            Spacer(modifier = Modifier.weight(1f))
-            if (currentLine != null) {
-                LockFlowingLine(
-                    state = state,
-                    lineIndex = state.activeLineIndex,
-                    modifier = Modifier.fillMaxWidth(),
-                    fontSize = (20f * s).sp,
-                    fontWeight = FontWeight.SemiBold,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    filledColor = MaterialTheme.colorScheme.primary,
-                    baseColor = Color.White.copy(alpha = 0.45f),
-                    entrance = LockLyricEntrance.RISE,
-                )
-            }
-            if (nextLine != null) {
-                Spacer(modifier = Modifier.height((5f * s).dp))
-                Text(
-                    text = nextLine.text,
-                    color = Color.White.copy(alpha = 0.62f),
-                    fontSize = (15f * s).sp,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-            Spacer(modifier = Modifier.height((18f * s).dp))
-            if (config.showSongCard) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
+                Spacer(modifier = Modifier.height(2.dp))
+                Box(
+                    modifier =
+                        Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(Color.White.copy(alpha = 0.08f))
+                            .border(0.6.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(50))
+                            .padding(horizontal = 11.dp, vertical = 3.dp),
                 ) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .size((46f * s).dp)
-                                .clip(lockCoverShape(config.coverShape))
-                                .background(
-                                    Brush.verticalGradient(
-                                        listOf(Color(0xFF2A2F3D), Color(0xFF101218)),
-                                    ),
-                                ),
-                    ) {
-                        if (state.coverBitmap != null) {
-                            Image(
-                                bitmap = state.coverBitmap.asImageBitmap(),
-                                contentDescription = null,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                        } else if (state.artworkUri != null) {
-                            AsyncImage(
-                                model = state.artworkUri,
-                                contentDescription = null,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                        } else {
-                            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                Text(text = "♪", color = Color.White.copy(alpha = 0.75f), fontSize = (19f * s).sp)
-                            }
-                        }
-                    }
-                    Spacer(modifier = Modifier.width((12f * s).dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = state.title,
-                            color = Color.White,
-                            fontSize = (15f * s).sp,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            text = state.artist,
-                            color = Color.White.copy(alpha = 0.68f),
-                            fontSize = (13f * s).sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
+                    Text(
+                        text = "AVYRA",
+                        color = Color.White.copy(alpha = 0.72f),
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = FontFamily.SansSerif,
+                        letterSpacing = 2.6.sp,
+                    )
                 }
-                Spacer(modifier = Modifier.height((12f * s).dp))
             }
-            LockSeekProgress(state = state, callbacks = callbacks, modifier = Modifier.fillMaxWidth())
-            Spacer(modifier = Modifier.height((10f * s).dp))
-            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                LockSwipeHint(withText = true)
+            LockLyricsBand(
+                state = state,
+                modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+                fontSizeSp = 34f * s,
+                weight = 750,
+                anchorFraction = 0.36f,
+                textAlign = TextAlign.Center,
+                onLineTap = callbacks.onSeek,
+                activeFillColor = Color.White,
+                activeBaseColor = Color.White.copy(alpha = 0.45f),
+                lyricFontFamily = FontFamily.SansSerif,
+            )
+            Column(modifier = Modifier.fillMaxWidth()) {
+                if (config.showSongCard) {
+                    LockScreenPlayerCard(
+                        title = state.title,
+                        artist = state.artist,
+                        artworkUri = state.artworkUri,
+                        clock = { state.lyricClock.nowMs },
+                        durationMs = state.durationMs,
+                        isPlaying = state.isPlaying,
+                        onPrevious = callbacks.onPrevious,
+                        onPlayPause = callbacks.onPlayPause,
+                        onNext = callbacks.onNext,
+                        isLiked = state.isLiked,
+                        onToggleLike = callbacks.onToggleLike,
+                        shuffleEnabled = false,
+                        onToggleShuffle = {},
+                        sleepActive = false,
+                        onCycleSleep = {},
+                        nextTitle = null,
+                        onSeek = callbacks.onSeek,
+                        coverShape = lockCoverShape(config.coverShape),
+                    )
+                }
+                Box(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp, top = 10.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    LockSwipeHint(withText = true)
+                }
             }
-            Spacer(modifier = Modifier.height((14f * s).dp))
         }
     }
 }
@@ -912,9 +890,11 @@ private fun RaksasaLockStyle(
                         top = (84f * state.uiScale).dp,
                         bottom = (150f * state.uiScale).dp,
                     ),
-            fontSizeSp = 48f * state.uiScale,
+            fontSizeSp = 36f * state.uiScale,
             weight = 800,
             anchorFraction = 0.40f,
+            activeFillColor = Color.White,
+            activeBaseColor = Color.White.copy(alpha = 0.45f),
             textAlign = TextAlign.Start,
             onLineTap = callbacks.onSeek,
         )
@@ -1167,8 +1147,8 @@ private fun PosterLockStyle(
                     fontWeight = FontWeight.Bold,
                     fontFamily = clockFont,
                     maxLines = 2,
-                    filledColor = accent,
-                    baseColor = accent.copy(alpha = 0.45f),
+                    filledColor = Color.White,
+                    baseColor = Color.White.copy(alpha = 0.45f),
                     underline = true,
                     entrance = LockLyricEntrance.SLIDE,
                 )
@@ -1421,7 +1401,7 @@ private fun SinemaLockStyle(
                             fontFamily = clockFont,
                             textAlign = TextAlign.Center,
                             maxLines = 2,
-                            filledColor = MaterialTheme.colorScheme.primary,
+                            filledColor = Color.White,
                             baseColor = Color.White.copy(alpha = 0.45f),
                             entrance = LockLyricEntrance.RISE,
                         )
@@ -1500,7 +1480,7 @@ private fun MinimLockStyle(
                     fontFamily = clockFont,
                     textAlign = TextAlign.Center,
                     maxLines = 3,
-                    filledColor = MaterialTheme.colorScheme.primary,
+                    filledColor = Color.White,
                     baseColor = Color.White.copy(alpha = 0.45f),
                     entrance = LockLyricEntrance.ZOOM,
                 )
@@ -1690,7 +1670,7 @@ private fun PiringanLockStyle(
                     fontFamily = clockFont,
                     textAlign = TextAlign.Center,
                     maxLines = 2,
-                    filledColor = MaterialTheme.colorScheme.primary,
+                    filledColor = Color.White,
                     baseColor = Color.White.copy(alpha = 0.45f),
                     entrance = LockLyricEntrance.SLIDE,
                 )

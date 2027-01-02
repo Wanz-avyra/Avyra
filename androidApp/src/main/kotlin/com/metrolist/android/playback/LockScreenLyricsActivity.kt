@@ -932,7 +932,7 @@ private fun LockGlassToggleButton(
 }
 
 @Composable
-private fun LockScreenPlayerCard(
+internal fun LockScreenPlayerCard(
     title: String,
     artist: String,
     artworkUri: Uri?,
