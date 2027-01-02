@@ -96,34 +96,55 @@ object IosMotionScheme : MotionScheme {
  */
 object IosFadeIndication : IndicationNodeFactory {
     override fun create(interactionSource: InteractionSource): DelegatableNode =
-        object : Modifier.Node(), DrawModifierNode {
-            private val overlayAlpha = Animatable(0f)
-
-            init {
-                coroutineScope.launch {
-                    interactionSource.interactions.collect { interaction ->
-                        when (interaction) {
-                            is PressInteraction.Press ->
-                                overlayAlpha.animateTo(0.10f, tween(IosDurationFastMs, easing = IosEasingStandard))
-                            is PressInteraction.Release, is PressInteraction.Cancel ->
-                                overlayAlpha.animateTo(0f, tween(IosDurationFastMs, easing = IosEasingStandard))
-                        }
-                    }
-                }
-            }
-
-            override fun ContentDrawScope.draw() {
-                drawContent()
-                val alpha = overlayAlpha.value
-                if (alpha > 0f) {
-                    drawRect(Color.White.copy(alpha = alpha))
-                }
-            }
-        }
+        IosFadeIndicationNode(interactionSource)
 
     override fun equals(other: Any?): Boolean = other is IosFadeIndication
 
     override fun hashCode(): Int = javaClass.hashCode()
+}
+
+/**
+ * Collects press interactions only from [onAttach]: `Modifier.Node.coroutineScope`
+ * requires an attached node, and the factory `create()` runs before this node is
+ * inserted into the chain (from `AbstractClickableNode.onAttach`), so touching
+ * `coroutineScope` in an `init` block crashes startup with
+ * "Cannot obtain node coordinator. Is the Modifier.Node attached?".
+ * Same pattern as `FocusOutlineIndicationNode`.
+ */
+private class IosFadeIndicationNode(
+    private val interactionSource: InteractionSource,
+) : Modifier.Node(), DrawModifierNode {
+    private val overlayAlpha = Animatable(0f)
+    private var collectJob: Job? = null
+
+    override fun onAttach() {
+        collectJob?.cancel()
+        collectJob =
+            coroutineScope.launch {
+                overlayAlpha.snapTo(0f)
+                interactionSource.interactions.collect { interaction ->
+                    when (interaction) {
+                        is PressInteraction.Press ->
+                            overlayAlpha.animateTo(0.10f, tween(IosDurationFastMs, easing = IosEasingStandard))
+                        is PressInteraction.Release, is PressInteraction.Cancel ->
+                            overlayAlpha.animateTo(0f, tween(IosDurationFastMs, easing = IosEasingStandard))
+                    }
+                }
+            }
+    }
+
+    override fun onDetach() {
+        collectJob?.cancel()
+        collectJob = null
+    }
+
+    override fun ContentDrawScope.draw() {
+        drawContent()
+        val alpha = overlayAlpha.value
+        if (alpha > 0f) {
+            drawRect(Color.White.copy(alpha = alpha))
+        }
+    }
 }
 
 
