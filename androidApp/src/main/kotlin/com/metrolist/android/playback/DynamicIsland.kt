@@ -1398,7 +1398,7 @@ object DynamicIsland {
             var finished = false
             val animator =
                 ValueAnimator.ofFloat(0f, 1f).setDuration(700).apply {
-                    interpolator = LinearInterpolator
+                    interpolator = LinearInterpolator()
                     addUpdateListener { anim ->
                         if (finished) return@addUpdateListener
                         val t = anim.currentPlayTime / 1000f
