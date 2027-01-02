@@ -86,11 +86,14 @@ fun GlassButton(
 ) {
     val ownInteractionSource = remember { MutableInteractionSource() }
     val interactionSource = interactionSource ?: ownInteractionSource
+    // CircleShape on a wide pill is an ellipse, while the glass layer normalizes
+    // non-corner shapes to a stadium — mixing them leaves a doubled outline.
+    val buttonShape = if (shape == CircleShape) RoundedCornerShape(50) else shape
     Button(
         onClick = onClick,
-        modifier = modifier.glassPress(interactionSource).liquidGlassButton(shape = shape, surface = Color.White.copy(alpha = 0.10f), tintAlpha = 0.55f),
+        modifier = modifier.glassPress(interactionSource).liquidGlassButton(shape = buttonShape, surface = Color.White.copy(alpha = 0.10f), tintAlpha = 0.55f),
         enabled = enabled,
-        shape = shape,
+        shape = buttonShape,
         border = BorderStroke(1.dp, accent.copy(alpha = 0.58f)),
         colors =
             ButtonDefaults.buttonColors(
@@ -118,11 +121,13 @@ fun GlassTextButton(
 ) {
     val ownInteractionSource = remember { MutableInteractionSource() }
     val interactionSource = interactionSource ?: ownInteractionSource
+    // See GlassButton: keep the Material shape in sync with the glass-layer stadium.
+    val buttonShape = if (shape == CircleShape) RoundedCornerShape(50) else shape
     TextButton(
         onClick = onClick,
-        modifier = modifier.glassPress(interactionSource).liquidGlassButton(shape = shape, surface = Color.White.copy(alpha = 0.08f), tintAlpha = 0.35f),
+        modifier = modifier.glassPress(interactionSource).liquidGlassButton(shape = buttonShape, surface = Color.White.copy(alpha = 0.08f), tintAlpha = 0.35f),
         enabled = enabled,
-        shape = shape,
+        shape = buttonShape,
         border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
         colors =
             ButtonDefaults.textButtonColors(

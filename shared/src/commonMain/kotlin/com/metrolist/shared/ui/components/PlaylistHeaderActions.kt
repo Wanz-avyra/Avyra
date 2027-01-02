@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroup
@@ -123,7 +124,7 @@ internal fun HeaderPlaybackButtons(
                 Modifier
                     .weight(1f)
                     .height(buttonHeight)
-                    .tvFocusHighlight(CircleShape)
+                    .tvFocusHighlight(RoundedCornerShape(50))
             val content: @Composable RowScope.() -> Unit = {
                 Icon(icon, null, Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
@@ -140,7 +141,7 @@ internal fun HeaderPlaybackButtons(
                     onClick = callback,
                     enabled = enabled,
                     modifier = buttonModifier,
-                    shape = CircleShape,
+                    shape = RoundedCornerShape(50),
                     content = content,
                 )
             } else {
@@ -148,7 +149,7 @@ internal fun HeaderPlaybackButtons(
                     onClick = callback,
                     enabled = enabled,
                     modifier = buttonModifier,
-                    shape = CircleShape,
+                    shape = RoundedCornerShape(50),
                     content = content,
                 )
             }
