@@ -117,6 +117,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
+import com.metrolist.shared.ui.navigation.LocalFloatingNavigationHaze
+import dev.chrisbanes.haze.hazeSource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
@@ -1679,7 +1681,15 @@ fun PlayerScreen(
                     )
 
                     if (isPlayerContentVisible && !isFullscreen) {
-                        Box(Modifier.fillMaxSize()) {
+                        // Register the player artwork background as a Haze source so glass over
+                        // the player (sheets, queue panel) blurs the artwork instead of the
+                        // scaffold page (home) behind the player overlay.
+                        val floatingHazeState = LocalFloatingNavigationHaze.current
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .then(if (floatingHazeState != null) Modifier.hazeSource(floatingHazeState) else Modifier),
+                        ) {
                             if (playerBackground == PlayerBackgroundStyle.BLURRED_ARTWORK && currentSong?.displayThumbnail != null) {
                                 PlayerBackgroundArtwork(currentSong.displayThumbnail!!, artworkCrossfade) { backgroundUrl ->
                                     PlayerBlurredArtworkBackground(
@@ -3227,11 +3237,16 @@ fun PlayerScreen(
                                     // sheet, never the page underneath it.
                                     val artworkUrl = currentSong?.displayThumbnail
                                     if (artworkUrl != null) {
+                                        val floatingHazeState = LocalFloatingNavigationHaze.current
                                         AsyncImage(
                                             url = artworkUrl,
                                             contentDescription = null,
                                             contentScale = ContentScale.Crop,
-                                            modifier = Modifier.fillMaxSize().blur(24.dp),
+                                            modifier =
+                                                Modifier
+                                                    .fillMaxSize()
+                                                    .blur(24.dp)
+                                                    .then(if (floatingHazeState != null) Modifier.hazeSource(floatingHazeState) else Modifier),
                                         )
                                     }
                                     Box(
