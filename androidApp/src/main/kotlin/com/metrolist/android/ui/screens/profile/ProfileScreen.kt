@@ -32,6 +32,7 @@ import com.metrolist.shared.generated.resources.profile_no_bio
 import com.metrolist.shared.generated.resources.profile_level_tagline
 import com.metrolist.shared.generated.resources.profile_change_banner
 import com.metrolist.shared.generated.resources.profile_donate
+import com.metrolist.shared.generated.resources.profile_donate_subtitle
 import com.metrolist.shared.generated.resources.profile_change_photo
 import com.metrolist.shared.generated.resources.profile_sign_in_yt_short
 import com.metrolist.shared.ui.theme.Aureon
