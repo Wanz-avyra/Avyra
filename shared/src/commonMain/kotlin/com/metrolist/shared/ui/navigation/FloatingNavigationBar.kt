@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
@@ -86,21 +87,24 @@ fun FloatingNavScrollEffect(gridState: LazyGridState) {
 
 // One wide pill with labelled items; the lens wraps the whole item (icon and label). The bar
 // stays low and close to the screen edges, with room for the lens to expand on interaction.
-internal val FloatingBarHeight = 64.dp
+internal val FloatingBarHeight = 56.dp
+
+/** Compact floating width like the reference pill: the bar no longer stretches edge-to-edge. */
+private val FloatingBarMaxWidth = 340.dp
 
 /** Horizontal padding the bar row leaves on both sides, outside the pill itself. */
-internal val FloatingBarOuterPadding = 16.dp
+internal val FloatingBarOuterPadding = 24.dp
 
 private val FloatingBarHorizontalPadding = 6.dp
-private val FloatingLensHeight = 54.dp
+private val FloatingLensHeight = 48.dp
 private val FloatingLensInset = 3.dp
 private val FloatingBarShape = RoundedCornerShape(percent = 50)
 private val FloatingLensShape = RoundedCornerShape(percent = 50)
 
 /**
- * When the second pill sits at either end of the bar it grows into the bar's own end cap: the 54dp lens
+ * When the second pill sits at either end of the bar it grows into the bar's own end cap: the 48dp lens
  * scales up until it is close to [FloatingBarHeight] tall, and because the capsule keeps its proportions
- * while scaling, its end arc approaches the 32dp radius of the main pill. The lens then
+ * while scaling, its end arc approaches the 28dp radius of the main pill. The lens then
  * fills the corner completely instead of floating inside it with a ring of bar showing around it. The
  * growth is applied in the lens layer (uniform scale, no layout), and it ramps in over the last stretch
  * of travel so sliding to the end reads as the pill settling into the corner.
@@ -306,12 +310,13 @@ private fun <T> FloatingNavigationBar(
         modifier =
             modifier
                 .fillMaxWidth()
+                .widthIn(max = FloatingBarMaxWidth)
                 .windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
                 .padding(
                     start = FloatingBarOuterPadding,
                     end = FloatingBarOuterPadding,
-                    top = 6.dp,
-                    bottom = 6.dp,
+                    top = 4.dp,
+                    bottom = 4.dp,
                 ),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
