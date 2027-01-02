@@ -12,16 +12,18 @@
 package com.metrolist.shared.ui.settings
 
 import com.metrolist.shared.ui.components.lyrics.LyricVideoStudioController
+import com.metrolist.shared.ui.components.IosDurationFastMs
+import com.metrolist.shared.ui.components.IosEasingExit
+import com.metrolist.shared.ui.components.IosEasingStandard
 import com.metrolist.shared.ui.components.obsidianGlassCard
 import com.metrolist.shared.ui.theme.Aureon
 import com.metrolist.shared.ui.components.SubpageHeader
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -957,10 +959,13 @@ private fun SettingsPageList(
             }
             groups.forEachIndexed { groupIndex, group ->
                 item("heading_${group.id}", contentType = "heading") {
+                    // Fade-only item transitions: expand/shrink per row re-measures and clips
+                    // every row that scrolls into the viewport, which stutters the settings
+                    // list. A short token fade keeps the polish at a fraction of the cost.
                     AnimatedVisibility(
                         visible = mainSwitch?.checked != false || groupIndex == 0,
-                        enter = expandVertically() + fadeIn(),
-                        exit = shrinkVertically() + fadeOut(),
+                        enter = fadeIn(tween(IosDurationFastMs, easing = IosEasingStandard)),
+                        exit = fadeOut(tween(IosDurationFastMs, easing = IosEasingExit)),
                     ) {
                         Box(
                             Modifier.padding(
@@ -986,8 +991,8 @@ private fun SettingsPageList(
                     val item = group.items[index]
                     AnimatedVisibility(
                         visible = mainSwitch?.checked != false || groupIndex == 0,
-                        enter = expandVertically() + fadeIn(),
-                        exit = shrinkVertically() + fadeOut(),
+                        enter = fadeIn(tween(IosDurationFastMs, easing = IosEasingStandard)),
+                        exit = fadeOut(tween(IosDurationFastMs, easing = IosEasingExit)),
                     ) {
                         Box(
                             Modifier

@@ -4,6 +4,7 @@ package com.metrolist.shared.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.rememberScrollState
@@ -15,6 +16,7 @@ import androidx.compose.material3.MenuDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Shape
@@ -58,13 +60,15 @@ fun DropdownMenu(
     val appearanceLocals = currentAppearanceLocals()
     val floatingHaze = LocalFloatingNavigationHaze.current
     val resolvedContainerColor = if (containerColor == Color.Unspecified) menuContainerColor() else containerColor
+    val menuBorderColor =
+        if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Color(0x1FFFFFFF) else Color(0x99FFFFFF)
     MaterialDropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
-        // Separate-window glass (same pattern as modal sheets): frostedSheetBackdrop blurs the
-        // page behind the popup via HazeInput.Sources with a light veil + border, so page text
-        // diffuses instead of showing through sharp. (liquidGlass/Backdrop cannot cross windows.)
-        modifier = modifier.frostedSheetBackdrop(shape),
+        // No live backdrop capture for menus: the near-opaque container above makes any blur
+        // behind it invisible, so capturing the page every frame (open/scroll) was pure GPU
+        // cost. Clip + hairline border over the caller's modifier gives the same edge definition.
+        modifier = modifier.clip(shape).border(1.dp, menuBorderColor, shape),
         offset = offset,
         scrollState = scrollState,
         properties = properties,

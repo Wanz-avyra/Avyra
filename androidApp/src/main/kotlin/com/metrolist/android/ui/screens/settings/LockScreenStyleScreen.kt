@@ -288,6 +288,7 @@ internal fun rememberLockPreviewClock(followPlayerPosition: Boolean = false): Lo
         // printed time/date, so it refreshes a few times a second instead of every frame.
         var lastFrameMs = -1L
         var lastWallMs = 0L
+        var carryMs = 0L
         while (true) {
             withFrameMillis { frameMs ->
                 val deltaMs = if (lastFrameMs < 0L) 0L else (frameMs - lastFrameMs).coerceIn(0L, 100L)
@@ -301,7 +302,13 @@ internal fun rememberLockPreviewClock(followPlayerPosition: Boolean = false): Lo
                     state.clock.nowMs = activePlayer.currentPosition.value
                     state.playing = activePlayer.isPlaying.value
                 } else if (state.playing) {
-                    state.clock.nowMs += deltaMs
+                    // Advance in ~33ms steps: 30fps reads just as smooth for the karaoke
+                    // fill but halves preview recompositions vs writing every frame.
+                    carryMs += deltaMs
+                    if (carryMs >= 33L) {
+                        state.clock.nowMs += carryMs
+                        carryMs = 0L
+                    }
                 }
             }
         }
