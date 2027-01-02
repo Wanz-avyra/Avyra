@@ -47,6 +47,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -162,21 +167,73 @@ fun PlaybackProgressSlider(
         return
     }
     if (iosPlain) {
-        // Responds the instant the finger lands (pressed), not after touch slop.
+        // Custom iOS scrubber drawn in a single Canvas: the value is read only in the
+        // draw phase and the gesture writes it directly, so a drag does no SliderLayout
+        // measure pass, no competing Material draggable and no thumb-state morphing —
+        // the thumb tracks the finger 1:1 with zero slop. Material Slider stays for
+        // the other styles.
+        var keyScrubbing by remember { mutableStateOf(false) }
         val thumbScale by animateFloatAsState(
-            targetValue = if (sliderDragging || sliderPressed || gestureActive) 1.45f else 1f,
+            targetValue = if (gestureActive || keyScrubbing) 1.45f else 1f,
             animationSpec = if (animate) spring(dampingRatio = 0.9f, stiffness = 1200f, visibilityThreshold = 0.01f) else snap(),
             label = "iosThumbScale",
         )
         val activeColor = if (enabled) colors.activeTrackColor else colors.disabledActiveTrackColor
         val inactiveColor = if (enabled) colors.inactiveTrackColor else colors.disabledInactiveTrackColor
-        Slider(
-            state = sliderState,
+        Box(
             modifier =
                 modifier
                     .retainPlaybackKeyFocus()
                     .fillMaxWidth()
                     .height(48.dp)
+                    .focusable(enabled, interactionSource)
+                    .onPreviewKeyEvent { event ->
+                        if (!latestEnabled) {
+                            false
+                        } else {
+                            val step = 0.02f
+                            val delta =
+                                when (event.key) {
+                                    Key.DirectionRight -> if (latestRtl) -step else step
+                                    Key.DirectionLeft -> if (latestRtl) step else -step
+                                    else -> 0f
+                                }
+                            if (delta == 0f) {
+                                false
+                            } else if (event.type == KeyEventType.KeyDown) {
+                                val next = (sliderState.value + delta).coerceIn(0f, 1f)
+                                sliderState.value = next
+                                latestOnValueChange(next)
+                                keyScrubbing = true
+                                true
+                            } else if (event.type == KeyEventType.KeyUp && keyScrubbing) {
+                                keyScrubbing = false
+                                latestOnValueChangeFinished()
+                                true
+                            } else {
+                                false
+                            }
+                        }
+                    }
+                    .semantics {
+                        if (!enabled) disabled()
+                        progressBarRangeInfo =
+                            ProgressBarRangeInfo(
+                                currentValue = sliderState.value.coerceIn(0f, 1f) * 100f,
+                                range = 0f..100f,
+                            )
+                        setProgress { target ->
+                            if (!latestEnabled) {
+                                false
+                            } else {
+                                val coerced = target.coerceIn(0f, 1f)
+                                sliderState.value = coerced
+                                latestOnValueChange(coerced)
+                                latestOnValueChangeFinished()
+                                true
+                            }
+                        }
+                    }
                     .pointerInput(Unit) {
                         awaitPointerEventScope {
                             while (true) {
@@ -184,10 +241,12 @@ fun PlaybackProgressSlider(
                                 val downChange = downEvent.changes.firstOrNull() ?: continue
                                 if (downEvent.type != PointerEventType.Press || !downChange.pressed) continue
                                 if (!latestEnabled) continue
-                                val widthPx = size.width.toFloat()
-                                if (widthPx <= 0f) continue
-                                fun fraction(x: Float): Float =
-                                    (if (latestRtl) 1f - x / widthPx else x / widthPx).coerceIn(0f, 1f)
+                                val insetPx = 9.dp.toPx()
+                                val travelPx = (size.width.toFloat() - insetPx * 2f).coerceAtLeast(1f)
+                                fun fraction(x: Float): Float {
+                                    val f = (x - insetPx) / travelPx
+                                    return (if (latestRtl) 1f - f else f).coerceIn(0f, 1f)
+                                }
                                 val pointerId = downChange.id
                                 gestureActive = true
                                 var finished = false
@@ -220,59 +279,55 @@ fun PlaybackProgressSlider(
                         }
                     }
                     .then(if (isTv && focused) Modifier.border(3.dp, focusColor, RoundedCornerShape(8.dp)) else Modifier),
-            enabled = enabled,
-            onValueChange = onValueChange,
-            onValueChangeFinished = onValueChangeFinished,
-            colors = colors,
-            interactionSource = interactionSource,
-            thumb = {
-                if (showThumb) {
-                    Box(
-                        Modifier
-                            .size(12.dp)
-                            .graphicsLayer {
-                                val s = thumbScale
-                                scaleX = s
-                                scaleY = s
-                            }.clip(CircleShape)
-                            .background(if (enabled) colors.thumbColor else colors.disabledThumbColor),
+        ) {
+            Canvas(Modifier.fillMaxSize()) {
+                val raw = sliderState.value.coerceIn(0f, 1f)
+                val rtl = layoutDirection == LayoutDirection.Rtl
+                val thumbRadiusPx = 6.dp.toPx()
+                // Travel inset fits the fully grown thumb (6dp x 1.45) so it never clips at the ends.
+                val travelInsetPx = 9.dp.toPx()
+                val travel = (size.width - travelInsetPx * 2f).coerceAtLeast(0f)
+                val playX = if (rtl) size.width - travelInsetPx - travel * raw else travelInsetPx + travel * raw
+                val buffered = bufferedFractionProvider().coerceIn(0f, 1f)
+                val bufferedX = if (rtl) size.width - travelInsetPx - travel * buffered else travelInsetPx + travel * buffered
+                val trackHeightPx = 5.dp.toPx()
+                val trackTop = (size.height - trackHeightPx) / 2f
+                val corner = CornerRadius(trackHeightPx / 2f, trackHeightPx / 2f)
+                drawRoundRect(
+                    color = inactiveColor,
+                    topLeft = Offset(0f, trackTop),
+                    size = Size(size.width, trackHeightPx),
+                    cornerRadius = corner,
+                )
+                val bufStart = minOf(playX, bufferedX)
+                val bufEnd = maxOf(playX, bufferedX)
+                if (bufEnd > bufStart) {
+                    drawRoundRect(
+                        color = activeColor.copy(alpha = 0.28f),
+                        topLeft = Offset(bufStart, trackTop),
+                        size = Size(bufEnd - bufStart, trackHeightPx),
+                        cornerRadius = corner,
                     )
-                } else {
-                    Spacer(Modifier.size(0.dp))
                 }
-            },
-            track = { state ->
-                Canvas(Modifier.fillMaxWidth().height(5.dp)) {
-                    val raw = state.value.coerceIn(0f, 1f)
-                    val rtl = layoutDirection == LayoutDirection.Rtl
-                    val playX = if (rtl) size.width * (1f - raw) else size.width * raw
-                    val buffered = bufferedFractionProvider().coerceIn(0f, 1f)
-                    val bufferedX = if (rtl) size.width * (1f - buffered) else size.width * buffered
-                    val corner = CornerRadius(size.height / 2f, size.height / 2f)
-                    drawRoundRect(inactiveColor, cornerRadius = corner)
-                    val bufStart = minOf(playX, bufferedX)
-                    val bufEnd = maxOf(playX, bufferedX)
-                    if (bufEnd > bufStart) {
-                        drawRoundRect(
-                            color = activeColor.copy(alpha = 0.28f),
-                            topLeft = Offset(bufStart, 0f),
-                            size = Size(bufEnd - bufStart, size.height),
-                            cornerRadius = corner,
-                        )
-                    }
-                    val fillStart = if (rtl) playX else 0f
-                    val fillWidth = if (rtl) size.width - playX else playX
-                    if (fillWidth > 0f) {
-                        drawRoundRect(
-                            color = activeColor,
-                            topLeft = Offset(fillStart, 0f),
-                            size = Size(fillWidth, size.height),
-                            cornerRadius = corner,
-                        )
-                    }
+                val fillStart = if (rtl) playX else 0f
+                val fillWidth = if (rtl) size.width - playX else playX
+                if (fillWidth > 0f) {
+                    drawRoundRect(
+                        color = activeColor,
+                        topLeft = Offset(fillStart, trackTop),
+                        size = Size(fillWidth, trackHeightPx),
+                        cornerRadius = corner,
+                    )
                 }
-            },
-        )
+                if (showThumb) {
+                    drawCircle(
+                        color = if (enabled) colors.thumbColor else colors.disabledThumbColor,
+                        radius = thumbRadiusPx * thumbScale,
+                        center = Offset(playX, size.height / 2f),
+                    )
+                }
+            }
+        }
         return
     }
     if (style == SliderStyle.DEFAULT) {
