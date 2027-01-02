@@ -336,6 +336,11 @@ internal fun migrateLegacySettings(settings: MultiplatformSettings) {
     (localeSettingKeys + "visitorData").forEach { key ->
         normalizeStringSetting(settings, key) { normalizeLegacyStringSetting(key, it).takeIf { normalized -> normalized != it } }
     }
+    // Avyra AI upgraded from GPT-OSS 20B to 120B: installs still storing the old default follow
+    // the new one; a model the user picked themselves is left untouched.
+    normalizeStringSetting(settings, "lyricsAiModel") { value ->
+        "openai/gpt-oss-120b".takeIf { value == "openai/gpt-oss-20b" }
+    }
     val migrationVersion = settings.readIntOrNull(LEGACY_MIGRATION_VERSION_KEY) ?: 0
     if (migrationVersion < LEGACY_MIGRATION_VERSION) removedUnusedSettingsKeys.forEach(settings::remove)
     if (migrationVersion in 11 until LEGACY_MIGRATION_VERSION) restoreCanvasToggle(settings)

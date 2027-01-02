@@ -16,7 +16,7 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
 };
 
-const DEFAULT_GROQ_MODEL = "openai/gpt-oss-20b";
+const DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b";
 const DEFAULT_FREE_MODEL = "gpt-oss-20b";
 const FREE_CHAT_URL = "https://text.pollinations.ai/openai/chat/completions";
 const MAX_BODY_BYTES = 1024 * 1024;

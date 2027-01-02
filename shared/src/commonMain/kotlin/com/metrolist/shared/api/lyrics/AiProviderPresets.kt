@@ -47,7 +47,7 @@ object AiProviderPresets {
     // Avyra AI: lyric translation served by our Supabase Edge Function
     // (supabase/functions/translate-lyrics). The provider key lives server-side
     // in Supabase secrets; the app only needs this public endpoint, keyless.
-    const val AVYRA_AI_MODEL = "openai/gpt-oss-20b"
+    const val AVYRA_AI_MODEL = "openai/gpt-oss-120b"
     const val AVYRA_AI_ENDPOINT = "https://muiwqehlsscvfjljpixh.supabase.co/functions/v1/translate-lyrics"
 
     // Avyra AI assistant: chat served by its own Supabase Edge Function
@@ -119,7 +119,7 @@ object AiProviderPresets {
                 "Groq",
                 AiProviderGroup.GATEWAY,
                 endpoint = "https://api.groq.com/openai/v1/chat/completions",
-                defaultModel = "openai/gpt-oss-20b",
+                defaultModel = "openai/gpt-oss-120b",
                 modelsDevId = "groq",
             ),
             AiProviderPreset(
