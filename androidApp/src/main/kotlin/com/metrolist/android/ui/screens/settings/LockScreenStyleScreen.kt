@@ -65,6 +65,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -281,15 +282,27 @@ internal fun rememberLockPreviewClock(followPlayerPosition: Boolean = false): Lo
             value = found
         }
     LaunchedEffect(followPlayerPosition, player) {
+        // Frame-driven like the real lockscreen activity (withFrameNanos there): the old
+        // delay(100) loop stepped the karaoke fill at 10fps, which read as jerky next to
+        // the Klasik band's frame-animated transition. The wall clock only drives the
+        // printed time/date, so it refreshes a few times a second instead of every frame.
+        var lastFrameMs = -1L
+        var lastWallMs = 0L
         while (true) {
-            delay(100)
-            state.wallNowMs = System.currentTimeMillis()
-            val activePlayer = player
-            if (followPlayerPosition && !state.manualPosition && activePlayer != null) {
-                state.clock.nowMs = activePlayer.currentPosition.value
-                state.playing = activePlayer.isPlaying.value
-            } else if (state.playing) {
-                state.clock.nowMs += 100L
+            withFrameMillis { frameMs ->
+                val deltaMs = if (lastFrameMs < 0L) 0L else (frameMs - lastFrameMs).coerceIn(0L, 100L)
+                lastFrameMs = frameMs
+                if (frameMs - lastWallMs >= 250L) {
+                    lastWallMs = frameMs
+                    state.wallNowMs = System.currentTimeMillis()
+                }
+                val activePlayer = player
+                if (followPlayerPosition && !state.manualPosition && activePlayer != null) {
+                    state.clock.nowMs = activePlayer.currentPosition.value
+                    state.playing = activePlayer.isPlaying.value
+                } else if (state.playing) {
+                    state.clock.nowMs += deltaMs
+                }
             }
         }
     }

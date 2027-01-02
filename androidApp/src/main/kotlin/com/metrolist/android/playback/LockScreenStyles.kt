@@ -7,6 +7,7 @@ package com.metrolist.android.playback
 
 import android.graphics.Bitmap
 import android.net.Uri
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -84,6 +85,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.lock_screen_swipe_to_unlock
 import com.metrolist.shared.settings.LockScreenLyricsStyle
 import com.metrolist.shared.ui.components.liquidGlass
+import com.metrolist.shared.ui.components.IosEasingStandard
 import com.metrolist.shared.ui.components.liquidGlassButton
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import org.jetbrains.compose.resources.stringResource
@@ -512,7 +514,7 @@ internal fun LockFlowingLine(
         }
     val entranceAnim = remember(lineIndex, line.text) { Animatable(0f) }
     LaunchedEffect(lineIndex, line.text) {
-        entranceAnim.animateTo(1f, tween(420))
+        entranceAnim.animateTo(1f, tween(420, easing = IosEasingStandard))
     }
     val entranceT = entranceAnim.value
     Text(
@@ -1115,63 +1117,78 @@ private fun PosterLockStyle(
                 }
             }
             Spacer(modifier = Modifier.height(26.dp))
-            if (previousLine != null) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .width(18.dp)
-                                .height(2.dp)
-                                .clip(RoundedCornerShape(1.dp))
-                                .background(accent),
-                    )
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Text(
-                        text = previousLine.text,
-                        color = Color.White.copy(alpha = 0.62f),
-                        fontSize = 16.sp,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        fontFamily = clockFont,
-                    )
+            // Fixed lyric slots + animateContentSize: the three lyric rows keep constant
+            // heights and size changes glide instead of jumping (the Klasik band glides via
+            // its measured slots + transition Animatable). No underline on the active line,
+            // matching Klasik, and a plain FADE entrance so the karaoke fill reads as one
+            // continuous sweep instead of sliding in from the side.
+            Column(
+                modifier =
+                    Modifier.fillMaxWidth().animateContentSize(tween(300, easing = IosEasingStandard)),
+            ) {
+                Box(modifier = Modifier.fillMaxWidth().height(42.dp)) {
+                    if (previousLine != null) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .width(18.dp)
+                                        .height(2.dp)
+                                        .clip(RoundedCornerShape(1.dp))
+                                        .background(accent),
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Text(
+                                text = previousLine.text,
+                                color = Color.White.copy(alpha = 0.62f),
+                                fontSize = 16.sp,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                fontFamily = clockFont,
+                            )
+                        }
+                    }
                 }
                 Spacer(modifier = Modifier.height(8.dp))
-            }
-            if (currentLine != null) {
-                LockFlowingLine(
-                    state = state,
-                    lineIndex = state.activeLineIndex,
-                    modifier =
-                        Modifier.clickable { callbacks.onSeek(currentLine.timeMs.coerceAtLeast(0L)) },
-                    fontSize = (30f * state.uiScale).sp,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = clockFont,
-                    maxLines = 2,
-                    filledColor = Color.White,
-                    baseColor = Color.White.copy(alpha = 0.45f),
-                    underline = true,
-                    entrance = LockLyricEntrance.SLIDE,
-                )
-            }
-            Spacer(modifier = Modifier.height(20.dp))
-            if (nextLine != null) {
-                Text(
-                    text = "SELANJUTNYA",
-                    color = accent.copy(alpha = 0.9f),
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 1.5.sp,
-                    fontFamily = clockFont,
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = nextLine.text,
-                    color = Color.White.copy(alpha = 0.68f),
-                    fontSize = 17.sp,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    fontFamily = clockFont,
-                )
+                if (currentLine != null) {
+                    LockFlowingLine(
+                        state = state,
+                        lineIndex = state.activeLineIndex,
+                        modifier =
+                            Modifier.clickable { callbacks.onSeek(currentLine.timeMs.coerceAtLeast(0L)) },
+                        fontSize = (30f * state.uiScale).sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = clockFont,
+                        maxLines = 2,
+                        filledColor = Color.White,
+                        baseColor = Color.White.copy(alpha = 0.45f),
+                        entrance = LockLyricEntrance.FADE,
+                    )
+                }
+                Spacer(modifier = Modifier.height(20.dp))
+                Box(modifier = Modifier.fillMaxWidth().height(64.dp)) {
+                    if (nextLine != null) {
+                        Column {
+                            Text(
+                                text = "SELANJUTNYA",
+                                color = accent.copy(alpha = 0.9f),
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                letterSpacing = 1.5.sp,
+                                fontFamily = clockFont,
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = nextLine.text,
+                                color = Color.White.copy(alpha = 0.68f),
+                                fontSize = 17.sp,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                fontFamily = clockFont,
+                            )
+                        }
+                    }
+                }
             }
             Spacer(modifier = Modifier.weight(1f))
             if (config.showSongCard) {
