@@ -369,6 +369,12 @@ fun <T> AdaptiveNavigationScaffold(
     // Registered on the ambient layer below, exactly like the Backdrop library's sample scaffold:
     // the recorded layer stays behind the content and glass surfaces draw on top of it.
     val liquidBackdrop = rememberLayerBackdrop()
+    // Page backdrop for the floating pill alone: records the whole content box (ambient
+    // glow + page) so Kyant-style panel/lens can blur and refract what is actually behind
+    // the bar, like the sample scaffold's backdrop. Kept separate from liquidBackdrop
+    // above because that one intentionally records only the static ambient glow that
+    // in-content glass buttons sample.
+    val floatingNavBackdrop = rememberLayerBackdrop()
 
     // Keep the screen under one lookahead parent when navigation preferences or window size change.
     NavigationSuiteScaffold(
@@ -410,6 +416,7 @@ fun <T> AdaptiveNavigationScaffold(
                             .fillMaxSize()
                             // Always record the content so glass cards can refract it in every navigation layout.
                             .hazeSource(floatingHazeState)
+                            .layerBackdrop(floatingNavBackdrop)
                             .clipToBounds(),
                     ) {
                         // Ambient Liquid Glass backdrop: a deep emerald/rose glow behind the content
@@ -467,7 +474,10 @@ fun <T> AdaptiveNavigationScaffold(
                     }
                     if (floatingBar) {
                         // Report zero height while the bar is hidden.
-                        CompositionLocalProvider(LocalFloatingNavigationHaze provides floatingHazeState) {
+                        CompositionLocalProvider(
+                            LocalFloatingNavigationHaze provides floatingHazeState,
+                            LocalFloatingNavBackdrop provides floatingNavBackdrop,
+                        ) {
                             Box(
                                 modifier =
                                     Modifier.align(Alignment.BottomCenter).onSizeChanged { size ->
