@@ -475,6 +475,7 @@ internal fun LockFlowingLine(
     lineIndex: Int,
     modifier: Modifier = Modifier,
     fontSize: TextUnit,
+    lineHeight: TextUnit = TextUnit.Unspecified,
     fontWeight: FontWeight = FontWeight.Normal,
     fontFamily: FontFamily? = null,
     textAlign: TextAlign = TextAlign.Start,
@@ -536,6 +537,7 @@ internal fun LockFlowingLine(
         style =
             TextStyle(
                 fontSize = fontSize,
+                lineHeight = lineHeight,
                 fontWeight = fontWeight,
                 fontFamily = fontFamily,
                 textAlign = textAlign,
@@ -596,15 +598,53 @@ internal fun LockLyricsBand(
                 lineHeight = (fontSizeSp * 1.12f).sp,
             )
         val maxWidthPx = with(density) { maxWidth.toPx() }.roundToInt()
-        val slotHeights =
-            remember(lines, maxWidthPx, fontSizeSp, weight) {
+        // Fit guarantee: a lyric line may wrap to at most 3 lines; lines longer than that
+        // at the style size shrink per line (down to 55% of it) until they fit, so giant
+        // styles (Raksasa 36sp, Klasik 34sp) never ellipsize mid-sentence on narrow
+        // previews or phones. Fitting is measured with the same measurer/style/width the
+        // band renders with, so slot heights always match the drawn text exactly — the
+        // old fixed 2-line cap measured with one lineHeight and drew with another cut
+        // long lines to "..." inside their slots.
+        val fittedLines =
+            remember(lines, maxWidthPx, fontSizeSp, weight, fontFamily) {
                 val constraints = Constraints(maxWidth = maxWidthPx.coerceAtLeast(1))
+                val minFontSizeSp = fontSizeSp * 0.55f
+                fun fittedStyle(sizeSp: Float) =
+                    textStyle.copy(fontSize = sizeSp.sp, lineHeight = (sizeSp * 1.12f).sp)
                 lines.map { line ->
-                    textMeasurer
-                        .measure(text = line.text, style = textStyle, maxLines = 2, constraints = constraints)
-                        .size.height.toFloat()
+                    var lineFontSizeSp = fontSizeSp
+                    var layout =
+                        textMeasurer.measure(text = line.text, style = fittedStyle(lineFontSizeSp), constraints = constraints)
+                    while (layout.lineCount > 3 && lineFontSizeSp > minFontSizeSp) {
+                        lineFontSizeSp = (lineFontSizeSp * 0.9f).coerceAtLeast(minFontSizeSp)
+                        layout =
+                            textMeasurer.measure(
+                                text = line.text,
+                                style = fittedStyle(lineFontSizeSp),
+                                constraints = constraints,
+                            )
+                    }
+                    val heightPx =
+                        if (layout.lineCount > 3) {
+                            // Extreme line still overflowing at the floor size: cap its
+                            // slot at the rendered 3 lines instead of reserving more.
+                            textMeasurer
+                                .measure(
+                                    text = line.text,
+                                    style = fittedStyle(lineFontSizeSp),
+                                    maxLines = 3,
+                                    constraints = constraints,
+                                ).size
+                                .height
+                                .toFloat()
+                        } else {
+                            layout.size.height.toFloat()
+                        }
+                    lineFontSizeSp to heightPx
                 }
             }
+        val slotHeights = remember(fittedLines) { fittedLines.map { it.second } }
+        val lineFontSizesSp = remember(fittedLines) { fittedLines.map { it.first } }
         val gapPx = with(density) { 12.dp.toPx() }
         val slotPrefix =
             remember(slotHeights, gapPx) {
@@ -657,16 +697,18 @@ internal fun LockLyricsBand(
                             else -> Alignment.CenterStart
                         },
                 ) {
+                    val lineFontSizeSp = lineFontSizesSp.getOrElse(index) { fontSizeSp }
                     if (isActive) {
                         LockFlowingLine(
                             state = state,
                             lineIndex = index,
                             modifier = Modifier.fillMaxWidth(),
-                            fontSize = fontSizeSp.sp,
+                            fontSize = lineFontSizeSp.sp,
+                            lineHeight = (lineFontSizeSp * 1.12f).sp,
                             fontWeight = FontWeight(weight),
                             fontFamily = fontFamily,
                             textAlign = textAlign,
-                            maxLines = 2,
+                            maxLines = 3,
                             filledColor = primary,
                             baseColor = activeBaseColor ?: Color.White.copy(alpha = 0.45f),
                             entrance = LockLyricEntrance.FADE,
@@ -675,8 +717,13 @@ internal fun LockLyricsBand(
                         Text(
                             text = line.text,
                             color = color,
-                            style = textStyle.copy(textAlign = textAlign),
-                            maxLines = 2,
+                            style =
+                                textStyle.copy(
+                                    fontSize = lineFontSizeSp.sp,
+                                    lineHeight = (lineFontSizeSp * 1.12f).sp,
+                                    textAlign = textAlign,
+                                ),
+                            maxLines = 3,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.fillMaxWidth(),
                         )
