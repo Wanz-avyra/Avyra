@@ -6,6 +6,7 @@
 
 package com.metrolist.android.ui.screens
 
+import com.metrolist.shared.ui.assistant.aiBubbleDock
 import com.metrolist.shared.ui.navigation.FloatingNavScrollEffect
 import com.metrolist.shared.ui.components.GlassTextButton
 import android.content.Context
@@ -917,7 +918,7 @@ fun LibraryScreen(
             modifier =
                 Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(end = 16.dp, bottom = floatingActionsBottomInset.value + 16.dp),
+                    .padding(end = 16.dp, bottom = floatingActionsBottomInset.value + 16.dp).aiBubbleDock(),
         ) {
             FabMenuPopup(
                 expanded = rootActive && showNewPlaylistMenu,

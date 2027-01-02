@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.ui.listentogether
 
+import com.metrolist.shared.ui.assistant.aiBubbleDock
 import com.metrolist.shared.ui.components.SubpageHeader
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -655,7 +656,7 @@ fun ListenTogetherServerScreen(
         bottomInset = bottomInset,
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                modifier = Modifier.navigationPopupSource().glassFab(ButtonRadius),
+                modifier = Modifier.navigationPopupSource().glassFab(ButtonRadius).aiBubbleDock(),
                 onClick = { showCustomServerDialog = true },
                 shape = ButtonRadius,
                 containerColor = Color.Transparent,
@@ -805,7 +806,7 @@ fun ListenTogetherBlockedUsersScreen(
         bottomInset = bottomInset,
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                modifier = Modifier.navigationPopupSource().glassFab(ButtonRadius),
+                modifier = Modifier.navigationPopupSource().glassFab(ButtonRadius).aiBubbleDock(),
                 onClick = { showBlockDialog = true },
                 shape = ButtonRadius,
                 containerColor = Color.Transparent,
@@ -882,7 +883,7 @@ fun ListenTogetherLogsScreen(
         bottomInset = bottomInset,
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                modifier = Modifier.glassFab(ButtonRadius),
+                modifier = Modifier.glassFab(ButtonRadius).aiBubbleDock(),
                 onClick = { manager.clearLogs() },
                 shape = ButtonRadius,
                 containerColor = Color.Transparent,

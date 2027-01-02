@@ -2082,15 +2082,8 @@ fun MetrolistApp(
                         DynamicNotificationPill(snackbarData)
                     }
 
-                    val aiBubbleExtraBottom =
-                        when (currentRoute) {
-                            Screen.Home -> 138.dp
-                            Screen.Library, Screen.Search -> 86.dp
-                            else -> 16.dp
-                        }
                     AiAssistantHost(
                         bottomInset = floatingActionsBottomInset.value,
-                        extraBottomOffset = aiBubbleExtraBottom,
                         songContext =
                             currentSong?.let { song ->
                                 buildString {

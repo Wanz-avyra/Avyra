@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.ui.screens
 
+import com.metrolist.shared.ui.assistant.aiBubbleDock
 import com.metrolist.shared.ui.components.SubpageHeader
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -507,7 +508,8 @@ fun StatisticsScreen(
                                     Modifier
                                         .blockInput(!state.canExportStatistics())
                                         .tvFocusHighlight(FloatingActionButtonDefaults.extendedFabShape)
-                                        .glassFab(FloatingActionButtonDefaults.extendedFabShape),
+                                        .glassFab(FloatingActionButtonDefaults.extendedFabShape)
+                                        .aiBubbleDock(state.canExportStatistics()),
                                 onClick = {
                                     shareSnapshot =
                                         state.copy(

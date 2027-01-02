@@ -42,6 +42,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import com.metrolist.shared.ui.assistant.aiBubbleDock
 import com.metrolist.shared.ui.components.glassFab
 import com.metrolist.shared.ui.components.GlassTextButton
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -2396,7 +2397,7 @@ private fun MobileHomeShuffleFab(
     ) {
         FloatingActionButton(
             onClick = onShuffle,
-            modifier = Modifier.glassFab(RoundedCornerShape(16.dp)),
+            modifier = Modifier.glassFab(RoundedCornerShape(16.dp)).aiBubbleDock(visibleState.value),
             shape = RoundedCornerShape(16.dp),
             containerColor = Color.Transparent,
         ) {

@@ -27,6 +27,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.ui.graphics.Color
+import com.metrolist.shared.ui.assistant.aiBubbleDock
 import com.metrolist.shared.ui.components.glassFab
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
@@ -396,7 +397,7 @@ internal fun PodcastLibraryScreen(
                 text = { Text(stringResource(Res.string.shuffle)) },
                 modifier =
                     Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = bottomInset + 16.dp)
-                        .glassFab(FloatingActionButtonDefaults.extendedFabShape),
+                        .glassFab(FloatingActionButtonDefaults.extendedFabShape).aiBubbleDock(),
                 shape = FloatingActionButtonDefaults.extendedFabShape,
                 containerColor = Color.Transparent,
             )

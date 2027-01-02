@@ -61,6 +61,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -71,6 +72,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
@@ -93,8 +95,11 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -207,6 +212,56 @@ private val AiEmerald = Color(0xFF34D399)
 private val AiError = Color(0xFFF87171)
 private val AiBorder = Color.White.copy(alpha = 0.11f)
 private val AiGoldBorder = Color(0xFF20CE5E).copy(alpha = 0.45f)
+
+/**
+ * Live dock report for the floating AI bubble. Bottom-end FAB stacks (Home
+ * shuffle/recognize column, Search/Library/Statistics/Podcast/Library FABs)
+ * report the distance from the bottom of the screen to their top edge here
+ * via [Modifier.aiBubbleDock], and the bubble docks directly on top of the
+ * highest element below it — the reported FAB top when one is visible, the
+ * shell baseline (system inset + floating bar + mini player) otherwise — so
+ * the bubble never hovers over empty space when elements below appear or hide.
+ */
+object AiBubbleDock {
+    var topFromBottom by mutableStateOf(0.dp)
+
+    fun reset() {
+        topFromBottom = 0.dp
+    }
+}
+
+/**
+ * Reports this element's top edge (distance from the screen bottom) to
+ * [AiBubbleDock] while [visible], and clears its own report when hidden or
+ * disposed — only clearing the value it reported itself, so a neighbouring
+ * page's element winning the dock during a transition is never clobbered.
+ */
+@Composable
+fun Modifier.aiBubbleDock(visible: Boolean = true): Modifier {
+    val density = LocalDensity.current
+    val rootHeightPx = LocalWindowInfo.current.containerSize.height
+    var reported by remember { mutableStateOf(0.dp) }
+    val currentVisible by rememberUpdatedState(visible)
+    LaunchedEffect(visible) {
+        if (!visible && reported > 0.dp && AiBubbleDock.topFromBottom == reported) {
+            AiBubbleDock.reset()
+        }
+    }
+    DisposableEffect(Unit) {
+        onDispose {
+            if (reported > 0.dp && AiBubbleDock.topFromBottom == reported) {
+                AiBubbleDock.reset()
+            }
+        }
+    }
+    return onGloballyPositioned { coords ->
+        if (currentVisible) {
+            val value = ((rootHeightPx - coords.boundsInRoot().top) / density.density).dp
+            reported = value
+            AiBubbleDock.topFromBottom = value
+        }
+    }
+}
 
 @Composable
 fun AiAssistantHost(
@@ -396,11 +451,15 @@ fun AiAssistantHost(
         }
     }
 
-    val animatedExtraBottom by
+    // Dock onto the live stack below: the caller's baseline (system/nav inset +
+    // floating bar + mini player) or a visible bottom-end FAB stack reporting
+    // through AiBubbleDock, whichever reaches higher — springing to the new
+    // height whenever elements below appear, hide or morph, never hovering.
+    val animatedBottom by
         animateDpAsState(
-            targetValue = extraBottomOffset,
+            targetValue = maxOf(bottomInset, AiBubbleDock.topFromBottom) + extraBottomOffset,
             animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
-            label = "aiBubbleOffset",
+            label = "aiBubbleBottom",
         )
 
     Box(modifier = modifier.fillMaxSize()) {
@@ -413,7 +472,7 @@ fun AiAssistantHost(
                 Modifier
                     .align(Alignment.BottomEnd)
                     .padding(end = 16.dp)
-                    .padding(bottom = bottomInset + animatedExtraBottom),
+                    .padding(bottom = animatedBottom),
         ) {
             AiAssistantBubble(
                 personaState = personaState,

@@ -7,6 +7,7 @@
 
 package com.metrolist.android.ui.screens
 
+import com.metrolist.shared.ui.assistant.aiBubbleDock
 import com.metrolist.shared.ui.navigation.FloatingNavScrollEffect
 import androidx.compose.ui.graphics.Color
 import com.metrolist.shared.ui.theme.Aureon
@@ -538,7 +539,7 @@ private fun HomeFloatingActions(
         modifier = modifier.padding(bottom = bottomInsetState.value),
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(16.dp).aiBubbleDock(visibleState.value),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {

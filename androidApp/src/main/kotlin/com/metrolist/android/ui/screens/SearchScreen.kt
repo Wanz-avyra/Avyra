@@ -8,6 +8,7 @@
 package com.metrolist.android.ui.screens
 
 import androidx.compose.ui.graphics.Color
+import com.metrolist.shared.ui.assistant.aiBubbleDock
 import com.metrolist.shared.ui.theme.Aureon
 import com.metrolist.shared.ui.components.glassFab
 import android.app.Activity
@@ -559,8 +560,9 @@ fun SearchScreen(
                 }
             }
 
+            val recognitionFabVisible = !isQuerySubmitted && (isTv || showFloatingAction) && !isImeVisible
             AnimatedVisibility(
-                visible = !isQuerySubmitted && (isTv || showFloatingAction) && !isImeVisible,
+                visible = recognitionFabVisible,
                 enter = fadeIn() + slideInVertically { it / 2 },
                 exit = fadeOut() + slideOutVertically { it / 2 },
                 modifier =
@@ -570,7 +572,7 @@ fun SearchScreen(
             ) {
                 FloatingActionButton(
                     onClick = { navigator.navigate(Screen.Recognition) },
-                    modifier = Modifier.glassFab(RoundedCornerShape(18.dp)),
+                    modifier = Modifier.glassFab(RoundedCornerShape(18.dp)).aiBubbleDock(recognitionFabVisible),
                     shape = RoundedCornerShape(18.dp),
                     containerColor = Color.Transparent,
                     contentColor = MaterialTheme.colorScheme.primary,
