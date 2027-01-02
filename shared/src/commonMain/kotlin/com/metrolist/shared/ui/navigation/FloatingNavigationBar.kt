@@ -453,6 +453,10 @@ private fun <T> LiquidGlassNavigationPill(
     var dragAnchorX by remember { mutableFloatStateOf(-1f) }
     var dragLensX by remember { mutableFloatStateOf(-1f) }
     var dragRawX by remember { mutableFloatStateOf(-1f) }
+    // True while the centre is springing to its tab (after a drag release or a tap):
+    // the lens uses the cheap veil then, and full Haze glass only once settled.
+    var settling by remember { mutableStateOf(false) }
+    var settleFromX by remember { mutableFloatStateOf(-1f) }
     var isDragging by remember { mutableStateOf(false) }
     var dragHoverKey by remember { mutableStateOf<T?>(null) }
     // Stretch amount (0..0.30 of lens width) derived from drag velocity, smoothed per drag event.
@@ -504,23 +508,34 @@ private fun <T> LiquidGlassNavigationPill(
     // Keyed on every input that can move the target — selection, drag state, drag position and
     // bar width — so a restarted effect always re-drives both animatables to their targets
     // instead of leaving the pill frozen mid-travel.
-    LaunchedEffect(selectedTargetCentre, isDragging, dragLensX, wrapperWidth) {
-        val target = selectedTargetCentre ?: return@LaunchedEffect
-        if (isDragging) {
-            // iOS chase: re-aim a stiff spring at the finger on every move event. Cancelling
-            // and retargeting from the live value/velocity leaves the glass a short elastic
-            // lag behind the finger (and carrying velocity into the release throw) instead
-            // of the old rigid 1:1 snap.
-            val fingerX = dragLensX.takeIf { it >= 0f } ?: return@LaunchedEffect
-            if (lensCenterAnim.value < 0f) {
-                lensCenterAnim.snapTo(fingerX)
-            } else if (abs(lensCenterAnim.value - fingerX) > 0.25f) {
-                lensCenterAnim.animateTo(fingerX, spring(dampingRatio = 0.92f, stiffness = 1700f))
-            }
-        } else if (lensCenterAnim.value < 0f) {
+    // Pattern adapted from Kyant0/AndroidLiquidGlass's LiquidBottomTabs sample (Apache-2.0):
+    // while dragging, the indicator value snaps straight to the finger (read directly in
+    // the graphicsLayer below — no animation coroutine churn per move event); springs run
+    // only for tap-to-select and for the release settle. This effect deliberately does NOT
+    // key on dragLensX, so a drag launches it once instead of restarting it per event.
+    LaunchedEffect(selectedTargetCentre, isDragging, wrapperWidth) {
+        val target =
+            selectedTargetCentre
+                ?: run {
+                    settling = false
+                    settleFromX = -1f
+                    return@LaunchedEffect
+                }
+        if (isDragging) return@LaunchedEffect
+        val from = settleFromX
+        if (from >= 0f) {
+            settleFromX = -1f
+            lensCenterAnim.snapTo(from)
+        }
+        if (lensCenterAnim.value < 0f) {
             lensCenterAnim.snapTo(target)
         } else if (abs(lensCenterAnim.value - target) > 0.5f) {
-            lensCenterAnim.animateTo(target, spring(dampingRatio = 0.85f, stiffness = 760f, visibilityThreshold = 0.5f))
+            settling = true
+            try {
+                lensCenterAnim.animateTo(target, spring(dampingRatio = 0.85f, stiffness = 760f, visibilityThreshold = 0.5f))
+            } finally {
+                settling = false
+            }
         }
     }
     LaunchedEffect(isDragging) {
@@ -633,6 +648,8 @@ private fun <T> LiquidGlassNavigationPill(
                             if (!isDragging) return@detectHorizontalDragGestures
                             val finalX = if (dragLensX >= 0f) dragLensX else (latestSelectedCentre ?: 0f)
                             val targetKey = nearestItemKey(finalX)
+                            settleFromX = finalX
+                            settling = true
                             isDragging = false
                             isPressed = false
                             dragHoverKey = null
@@ -645,6 +662,8 @@ private fun <T> LiquidGlassNavigationPill(
                         },
                         onDragCancel = {
                             if (!isDragging) return@detectHorizontalDragGestures
+                            settleFromX = if (dragLensX >= 0f) dragLensX else (latestSelectedCentre ?: 0f)
+                            settling = true
                             isDragging = false
                             isPressed = false
                             dragHoverKey = null
@@ -685,9 +704,12 @@ private fun <T> LiquidGlassNavigationPill(
                                 // position is only the fallback before the first snap.
                                 val rawX =
                                     when {
-                                        lensCenterAnim.value >= 0f && (isDragging || dragLensX < 0f) -> lensCenterAnim.value
-                                        dragLensX >= 0f -> dragLensX
+                                        // Dragging: centre IS the finger (draw-phase read, zero
+                                        // animation lag). The spring animatable only owns the
+                                        // centre for tap/settle motion when not dragging.
+                                        isDragging && dragLensX >= 0f -> dragLensX
                                         lensCenterAnim.value >= 0f -> lensCenterAnim.value
+                                        dragLensX >= 0f -> dragLensX
                                         else -> selectedTargetCentre ?: 0f
                                     }
                                 // Loose bounds only: rubber-band overtravel and settle-spring
@@ -711,7 +733,25 @@ private fun <T> LiquidGlassNavigationPill(
                                 clip = false
                             }.size(width = lensWidth, height = FloatingLensHeight)
                             .clip(FloatingLensShape)
-                            .liquidGlass(shape = FloatingLensShape, tintAlpha = 0.34f),
+                            .then(
+                                if (isDragging || settling) {
+                                    // Moving lens: cheap gradient veil + rim only. Live Haze
+                                    // refraction would re-sample/blur the backdrop every frame
+                                    // of the drag and settle — the main source of drag jank.
+                                    // Full liquid glass returns once settled (Kyant-style:
+                                    // cached backdrop, per-frame work stays minimal).
+                                    Modifier
+                                        .background(
+                                            Brush.verticalGradient(
+                                                0f to Color.White.copy(alpha = 0.16f),
+                                                1f to Color(0xFF05070C).copy(alpha = 0.26f),
+                                            ),
+                                            FloatingLensShape,
+                                        ).border(1.dp, Color.White.copy(alpha = 0.35f), FloatingLensShape)
+                                } else {
+                                    Modifier.liquidGlass(shape = FloatingLensShape, tintAlpha = 0.34f)
+                                },
+                            ),
                 ) {
                     // Live liquid-glass reflection read in the draw phase only.
                     Box(
