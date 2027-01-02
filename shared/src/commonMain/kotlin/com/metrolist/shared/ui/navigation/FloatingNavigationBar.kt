@@ -523,11 +523,11 @@ private fun <T> LiquidGlassNavigationPill(
         } else if (lensCenterAnim.value < 0f) {
             lensCenterAnim.snapTo(target)
         } else if (abs(lensCenterAnim.value - target) > 0.5f) {
-            lensCenterAnim.animateTo(target, spring(dampingRatio = 0.84f, stiffness = 680f))
+            lensCenterAnim.animateTo(target, spring(dampingRatio = 0.85f, stiffness = 760f, visibilityThreshold = 0.5f))
         }
     }
     LaunchedEffect(isDragging) {
-        lensZoomAnim.animateTo(if (isDragging) 1f else 0f, spring(dampingRatio = 0.9f, stiffness = 1400f))
+        lensZoomAnim.animateTo(if (isDragging) 1f else 0f, spring(dampingRatio = 0.9f, stiffness = 1400f, visibilityThreshold = 0.01f))
     }
     // Press swell: the lens grows the moment the finger lands (before drag slop or tap
     // resolves) and springs back on release. While dragging, the zoom/bridge morph owns
@@ -544,7 +544,7 @@ private fun <T> LiquidGlassNavigationPill(
     // settles. The drag anchor is cleared only once the bridge has fully relaxed.
     LaunchedEffect(isPressed, isDragging) {
         val target = if (isPressed || isDragging) 1f else 0f
-        pressMorphAnim.animateTo(target, spring(dampingRatio = 0.88f, stiffness = 1100f))
+        pressMorphAnim.animateTo(target, spring(dampingRatio = 0.88f, stiffness = 1500f, visibilityThreshold = 0.01f))
         if (target == 0f) dragAnchorX = -1f
     }
     // Stretch relaxation on release: the velocity squash/stretch eases back on a spring
@@ -552,8 +552,9 @@ private fun <T> LiquidGlassNavigationPill(
     LaunchedEffect(isDragging) {
         if (!isDragging && dragStretch > 0.001f) {
             val stretchAnim = Animatable(dragStretch)
-            stretchAnim.animateTo(0f, spring(dampingRatio = 0.82f, stiffness = 900f)) {
-                dragStretch = stretchAnim.value
+            stretchAnim.animateTo(0f, spring(dampingRatio = 0.82f, stiffness = 1200f, visibilityThreshold = 0.002f)) {
+                val v = stretchAnim.value
+                if (abs(v - dragStretch) > 0.003f) dragStretch = v
             }
             dragStretch = 0f
         }
@@ -717,12 +718,17 @@ private fun <T> LiquidGlassNavigationPill(
                                     if (lensWidthPx > 0f) 1f + (bridgeDist / lensWidthPx) * bridgeT else 1f
                                 val endFill = endCapFill(currentX)
                                 val endPop = 1f + (EndCapScale - 1f) * endFill
-                                scaleX =
+                                val rawScaleX =
                                     press * endPop * (1f + 0.09f * z + 0.10f * overshoot) * (1f + stretch * 0.85f) *
                                         bridgeScaleX * (1f + 0.04f * bridgeT)
-                                scaleY =
+                                val rawScaleY =
                                     press * (1f + (endPop - 1f) * 0.30f) * (1f + 0.17f * z + 0.22f * overshoot) *
                                         (1f - stretch * 0.30f) * (1f + 0.15f * bridgeT)
+                                // Bound the raster: the capsule layer carries Haze blur +
+                                // reflection gradients, so an uncapped bridge x stretch x press
+                                // product on a long drag made the release frames expensive.
+                                scaleX = rawScaleX.coerceAtMost(3.5f)
+                                scaleY = rawScaleY.coerceAtMost(1.45f)
                                 translationX = currentX - lensWidthPx / 2f
                                 clip = false
                             }.size(width = lensWidth, height = FloatingLensHeight)
