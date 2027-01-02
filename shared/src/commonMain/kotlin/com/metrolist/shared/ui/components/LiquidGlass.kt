@@ -226,8 +226,10 @@ const val GlassSheetAlpha = 0.88f
  * Frosted sheet surface for sheets in their own window (Material3 modal sheets, custom
  * menu sheets): the documented Haze dialog pattern — mark the page as a haze source, then
  * blur it behind the sheet with [HazeInput.Sources] (cross-window alignment handled by
- * Haze), finished with the kjmin-dev/xds sheet glass stack ([sheetGlassStyle]). Without a
- * Haze source the sheet falls back to the opaque glass fallback color.
+ * Haze), finished with the clear ("bening") variant of the kjmin-dev/xds glass stack
+ * ([sheetGlassStyle]): no black scrim tint and only a light veil, so the blurred page or
+ * artwork colors dominate the panel instead of a smoked dark tint. Without a Haze source
+ * the sheet falls back to the opaque glass fallback color.
  */
 @Composable
 fun Modifier.frostedSheetBackdrop(shape: Shape): Modifier {
@@ -238,7 +240,7 @@ fun Modifier.frostedSheetBackdrop(shape: Shape): Modifier {
     if (hazeState == null) {
         return this.clip(shape).background(fallback, shape).border(1.dp, borderColor, shape)
     }
-    val style = sheetGlassStyle(dark, fallback)
+    val style = sheetGlassStyle(dark, fallback, bening = true)
     return this
         .clip(shape)
         .hazeBlur(HazeInput.Sources(hazeState), style, performanceMode = HazePerformanceMode.Performance)
@@ -266,25 +268,30 @@ fun Modifier.sheetGlassBackdrop(): Modifier {
  * `glass.blur` token (12), saturation 1.8, strong tint (xds tokens `0xEB222228`/`0xEBFFFFFF`, alpha lowered to ~0.52 to match
  * the reference photo translucency). */
 @Composable
-private fun sheetGlassStyle(dark: Boolean, fallback: Color): HazeBlurStyle {
+private fun sheetGlassStyle(dark: Boolean, fallback: Color, bening: Boolean = false): HazeBlurStyle {
     val scrim = Color(0x80000000)
     val tintStrong = if (dark) Color(0x8512141A) else Color(0x8AFFFFFF)
+    // Clear veil for separate-window sheets: xds glassTint hues verbatim, alpha lowered to ~0.24
+    // so the blurred backdrop colors dominate (reference-photo look) instead of a smoked tint.
+    val tintBening = if (dark) Color(0x3D222228) else Color(0x3DFFFFFF)
     val highlight = if (dark) Color(0x14FFFFFF) else Color(0x80FFFFFF)
-    return remember(scrim, tintStrong, highlight, fallback) {
+    return remember(scrim, tintStrong, tintBening, highlight, fallback, bening) {
         HazeBlurStyle {
             blurRadius((12.dp - 0.5.dp) / 0.57735f)
             noiseFactor(0f)
             backgroundColor(fallback)
             colorEffects(
                 buildList {
-                    // The source is in the page behind the sheet, below its scrim.
-                    add(HazeColorEffect.tint(scrim))
+                    // The source is in the page behind the sheet, below its scrim. The clear
+                    // variant skips the black scrim tint entirely: panel body comes from the
+                    // blur itself plus the light veil, never from darkening the backdrop.
+                    if (!bening) add(HazeColorEffect.tint(scrim))
                     add(
                         HazeColorEffect.colorFilter(
                             ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(1.8f) }),
                         ),
                     )
-                    add(HazeColorEffect.tint(tintStrong))
+                    add(HazeColorEffect.tint(if (bening) tintBening else tintStrong))
                     add(HazeColorEffect.tint(Brush.verticalGradient(0f to highlight, 0.5f to Color.Transparent)))
                 },
             )
