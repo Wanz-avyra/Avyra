@@ -68,7 +68,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -1390,7 +1389,7 @@ internal fun SettingsNavigationRow(
                 .background(if (grouped) Color.Transparent else containerColor)
                 .border(if (grouped) 0.dp else SettingsCardOutline, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f), shape)
                 .focusOutline(shape)
-                .clickable(interactionSource = interactionSource, indication = ripple(), onClick = onClick)
+                .clickable(interactionSource = interactionSource, onClick = onClick)
                 .padding(horizontal = 16.dp, vertical = if (grouped) 12.dp else 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -1610,7 +1609,6 @@ private fun SettingsItemRow(
                                 enabled = interactive,
                                 role = Role.Switch,
                                 interactionSource = interactionSource,
-                                indication = ripple(),
                                 onValueChange = {
                                     haptics.toggle(it)
                                     item.onCheckedChange?.invoke(it)
@@ -1621,7 +1619,6 @@ private fun SettingsItemRow(
                             Modifier.clickable(
                                 enabled = interactive,
                                 interactionSource = interactionSource,
-                                indication = ripple(),
                                 onClick =
                                     if (item.control == SettingsControl.CHOICE) {
                                         { choiceMenuExpanded = true }

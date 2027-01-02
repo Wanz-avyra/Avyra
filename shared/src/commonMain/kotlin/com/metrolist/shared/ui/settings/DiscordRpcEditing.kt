@@ -40,7 +40,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -633,7 +632,6 @@ internal fun DiscordTemplateEditorRow(
                 .clickable(
                     enabled = enabled,
                     interactionSource = interactionSource,
-                    indication = ripple(),
                     onClick = onClick,
                 ).padding(horizontal = 16.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,

@@ -8,6 +8,9 @@ package com.metrolist.desktop.ui.theme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.runtime.CompositionLocalProvider
+import com.metrolist.shared.ui.components.IosFadeIndication
 import com.metrolist.shared.ui.components.IosMotionScheme
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
@@ -98,7 +101,9 @@ fun MetrolistTheme(
             shapes = MaterialTheme.shapes,
             typography = AppTypography(),
             motionScheme = IosMotionScheme,
-            content = content,
+            // Same press feedback as Android: iOS fade, never Material ripple (desktop had no
+            // LocalIndication override, so every button fell back to the platform ripple).
+            content = { CompositionLocalProvider(LocalIndication provides IosFadeIndication) { content() } },
         )
     }
 }

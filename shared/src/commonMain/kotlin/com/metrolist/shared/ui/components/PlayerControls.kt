@@ -42,7 +42,6 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RippleDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
@@ -73,7 +72,6 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerIcon
@@ -752,11 +750,10 @@ private fun PlayerPrimaryControlButton(
     content: @Composable RowScope.() -> Unit,
 ) {
     val configuration = LocalRippleConfiguration.current
-    val rippleAlpha = configuration?.rippleAlpha ?: RippleDefaults.RippleAlpha
     val resolvedColors = colors
     val contentColor = if (enabled) resolvedColors.contentColor else resolvedColors.disabledContentColor
-    val rippleColor = rememberUpdatedState(configuration?.color?.takeOrElse { contentColor } ?: contentColor)
-    val indication = remember(rippleAlpha.pressedAlpha) { PlayerControlRipple(rippleColor, rippleAlpha.pressedAlpha) }
+    // iOS press feedback: a quiet fade (app-wide LocalIndication), not Material's expanding ink ripple.
+    val indication = IosFadeIndication
     CompositionLocalProvider(LocalRippleConfiguration provides null) {
         GlassButton(
             onClick = onClick,
@@ -771,7 +768,7 @@ private fun PlayerPrimaryControlButton(
                         Modifier
                             .fillMaxSize()
                             .indication(interactionSource, ripple(focusRingShape = shapes.shape, enablePressIndication = false))
-                            .then(if (configuration != null) Modifier.indication(interactionSource, indication) else Modifier),
+                            .indication(interactionSource, indication),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                     content = content,
@@ -880,7 +877,6 @@ fun PlayerLikeShareButtons(
                                     .combinedClickable(
                                         hapticFeedbackEnabled = false,
                                         interactionSource = shareInteractionSource,
-                                        indication = ripple(),
                                         onClick = { handleShareClick() },
                                         onLongClick = onAltShareClick?.let { { handleAltShareClick() } },
                                     ).tvFocusHighlight(shareShape, scale = 1f)

@@ -70,7 +70,6 @@ import androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel
 import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.material3.pulltorefresh.pullToRefresh
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -855,7 +854,6 @@ fun StatisticsDetailScreen(
                             .combinedClickable(
                                 enabled = !isLoading && item.isClickable,
                                 interactionSource = interactions,
-                                indication = ripple(),
                                 onClick = {
                                     pendingPlay.cancel()
                                     (onItemClick ?: onPlayItem)?.invoke(item)

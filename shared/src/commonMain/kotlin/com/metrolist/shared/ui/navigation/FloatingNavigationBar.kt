@@ -30,7 +30,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ShortNavigationBarDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
@@ -350,7 +349,6 @@ private fun <T> FloatingNavigationBar(
                         )
                         .clickable(
                             interactionSource = separateInteraction,
-                            indication = ripple(),
                             onClick = { onSelect(separateItem.key) },
                         ),
                 contentAlignment = Alignment.Center,
@@ -671,7 +669,6 @@ private fun <T> FloatingNavigationItem(
                     onClick = onClick,
                     role = Role.Tab,
                     interactionSource = remember { MutableInteractionSource() },
-                    indication = ripple(),
                 ),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,

@@ -31,7 +31,6 @@ import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -130,13 +129,11 @@ private fun Material3SettingsItemRow(
                             enabled = item.enabled && item.onClick != null,
                             role = Role.Switch,
                             interactionSource = interactionSource,
-                            indication = ripple(),
                             onValueChange = { item.onClick?.invoke() },
                         )
                     } else {
                         Modifier.clickable(
                             interactionSource = interactionSource,
-                            indication = ripple(),
                             enabled = item.enabled && item.onClick != null,
                             onClick = { item.onClick?.invoke() },
                         )
