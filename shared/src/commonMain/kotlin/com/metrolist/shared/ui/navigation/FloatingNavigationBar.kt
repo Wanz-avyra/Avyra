@@ -36,6 +36,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -351,9 +352,11 @@ private fun <T> LiquidGlassNavigationPill(
         // External selection (taps, deep links, page swipes) drives the internal index;
         // the effect below then glides the lens and reports the selection back, exactly
         // like the sample's selectedTabIndex snapshotFlow pair.
+        var indexSyncedExternally by remember { mutableStateOf(false) }
         LaunchedEffect(selectedKey, items) {
             val index = items.indexOfFirst { it.key == selectedKey }
             if (index >= 0 && index != currentIndex) {
+                indexSyncedExternally = true
                 currentIndex = index
             }
         }
@@ -362,7 +365,15 @@ private fun <T> LiquidGlassNavigationPill(
                 .drop(1)
                 .collectLatest { index ->
                     dampedDragAnimation.animateToValue(index.toFloat())
-                    latestItems.getOrNull(index)?.let { latestOnSelect(it.key) }
+                    if (indexSyncedExternally) {
+                        // The Kyant sample reports every index change back, but Avyra's
+                        // onSelect is navigate() (pop-to-root on reselect, scroll-to-top).
+                        // Externally synced changes already navigated (tab tap, back-stack
+                        // return), so they must only glide the lens, never re-navigate.
+                        indexSyncedExternally = false
+                    } else {
+                        latestItems.getOrNull(index)?.let { latestOnSelect(it.key) }
+                    }
                 }
         }
 

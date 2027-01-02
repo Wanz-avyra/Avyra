@@ -142,9 +142,13 @@ fun MetrolistNavigationScaffold(
             visibleNavigationItems()
         }
     val layoutDirection = LocalLayoutDirection.current
+    // Null when the current route is a top-level page that is not a bar destination
+    // (e.g. Settings opened from Profile): no tab is selected then. Falling back to
+    // the first tab made the pill report Home as selected, and its selection-sync
+    // effect immediately navigated back Home, bouncing straight out of Settings.
     val selectedScreen =
         (navigationState.currentRoute.takeIf { it in screens } ?: navigationState.topLevelRoute)
-            .takeIf { it in screens } ?: screens.first()
+            .takeIf { it in screens }
     val items =
         screens.mapNotNull { screen ->
             val label = screen.labelRes?.let { stringResource(it) } ?: return@mapNotNull null
