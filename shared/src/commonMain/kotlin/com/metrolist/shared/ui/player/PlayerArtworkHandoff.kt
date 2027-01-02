@@ -45,7 +45,11 @@ internal class PlayerArtworkHandoff {
     }
 
     fun publish(artwork: PlayerTrackArtwork) {
-        if (artwork.url == url) this.artwork.value = artwork
+        // Bucketed match, not exact string equality: the mini player loads the
+        // preview thumbnail URL while the presentation expects the display
+        // thumbnail — same image, different size parameters. Exact equality
+        // silently dropped every publish, leaving the morph without a bitmap.
+        if (miniPlayerArtworkMatches(artwork.url, url)) this.artwork.value = artwork
     }
 }
 
@@ -81,7 +85,7 @@ internal fun miniPlayerArtworkMatches(
 internal fun Flow<PlayerTrackPresentation>.withMiniPlayerArtwork(previews: Flow<PlayerTrackArtwork?>): Flow<PlayerTrackPresentation> =
     combine(previews) { presentation, preview ->
         if (presentation.artwork.bitmap == null && presentation.artwork.image == null &&
-            preview != null && preview.url == presentation.song?.displayThumbnail
+            preview != null && miniPlayerArtworkMatches(preview.url, presentation.song?.displayThumbnail)
         ) {
             presentation.copy(artwork = preview)
         } else {
@@ -100,9 +104,19 @@ internal fun Flow<PlayerTrackPresentation>.withMiniPlayerArtwork(previews: Flow<
  */
 class PlayerArtworkMorphState {
     var sheetCoordinates: LayoutCoordinates? = null
-    var miniBounds by mutableStateOf<Rect?>(null)
+
+    // Bounds are stored in ROOT coordinates at registration time and converted to
+    // sheet-local coordinates at draw time. Registering used to require
+    // sheetCoordinates to already be set, but the overlay that sets it is composed
+    // after both artwork elements, so first-layout registrations raced it, stored
+    // null, and never fired again during a drag (sheet translation is a
+    // graphicsLayer, which does not re-trigger onGloballyPositioned) — the cover
+    // morph silently never drew. Root rects are layout-space constants for a given
+    // layout, and the sheet origin is subtracted at draw time, so the result is
+    // unchanged while the morph runs.
+    var miniRootBounds by mutableStateOf<Rect?>(null)
         private set
-    var fullBounds by mutableStateOf<Rect?>(null)
+    var fullRootBounds by mutableStateOf<Rect?>(null)
         private set
     var miniCornerPx by mutableFloatStateOf(0f)
         private set
@@ -117,7 +131,7 @@ class PlayerArtworkMorphState {
         shape: Shape,
         density: Density,
     ) {
-        miniBounds = localBounds(coordinates)
+        miniRootBounds = rootBounds(coordinates)
         miniCornerPx = cornerRadiusPx(shape, coordinates.size.width.toFloat(), coordinates.size.height.toFloat(), density)
     }
 
@@ -126,17 +140,30 @@ class PlayerArtworkMorphState {
         shape: Shape,
         density: Density,
     ) {
-        fullBounds = localBounds(coordinates)
+        fullRootBounds = rootBounds(coordinates)
         fullCornerPx = cornerRadiusPx(shape, coordinates.size.width.toFloat(), coordinates.size.height.toFloat(), density)
     }
 
-    private fun localBounds(coordinates: LayoutCoordinates): Rect? {
-        val sheet = sheetCoordinates ?: return null
-        val sheetPosition = sheet.positionInRoot()
+    fun miniLocalBounds(): Rect? = sheetLocalBounds(miniRootBounds)
+
+    fun fullLocalBounds(): Rect? = sheetLocalBounds(fullRootBounds)
+
+    private fun rootBounds(coordinates: LayoutCoordinates): Rect {
         val position = coordinates.positionInRoot()
-        val left = position.x - sheetPosition.x
-        val top = position.y - sheetPosition.y
-        return Rect(left, top, left + coordinates.size.width, top + coordinates.size.height)
+        return Rect(
+            position.x,
+            position.y,
+            position.x + coordinates.size.width,
+            position.y + coordinates.size.height,
+        )
+    }
+
+    private fun sheetLocalBounds(root: Rect?): Rect? {
+        val sheet = sheetCoordinates ?: return null
+        val origin = sheet.positionInRoot()
+        return root?.let {
+            Rect(it.left - origin.x, it.top - origin.y, it.right - origin.x, it.bottom - origin.y)
+        }
     }
 
     private fun cornerRadiusPx(

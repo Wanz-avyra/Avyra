@@ -552,8 +552,8 @@ fun BottomSheet(
                         .onGloballyPositioned { morph.sheetCoordinates = it }
                         .drawWithContent {
                             val morphProgress = state.progress.coerceIn(0f, 1f)
-                            val mini = morph.miniBounds
-                            val full = morph.fullBounds
+                            val mini = morph.miniLocalBounds()
+                            val full = morph.fullLocalBounds()
                             val bitmap = morphArtwork?.bitmap
                             if (morphProgress > 0f && morphProgress < 1f && mini != null && full != null && bitmap != null && bitmap.width > 0 && bitmap.height > 0) {
                                 val t = morphProgress
