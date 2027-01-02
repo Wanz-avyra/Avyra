@@ -84,7 +84,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -298,6 +297,7 @@ import com.metrolist.shared.ui.components.GlassIconButton
 import com.metrolist.shared.ui.icons.IosTabIcons
 import com.metrolist.shared.ui.components.GlassToggleButton
 import com.metrolist.shared.ui.components.IosEasingStandard
+import com.metrolist.shared.ui.components.IosActivityIndicator
 
 private const val ARTWORK_TRACK_CHANGE_TIMEOUT_MS = 5_000L
 private const val ARTWORK_RESTART_POSITION_DELTA_MS = 1_000L
@@ -2225,7 +2225,7 @@ fun PlayerScreen(
                                                                                 ).animateWidth(interactionSource, 12.dp)
                                                                                 .playerControlBlend()) {
                                                                         if (isResolvingToSong && LocalPlayerContentActive.current) {
-                                                                            LoadingIndicator(
+                                                                            IosActivityIndicator(
                                                                                 modifier = Modifier.size(18.dp),
                                                                                 color = MaterialTheme.colorScheme.primary,
                                                                             )
@@ -2248,7 +2248,7 @@ fun PlayerScreen(
                                                                         DropdownMenuItem(
                                                                             leadingIcon = {
                                                                                 if (isResolvingToSong && LocalPlayerContentActive.current) {
-                                                                                    LoadingIndicator(
+                                                                                    IosActivityIndicator(
                                                                                         modifier = Modifier.size(20.dp),
                                                                                         color = MaterialTheme.colorScheme.primary,
                                                                                     )
@@ -2295,7 +2295,7 @@ fun PlayerScreen(
                                                                                 ).animateWidth(interactionSource, 12.dp)
                                                                                 .playerControlBlend()) {
                                                                         if (isResolvingToVideo && LocalPlayerContentActive.current) {
-                                                                            LoadingIndicator(
+                                                                            IosActivityIndicator(
                                                                                 modifier = Modifier.size(18.dp),
                                                                                 color = MaterialTheme.colorScheme.primary,
                                                                             )
@@ -2320,7 +2320,7 @@ fun PlayerScreen(
                                                                                 if (isResolvingToVideo &&
                                                                                     LocalPlayerContentActive.current
                                                                                 ) {
-                                                                                    LoadingIndicator(
+                                                                                    IosActivityIndicator(
                                                                                         modifier = Modifier.size(20.dp),
                                                                                         color = MaterialTheme.colorScheme.primary,
                                                                                     )

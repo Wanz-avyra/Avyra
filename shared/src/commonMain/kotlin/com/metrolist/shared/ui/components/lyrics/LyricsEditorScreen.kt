@@ -19,7 +19,6 @@ import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BottomAppBar
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -108,6 +107,7 @@ import org.koin.mp.KoinPlatform
 import com.metrolist.shared.ui.components.GlassIconButton
 import com.metrolist.shared.ui.components.GlassTextButton
 import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.IosActivityIndicator
 
 @Composable
 fun LyricsEditorScreen(
@@ -345,7 +345,7 @@ fun LyricsEditorScreen(
         ) { padding ->
             Column(Modifier.fillMaxSize().padding(padding)) {
                 if (!ready) {
-                    CircularProgressIndicator()
+                    IosActivityIndicator()
                 } else {
                     if (failed) {
                         Text(

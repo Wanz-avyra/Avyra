@@ -37,7 +37,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -89,7 +88,6 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.settings.expressiveMiniPlayerButtons
 import com.metrolist.shared.ui.components.PlayerSheetSurface
-import com.metrolist.shared.ui.components.WavyCircularProgressIndicator
 import com.metrolist.shared.ui.components.currentSongArtworkShape
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.rememberArtworkShapeRotation
@@ -102,6 +100,8 @@ import com.metrolist.shared.ui.tv.tvFocusHighlight
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.IosActivityIndicator
+import com.metrolist.shared.ui.components.IosProgressRing
 
 val ExpressiveMiniPlayerHeight = 64.dp
 private val ExpressiveMiniPlayerCornerRadius = 24.dp
@@ -294,7 +294,7 @@ fun ExpressiveMiniPlayer(
                             }
                             if (isLoading && active) {
                                 val loadingText = stringResource(Res.string.loading)
-                                LoadingIndicator(
+                                IosActivityIndicator(
                                     modifier = Modifier.size(24.dp).semantics { contentDescription = loadingText },
                                     color = if (showProgress) Color.White else onContainer,
                                 )
@@ -302,7 +302,7 @@ fun ExpressiveMiniPlayer(
                         }
                     }
                     if (showProgress) {
-                        WavyCircularProgressIndicator(
+                        IosProgressRing(
                             progress = progress,
                             modifier = Modifier.requiredSize(ExpressiveMiniPlayerProgressRingSize),
                             color = onContainer,

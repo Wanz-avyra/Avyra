@@ -31,7 +31,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -96,6 +95,7 @@ import com.metrolist.shared.ui.components.GlassButton
 import com.metrolist.shared.ui.components.GlassTextButton
 import com.metrolist.shared.ui.icons.IosTabIcons
 import com.metrolist.shared.ui.components.GlassCheckbox
+import com.metrolist.shared.ui.components.IosProgressBar
 
 /**
  * Connects a Spotify account through the official web session and imports the chosen playlists.
@@ -337,7 +337,7 @@ fun SpotifyAccountScreen(onNavigateBack: () -> Unit) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        LinearProgressIndicator(modifier = Modifier.weight(1f))
+                        IosProgressBar(modifier = Modifier.weight(1f))
                         Text(
                             text = stringResource(Res.string.spotify_loading_playlists),
                             style = MaterialTheme.typography.bodySmall,

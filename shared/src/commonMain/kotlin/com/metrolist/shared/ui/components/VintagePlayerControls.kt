@@ -24,7 +24,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconToggleButton
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -173,7 +172,7 @@ fun VintagePlayerControls(
                 interactionSource = interactionSource) {
                 if (isLoading && showLoadingIndicator) {
                     val loadingText = stringResource(Res.string.loading)
-                    LoadingIndicator(
+                    IosActivityIndicator(
                         modifier =
                             Modifier
                                 .size(

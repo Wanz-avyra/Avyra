@@ -62,7 +62,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearWavyProgressIndicator
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -230,6 +229,7 @@ import com.metrolist.shared.ui.utils.ScrollReveal
 import com.metrolist.shared.ui.components.GlassButton
 import com.metrolist.shared.ui.components.GlassIconButton
 import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.IosActivityIndicator
 
 internal enum class WrappedChapter {
     COVER,
@@ -1040,7 +1040,7 @@ private fun WrappedSoundtrackButton(
         enabled = soundtrack.enabled || (soundtrack.available && !soundtrack.loading),
         modifier = Modifier.semantics { contentDescription = label }) {
         if (soundtrack.enabled && soundtrack.loading) {
-            LoadingIndicator(Modifier.size(28.dp), color = background)
+            IosActivityIndicator(Modifier.size(28.dp), color = background)
         } else {
             Icon(
                 if (soundtrack.enabled) IosTabIcons.VolumeUp else IosTabIcons.VolumeOff,

@@ -65,7 +65,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LargeTopAppBar
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -299,6 +298,7 @@ import com.metrolist.shared.ui.components.GlassIconButton
 import com.metrolist.shared.ui.icons.IosTabIcons
 import com.metrolist.shared.ui.components.GlassToggleButton
 import com.metrolist.shared.ui.components.GlassRadioButton
+import com.metrolist.shared.ui.components.IosActivityIndicator
 
 private val ButtonRadius = RoundedCornerShape(100.dp)
 private val GroupShape = RoundedCornerShape(20.dp)
@@ -1405,7 +1405,7 @@ private fun JoinStatusText(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (joinRequestPending) {
-                LoadingIndicator(modifier = Modifier.size(18.dp))
+                IosActivityIndicator(modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
             }
             Text(

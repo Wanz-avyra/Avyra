@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.union
-import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
@@ -98,6 +97,7 @@ import java.util.UUID
 import kotlin.time.Duration.Companion.milliseconds
 import com.metrolist.shared.ui.navigation.LocalFloatingNavigationHaze
 import dev.chrisbanes.haze.rememberHazeState
+import com.metrolist.shared.ui.components.IosActivityIndicator
 
 internal class NavigationRestorationViewModel(
     private val savedState: SavedStateHandle,
@@ -232,7 +232,7 @@ class MainActivity : ComponentActivity() {
                             verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
                         ) {
                             @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-                            CircularWavyProgressIndicator()
+                            IosActivityIndicator()
                             Text(stringResource(R.string.restore_in_progress))
                         }
                     }

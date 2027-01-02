@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -66,6 +65,7 @@ import javax.swing.JDialog
 import javax.swing.WindowConstants
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
+import com.metrolist.shared.ui.components.IosActivityIndicator
 
 @Composable
 fun DiscordLoginDialog(
@@ -91,7 +91,7 @@ fun DiscordLoginDialog(
         title = { Text(title) },
         text = {
             Column {
-                if (browserLogin == null || exchanging) CircularProgressIndicator()
+                if (browserLogin == null || exchanging) IosActivityIndicator()
                 Text(stringResource(Res.string.discord_continue_in_browser))
                 if (browserFailed) Text(stringResource(Res.string.discord_browser_open_failed))
             }

@@ -19,7 +19,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -101,6 +100,7 @@ import org.koin.compose.koinInject
 import com.metrolist.shared.ui.utils.ScrollReveal
 import com.metrolist.shared.ui.components.GlassTextButton
 import com.metrolist.shared.ui.components.GlassCheckbox
+import com.metrolist.shared.ui.components.IosProgressBar
 
 @Composable
 fun AndroidAutoScreen(onNavigateBack: () -> Unit) {
@@ -341,7 +341,7 @@ private fun PinnedPlaylistDialog(
                         enabled = !loading) { Text(stringResource(Res.string.retry)) }
                 }
                 if (loading) {
-                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    IosProgressBar(modifier = Modifier.fillMaxWidth())
                 }
                 if (playlists.isEmpty()) {
                     if (!loading) Text(stringResource(Res.string.android_auto_no_playlists))

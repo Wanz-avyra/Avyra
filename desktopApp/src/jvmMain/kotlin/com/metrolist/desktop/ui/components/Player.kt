@@ -57,7 +57,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
@@ -149,6 +148,7 @@ import org.koin.core.context.GlobalContext
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
 import com.metrolist.shared.ui.components.SleepTimerDialog as SharedSleepTimerDialog
+import com.metrolist.shared.ui.components.IosActivityIndicator
 
 @Composable
 fun PersistentPlayerDrawer(
@@ -296,7 +296,7 @@ fun MetrolistPlayPauseButton(
                 },
             ) { playing ->
                 if (playing == null) {
-                    LoadingIndicator(
+                    IosActivityIndicator(
                         modifier = Modifier.size(24.dp).semantics { contentDescription = loadingDescription },
                         color = colorScheme.onPrimaryContainer,
                     )
@@ -1086,7 +1086,7 @@ private fun CompactPlayPauseButton(colorScheme: ColorScheme) {
             shapes = IconButtonDefaults.shapes(),
         ) {
             if (isLoading) {
-                LoadingIndicator(
+                IosActivityIndicator(
                     modifier = Modifier.size(20.dp),
                     color = colorScheme.onPrimaryContainer,
                 )

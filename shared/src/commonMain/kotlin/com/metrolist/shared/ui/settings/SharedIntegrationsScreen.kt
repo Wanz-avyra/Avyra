@@ -28,7 +28,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
@@ -94,6 +93,7 @@ import kotlin.math.roundToInt
 import com.metrolist.shared.ui.components.GlassIconButton
 import com.metrolist.shared.ui.components.GlassTextButton
 import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.IosActivityIndicator
 
 data class SharedIntegrationsHost(
     val platform: SettingsPlatform,
@@ -1238,7 +1238,7 @@ private fun ScrobbleLoginDialog(
                     }
                 }) {
                 if (connecting) {
-                    LoadingIndicator(Modifier.size(18.dp))
+                    IosActivityIndicator(Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                 }
                 Text(stringResource(Res.string.connect))

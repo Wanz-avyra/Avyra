@@ -17,7 +17,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -63,6 +62,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.core.tween
 import com.metrolist.shared.ui.components.IosEasingStandard
 import com.metrolist.shared.ui.components.IosEasingExit
+import com.metrolist.shared.ui.components.IosActivityIndicator
 
 internal fun lyricsSetupLanguage(
     configured: String,
@@ -183,7 +183,7 @@ internal fun AiTranslationSetup(
                             exit = fadeOut(tween(120, easing = IosEasingExit)),
                         ) {
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                LoadingIndicator()
+                                IosActivityIndicator()
                                 Text(stringResource(Res.string.ai_setup_verifying))
                             }
                         }

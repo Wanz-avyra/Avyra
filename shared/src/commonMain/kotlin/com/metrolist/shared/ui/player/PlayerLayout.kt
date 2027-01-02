@@ -58,7 +58,6 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalToggleButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
@@ -211,6 +210,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import com.metrolist.shared.ui.components.IosEasingEnter
 import com.metrolist.shared.ui.components.IosEasingExit
+import com.metrolist.shared.ui.components.IosActivityIndicator
 
 // Header, metadata, actions, playback controls, fixed bottom row and outer padding.
 private val TabletPlayerChromeHeight = 574.dp
@@ -798,7 +798,7 @@ private fun LandscapePlayerModeSwitcher(
                     color = if (songSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
                 )) {
             if (isResolving && isVideoActive && LocalPlayerContentActive.current) {
-                LoadingIndicator(
+                IosActivityIndicator(
                     modifier = Modifier.size(18.dp),
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -821,7 +821,7 @@ private fun LandscapePlayerModeSwitcher(
                     color = if (isVideoActive) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
                 )) {
             if (isResolving && !isVideoActive && LocalPlayerContentActive.current) {
-                LoadingIndicator(
+                IosActivityIndicator(
                     modifier = Modifier.size(18.dp),
                     color = MaterialTheme.colorScheme.primary,
                 )

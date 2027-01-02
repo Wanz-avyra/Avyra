@@ -55,7 +55,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -174,6 +173,7 @@ import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.ui.components.GlassButton
 import com.metrolist.shared.ui.icons.IosTabIcons
 import com.metrolist.shared.ui.components.IosEasingStandard
+import com.metrolist.shared.ui.components.IosActivityIndicator
 
 /** What Avy is doing right now; drives his expression, mouth, gaze and gestures. */
 enum class AiAssistantPersonaState {
@@ -2963,7 +2963,7 @@ private fun AiRecommendedSongsCardList(
                     contentAlignment = Alignment.Center,
                 ) {
                     if (isResolving && song == null) {
-                        CircularProgressIndicator(
+                        IosActivityIndicator(
                             color = AiGoldBright,
                             strokeWidth = 2.dp,
                             modifier = Modifier.size(16.dp),

@@ -36,7 +36,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -80,6 +79,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.UUID
 import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.IosActivityIndicator
 
 private val AnimeAccent = Color(0xFFFF4D8D)
 private val AnimeAccentAlt = Color(0xFF8B5CF6)
@@ -1250,7 +1250,7 @@ private fun AnimeExploreTab(
                         contentAlignment = Alignment.Center,
                     ) {
                         if (loading) {
-                            CircularProgressIndicator(color = AnimeAccent, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
+                            IosActivityIndicator(color = AnimeAccent, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
                         } else {
                             Text(
                                 text = "Muat halaman ${pagination.currentPage + 1} / ${pagination.totalPages}",
@@ -1883,7 +1883,7 @@ private fun AnimeWatchPage(
             contentAlignment = Alignment.Center,
         ) {
             when {
-                loading || resolvingServer -> CircularProgressIndicator(color = AnimeAccent, strokeWidth = 2.5.dp)
+                loading || resolvingServer -> IosActivityIndicator(color = AnimeAccent, strokeWidth = 2.5.dp)
                 error != null || activeUrl.isBlank() ->
                     CenteredError(error ?: "URL streaming tidak tersedia") { retryTick++ }
                 else ->
@@ -2110,7 +2110,7 @@ private fun MetaChip(
 private fun CenteredLoader(label: String) {
     Box(modifier = Modifier.fillMaxWidth().padding(vertical = 72.dp), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            CircularProgressIndicator(color = AnimeAccent, strokeWidth = 2.6.dp)
+            IosActivityIndicator(color = AnimeAccent, strokeWidth = 2.6.dp)
             Text(text = label, color = Color.White.copy(alpha = 0.65f), style = MaterialTheme.typography.bodySmall)
         }
     }

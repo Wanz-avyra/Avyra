@@ -23,7 +23,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -345,7 +344,7 @@ private fun ConnectedDeviceRow(
                 Text(name, style = MaterialTheme.typography.titleMedium)
                 Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (connecting) LoadingIndicator(Modifier.size(20.dp))
+            if (connecting) IosActivityIndicator(Modifier.size(20.dp))
             if (connected) {
                 GlassIconButton(onClick = onClick) {
                     Icon(IosTabIcons.XMark, stringResource(Res.string.disconnect_cast))

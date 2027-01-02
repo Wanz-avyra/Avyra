@@ -12,7 +12,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,6 +39,7 @@ import com.metrolist.shared.utils.OsUtil
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.IosActivityIndicator
 
 @Composable
 internal fun rememberLinuxWebKitAvailable(waylandHostSupported: Boolean = false): Boolean? {
@@ -64,7 +64,7 @@ internal fun rememberLinuxWebKitAvailable(waylandHostSupported: Boolean = false)
 internal fun WebViewAvailabilityLoading() {
     val loading = stringResource(Res.string.loading)
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        LoadingIndicator(Modifier.semantics { contentDescription = loading })
+        IosActivityIndicator(Modifier.semantics { contentDescription = loading })
     }
 }
 

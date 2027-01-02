@@ -13,7 +13,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -93,6 +92,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.IosActivityIndicator
 
 class PlaylistImportFile(
     val name: String,
@@ -358,7 +358,7 @@ fun IosPlaylistImportSettings(
 
         if (operation != null) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                LoadingIndicator()
+                IosActivityIndicator()
                 TextButton(onClick = { operation?.cancel() }, shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(Res.string.import_cancel))
                 }

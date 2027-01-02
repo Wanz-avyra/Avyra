@@ -23,7 +23,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -39,6 +38,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.metrolist.shared.ui.components.IosActivityIndicator
 
 private tailrec fun Context.findActivity(): Activity? =
     when (this) {
@@ -255,7 +255,7 @@ fun AnimeWebVideoPlayer(
             },
         )
         if (isLoading) {
-            CircularProgressIndicator(
+            IosActivityIndicator(
                 color = accentColor,
                 strokeWidth = 2.5.dp,
                 modifier = Modifier.size(34.dp),

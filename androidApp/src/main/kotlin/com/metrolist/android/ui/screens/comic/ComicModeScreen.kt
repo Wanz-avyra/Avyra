@@ -38,7 +38,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -81,6 +80,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.UUID
 import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.IosActivityIndicator
 
 private val ComicAccent = Color(0xFFF59E0B)
 private val ComicAccentAlt = Color(0xFFEF4444)
@@ -1090,7 +1090,7 @@ private fun ComicExploreTab(
                         contentAlignment = Alignment.Center,
                     ) {
                         if (loading) {
-                            CircularProgressIndicator(color = ComicAccent, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
+                            IosActivityIndicator(color = ComicAccent, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
                         } else {
                             Text("Muat halaman ${page + 1}", color = Color.White, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                         }
@@ -1772,7 +1772,7 @@ private fun ComicPill(
 private fun ComicLoader(label: String) {
     Box(modifier = Modifier.fillMaxWidth().padding(vertical = 72.dp), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            CircularProgressIndicator(color = ComicAccent, strokeWidth = 2.6.dp)
+            IosActivityIndicator(color = ComicAccent, strokeWidth = 2.6.dp)
             Text(label, color = Color.White.copy(alpha = 0.65f), style = MaterialTheme.typography.bodySmall)
         }
     }

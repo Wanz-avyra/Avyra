@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -122,6 +121,7 @@ import com.metrolist.shared.ui.theme.gridCellShape
 import com.metrolist.shared.ui.utils.artistArtworkShape
 import com.metrolist.shared.utils.formatDuration
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.IosProgressRing
 
 fun Modifier.songThumbSize(
     song: SongItem?,
@@ -214,7 +214,7 @@ private fun SongDownloadBadge(
                         .background(colorScheme.primaryContainer.copy(alpha = 0.7f))
                         .padding(horizontal = 4.dp, vertical = 1.dp),
             ) {
-                CircularWavyProgressIndicator(
+                IosProgressRing(
                     progress = { animatedProgress },
                     modifier = Modifier.size(24.dp),
                     color = colorScheme.primary,

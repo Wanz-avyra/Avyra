@@ -23,7 +23,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -55,6 +54,7 @@ import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.IosActivityIndicator
 
 @Composable
 fun VideoMiniViewer(
@@ -150,7 +150,7 @@ private fun VideoPreview(modifier: Modifier = Modifier) {
         )
 
         if (PlayerState.isVideoResolving) {
-            LoadingIndicator(
+            IosActivityIndicator(
                 modifier = Modifier.size(28.dp),
                 color = Color.White,
             )

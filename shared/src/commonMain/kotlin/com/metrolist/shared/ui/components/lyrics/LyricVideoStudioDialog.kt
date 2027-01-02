@@ -60,7 +60,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -118,6 +117,7 @@ import kotlin.math.floor
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.IosActivityIndicator
 
 private val StudioBg = Color(0xFF050506)
 private val StudioSurface = Color(0xFF101013)
@@ -1237,7 +1237,7 @@ fun LyricVideoStudioDialog(
                     ) {
                         if (busy) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                                CircularProgressIndicator(
+                                IosActivityIndicator(
                                     color = StudioOnAccent,
                                     strokeWidth = 2.4.dp,
                                     modifier = Modifier.size(17.dp),

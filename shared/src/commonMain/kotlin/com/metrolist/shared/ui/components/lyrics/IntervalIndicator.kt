@@ -26,12 +26,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.dp
-import com.metrolist.shared.ui.components.WavyCircularProgressIndicator
 import com.metrolist.shared.ui.components.lyrics.words.withLyricsMotion
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
+import com.metrolist.shared.ui.components.IosProgressRing
 
 private val GapEase = CubicBezierEasing(0.25f, 0.1f, 0.25f, 1f)
 private const val GAP_SHOW_DELAY_MS = 300L
@@ -126,7 +126,7 @@ internal fun IntervalIndicator(
         contentAlignment = Alignment.Center,
     ) {
         if (surfaceVisible && hasVisibleRing) {
-            WavyCircularProgressIndicator(
+            IosProgressRing(
                 progress = {
                     if (gapEndMs > gapStartMs) {
                         ((currentPositionMs() - gapStartMs).toFloat() / (gapEndMs - gapStartMs).toFloat()).coerceIn(0f, 1f)

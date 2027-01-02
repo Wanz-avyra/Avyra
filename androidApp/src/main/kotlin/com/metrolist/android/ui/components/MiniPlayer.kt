@@ -46,7 +46,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -184,6 +183,7 @@ import kotlin.math.absoluteValue
 import kotlin.math.roundToInt
 import com.metrolist.shared.ui.icons.IosTabIcons
 import com.metrolist.shared.ui.components.GlassIconButton
+import com.metrolist.shared.ui.components.IosActivityIndicator
 
 private val MiniPlayerProgressDiameter = 48.dp
 
@@ -1275,7 +1275,7 @@ private fun VintageMiniPlayerContent(
             modifier = Modifier.testTag("mini_player_play").background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape).tvFocusHighlight(CircleShape, scale = 1f)) {
             if (isPlaybackLoading) {
                 val loadingText = stringResource(Res.string.loading)
-                LoadingIndicator(
+                IosActivityIndicator(
                     modifier = Modifier.size(32.dp).semantics { contentDescription = loadingText },
                     color = contentColor,
                 )

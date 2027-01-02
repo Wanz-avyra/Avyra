@@ -45,7 +45,6 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderColors
@@ -156,6 +155,7 @@ import org.jetbrains.compose.resources.stringResource
 import java.awt.Cursor
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
+import com.metrolist.shared.ui.components.IosActivityIndicator
 
 private val miniplayerDefaultSize = DpSize(420.dp, 160.dp)
 private val miniplayerLyricsHeight = 240.dp
@@ -837,7 +837,7 @@ private fun FocusModeMiniplayer(
                                     Box(contentAlignment = Alignment.Center) {
                                         if (PlayerState.isPlaybackLoading) {
                                             val loadingText = stringResource(Res.string.loading)
-                                            LoadingIndicator(
+                                            IosActivityIndicator(
                                                 modifier = Modifier.size(28.dp).semantics { contentDescription = loadingText },
                                                 color = Color.White,
                                             )

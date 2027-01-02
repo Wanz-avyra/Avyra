@@ -39,7 +39,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -382,7 +381,7 @@ fun MiniPlayer(
 
                         if (isLoading && active) {
                             val loadingText = stringResource(Res.string.loading)
-                            LoadingIndicator(
+                            IosActivityIndicator(
                                 modifier = Modifier.size(24.dp).semantics { contentDescription = loadingText },
                                 color = MaterialTheme.colorScheme.primary,
                             )
@@ -503,7 +502,7 @@ fun MiniPlayer(
                             enabled = playbackEnabled) {
                             if (isLoading && active) {
                                 val loadingText = stringResource(Res.string.loading)
-                                LoadingIndicator(
+                                IosActivityIndicator(
                                     modifier = Modifier.size(24.dp).semantics { contentDescription = loadingText },
                                     color = contentColor,
                                 )

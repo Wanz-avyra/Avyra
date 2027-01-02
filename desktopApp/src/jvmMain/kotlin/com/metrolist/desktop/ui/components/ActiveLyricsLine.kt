@@ -43,13 +43,13 @@ import com.metrolist.desktop.state.playback.LyricsState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.ui.components.WavyCircularProgressIndicator
 import com.metrolist.shared.ui.components.lyrics.ActiveLyricsLineContent
 import com.metrolist.shared.ui.components.lyrics.rememberCaptionLyricsPositionState
 import com.metrolist.shared.ui.components.lyrics.rememberLyricsLineSyncState
 import com.metrolist.shared.ui.components.lyrics.rememberSmoothLyricsPositionState
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import com.metrolist.shared.ui.components.IosProgressRing
 
 @Composable
 fun ActiveLyricsLine(
@@ -256,7 +256,7 @@ fun ActiveLyricsLine(
                                 )
                             val effectiveOffsetMs =
                                 LyricsUtils.combinedLyricsOffsetMs(timingOffsetMs, Settings.shared.globalLyricsOffsetMs)
-                            WavyCircularProgressIndicator(
+                            IosProgressRing(
                                 progress = {
                                     val position = LyricsUtils.lyricsPositionForOffset(smoothPosition.longValue, effectiveOffsetMs)
                                     ((position - gapStart).toFloat() / (gapEnd - gapStart)).coerceIn(0f, 1f)
