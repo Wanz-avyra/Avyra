@@ -31,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.node.DrawModifierNode
+import androidx.compose.ui.node.DelegatableNode
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -94,7 +95,7 @@ object IosMotionScheme : MotionScheme {
  * no shader ripple pass — one full-rect alpha draw only while pressed.
  */
 object IosFadeIndication : IndicationNodeFactory {
-    override fun create(interactionSource: InteractionSource) =
+    override fun create(interactionSource: InteractionSource): DelegatableNode =
         object : Modifier.Node(), DrawModifierNode {
             private val overlayAlpha = Animatable(0f)
 
