@@ -33,6 +33,7 @@ import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.HazeColorEffect
 import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.HazePerformanceMode
+import com.kyant.backdrop.Backdrop
 import com.kyant.backdrop.backdrops.LayerBackdrop
 import com.kyant.backdrop.drawBackdrop
 import com.kyant.backdrop.effects.blur
@@ -267,6 +268,42 @@ fun Modifier.sheetGlassBackdrop(blurEnabled: Boolean = true): Modifier {
     }
     val style = sheetGlassStyle(dark, fallback, bening = true)
     return this.hazeBlur(HazeInput.Backdrop(hazeState), style, performanceMode = HazePerformanceMode.Performance)
+}
+
+/**
+ * Kyant0 "Glass Bottom Sheet" tutorial recipe (kyant.gitbook.io/backdrop/tutorials/
+ * glass-bottom-sheet) ported verbatim: the recorded background backdrop is drawn through
+ * vibrancy -> blur(4dp) -> lens(24dp, 48dp, depth effect), finished with the tutorial's
+ * translucent surface veil. Dark theme swaps the tutorial's white 0.5 veil for Kyant's
+ * dark glass tint (#121212 @ 0.45, from the glass bottom bar tutorial) so saturated
+ * artwork behind the sheet is muted into frosted glass instead of flooding the panel
+ * orange (the Haze style's saturation-1.8 pass did exactly that on the queue sheet).
+ *
+ * Same-window sheets only — a separate-window modal cannot sample a backdrop recorded
+ * in another window, so [frostedSheetBackdrop] keeps the Haze dialog pattern there.
+ * Falls back to the opaque sheet color while the navigation busy gate is active.
+ */
+@Composable
+fun Modifier.kyantSheetGlass(backdrop: Backdrop): Modifier {
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    if (LocalNavigationBusy.current) {
+        val fallback = if (dark) Color(0xFF222228) else Color(0xFFFFFFFF)
+        return this.background(fallback)
+    }
+    return this.drawBackdrop(
+        backdrop = backdrop,
+        shape = { RoundedCornerShape(28.dp) },
+        effects = {
+            vibrancy()
+            blur(4f.dp.toPx())
+            lens(24f.dp.toPx(), 48f.dp.toPx(), true)
+        },
+        onDrawSurface = {
+            drawRect(
+                if (dark) Color(0xFF121212).copy(alpha = 0.45f) else Color.White.copy(alpha = 0.5f),
+            )
+        },
+    )
 }
 
 /** kjmin-dev/xds sheet glass style, tokens verbatim: scrims `0x80000000`, blurRadius from the

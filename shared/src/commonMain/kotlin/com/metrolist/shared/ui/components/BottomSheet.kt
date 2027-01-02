@@ -93,6 +93,8 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 
 private object HiddenSheetContentShape : Shape {
     override fun createOutline(
@@ -229,6 +231,8 @@ fun BottomSheet(
     // Live backdrop blur removed for performance: the collapsed sheet no longer re-blurs the
     // content behind it every frame. The mini player paints its own opaque surface anyway.
     val container = remember(morphCollapsedContainer) { if (morphCollapsedContainer) PlayerSheetContainerState() else null }
+    // Recorded background for the Kyant-style glass panel on non-morph sheets.
+    val sheetBackdrop = rememberLayerBackdrop()
     val artworkHandoff = remember(morphCollapsedContainer) { if (morphCollapsedContainer) PlayerArtworkHandoff() else null }
     val artworkMorph =
         remember(morphCollapsedContainer, state) {
@@ -341,41 +345,52 @@ fun BottomSheet(
                         }
                 }.fillMaxSize(),
         content = {
-            // Sheet glass (kjmin-dev/xds glassSurface, sheet=true) with the morph container's
-            // exact translation/clip, so it covers only the sheet area, never the page above.
-            Box(
-                Modifier.fillMaxSize()
-                    .graphicsLayer {
-                        translationY = (state.expandedBound - state.value).toPx().coerceAtLeast(0f)
-                        // Morph mode: keep the backdrop glass present while settled
-                        // collapsed so the mini player sits on real blurred backdrop;
-                        // non-morph sheets keep the progress fade.
-                        alpha = if (morphCollapsedContainer) 1f else state.progress.coerceIn(0f, 1f)
-                        val bounds = container?.bounds
-                        val style = container?.style
-                        shape =
-                            if (bounds != null && style != null) {
-                                outlineCache.shape(bounds, style, state.progress.coerceIn(0f, 1f))
-                            } else {
-                                BottomSheetClipShape(
-                                    progress = state.progress,
-                                    cornerRadius =
-                                        if (state.isSettledExpanded) {
-                                            0f
-                                        } else {
-                                            16.dp.toPx() * (1f - state.progress.coerceIn(0f, 1f))
-                                        },
-                                    collapsedHeaderHeightPx = collapsedHeaderHeight.toPx(),
-                                )
-                            }
-                        clip = true
-                    }
+            // Sheet glass with the morph container's exact translation/clip, so it covers
+            // only the sheet area, never the page above.
+            val sheetGlassLayerModifier =
+                Modifier.fillMaxSize().graphicsLayer {
+                    translationY = (state.expandedBound - state.value).toPx().coerceAtLeast(0f)
+                    // Morph mode: keep the backdrop glass present while settled
+                    // collapsed so the mini player sits on real blurred backdrop;
+                    // non-morph sheets keep the progress fade.
+                    alpha = if (morphCollapsedContainer) 1f else state.progress.coerceIn(0f, 1f)
+                    val bounds = container?.bounds
+                    val style = container?.style
+                    shape =
+                        if (bounds != null && style != null) {
+                            outlineCache.shape(bounds, style, state.progress.coerceIn(0f, 1f))
+                        } else {
+                            BottomSheetClipShape(
+                                progress = state.progress,
+                                cornerRadius =
+                                    if (state.isSettledExpanded) {
+                                        0f
+                                    } else {
+                                        16.dp.toPx() * (1f - state.progress.coerceIn(0f, 1f))
+                                    },
+                                collapsedHeaderHeightPx = collapsedHeaderHeight.toPx(),
+                            )
+                        }
+                    clip = true
+                }
+            if (morphCollapsedContainer) {
+                Box(
                     // Morph mode: live blur only while settled collapsed (frosted
                     // clear mini player). During drag/expand the container fill
                     // covers this layer, so capturing then is pure GPU cost.
-                    .sheetGlassBackdrop(blurEnabled = !morphCollapsedContainer || !isOpening),
-            )
-            background()
+                    sheetGlassLayerModifier.sheetGlassBackdrop(blurEnabled = !isOpening),
+                )
+                background()
+            } else {
+                // Kyant GlassBottomSheet pattern: record the background content into a
+                // backdrop, then lay the glass panel (drawBackdrop over that recording)
+                // on top of it. The panel used to sit underneath the raw artwork, so
+                // saturated artwork colors flooded straight through the sheet.
+                Box(Modifier.fillMaxSize().layerBackdrop(sheetBackdrop)) {
+                    background()
+                }
+                Box(sheetGlassLayerModifier.kyantSheetGlass(sheetBackdrop))
+            }
         },
     )
     Box(
