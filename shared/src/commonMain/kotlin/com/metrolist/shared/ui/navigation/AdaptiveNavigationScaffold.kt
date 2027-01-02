@@ -383,6 +383,8 @@ fun <T> AdaptiveNavigationScaffold(
     // menus): menus live in a Popup outside the recorded tree, so their glass remaps the
     // recorded layer through screen coordinates using this origin.
     val floatingNavBackdropOrigin: MutableState<LayoutCoordinates?> = remember { mutableStateOf(null) }
+    // Read in composable scope: MaterialTheme.colorScheme cannot be accessed inside drawBehind below.
+    val ambientLight = MaterialTheme.colorScheme.surface.luminance() >= 0.5f
 
     // Keep the screen under one lookahead parent when navigation preferences or window size change.
     NavigationSuiteScaffold(
@@ -439,7 +441,7 @@ fun <T> AdaptiveNavigationScaffold(
                                     // Modern static backdrop: one neutral vertical gradient, no
                                     // radial colour blobs or circles. The gentle top-to-bottom
                                     // tone shift still gives sampled glass something to refract.
-                                    val light = MaterialTheme.colorScheme.surface.luminance() >= 0.5f
+                                    val light = ambientLight
                                     drawRect(
                                         brush =
                                             Brush.verticalGradient(
