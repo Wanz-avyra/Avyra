@@ -87,24 +87,24 @@ fun FloatingNavScrollEffect(gridState: LazyGridState) {
 
 // One wide pill with labelled items; the lens wraps the whole item (icon and label). The bar
 // stays low and close to the screen edges, with room for the lens to expand on interaction.
-internal val FloatingBarHeight = 56.dp
+internal val FloatingBarHeight = 52.dp
 
 /** Compact floating width like the reference pill: the bar no longer stretches edge-to-edge. */
-private val FloatingBarMaxWidth = 340.dp
+private val FloatingBarMaxWidth = 320.dp
 
 /** Horizontal padding the bar row leaves on both sides, outside the pill itself. */
 internal val FloatingBarOuterPadding = 24.dp
 
 private val FloatingBarHorizontalPadding = 6.dp
-private val FloatingLensHeight = 48.dp
+private val FloatingLensHeight = 44.dp
 private val FloatingLensInset = 3.dp
 private val FloatingBarShape = RoundedCornerShape(percent = 50)
 private val FloatingLensShape = RoundedCornerShape(percent = 50)
 
 /**
- * When the second pill sits at either end of the bar it grows into the bar's own end cap: the 48dp lens
+ * When the second pill sits at either end of the bar it grows into the bar's own end cap: the 44dp lens
  * scales up until it is close to [FloatingBarHeight] tall, and because the capsule keeps its proportions
- * while scaling, its end arc approaches the 28dp radius of the main pill. The lens then
+ * while scaling, its end arc approaches the 26dp radius of the main pill. The lens then
  * fills the corner completely instead of floating inside it with a ring of bar showing around it. The
  * growth is applied in the lens layer (uniform scale, no layout), and it ramps in over the last stretch
  * of travel so sliding to the end reads as the pill settling into the corner.
@@ -546,7 +546,8 @@ private fun <T> LiquidGlassNavigationPill(
                 Modifier
                     .matchParentSize()
                     .clip(FloatingBarShape)
-                    .liquidGlass(shape = FloatingBarShape, tintAlpha = 0.55f, dark = true),
+                    .liquidGlass(shape = FloatingBarShape, tintAlpha = 0.55f, dark = true)
+                    .navigationGlassReflection(),
         )
         // Lens layer, deliberately unclipped so the glass capsule can swell smoothly past the pill
         // bounds while the finger drags across it. All motion runs inside graphicsLayer on the GPU.
@@ -680,7 +681,7 @@ private fun <T> FloatingNavigationItem(
             imageVector = if (selected) item.selectedIcon else item.icon,
             contentDescription = item.label,
             tint = contentColor,
-            modifier = Modifier.size(26.dp),
+            modifier = Modifier.size(24.dp),
         )
     }
 }
