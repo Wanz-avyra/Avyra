@@ -3,6 +3,7 @@
 package com.metrolist.shared.ui.navigation
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -11,6 +12,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,6 +51,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
@@ -334,6 +337,12 @@ private fun <T> FloatingNavigationBar(
                 if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
             val separateInteraction =
                 remember { MutableInteractionSource() }
+            val separatePressed by separateInteraction.collectIsPressedAsState()
+            val separateScale by animateFloatAsState(
+                targetValue = if (separatePressed) 0.90f else 1f,
+                animationSpec = spring(dampingRatio = 0.86f, stiffness = 1000f),
+                label = "separateTabPress",
+            )
             Box(
                 modifier =
                     Modifier
@@ -346,6 +355,10 @@ private fun <T> FloatingNavigationBar(
                             shape = FloatingBarShape,
                             tintAlpha = if (selected) 0.4f else 0.24f,
                         )
+                        .graphicsLayer {
+                            scaleX = separateScale
+                            scaleY = separateScale
+                        }
                         .clickable(
                             interactionSource = separateInteraction,
                             onClick = { onSelect(separateItem.key) },
@@ -376,7 +389,8 @@ private fun <T> FloatingNavigationBar(
 
 // The pill keeps three layers: the clear liquid-glass tray surface, the glass selection lens and the
 // labelled items. The lens is itself liquid glass with a thin rim: at rest it keeps one fixed size,
-// while a touch or drag swells it past the pill's own bounds, then it settles back without overshoot.
+// while a touch compresses it under the finger and a drag swells/stretches it past the pill's
+// own bounds; on release it springs home with a whisper of overshoot.
 // The lens layer is deliberately unclipped so the glass capsule can pop out of the bar.
 @Composable
 private fun <T> LiquidGlassNavigationPill(
@@ -419,17 +433,24 @@ private fun <T> LiquidGlassNavigationPill(
         return maxOf(atRight, atLeft)
     }
 
-    // Lens motion model (single-owner, cannot wedge mid-animation):
-    //  - Gesture handlers publish state only (dragLensX while dragging, dragStretch from drag
-    //    velocity); ONE LaunchedEffect below owns every Animatable. Competing launches used to
-    //    cancel each other and leave the pill stuck stretched or off-target.
-    //  - While dragging the lens centre is the finger position (1:1, read in graphicsLayer);
-    //    on release or tap-to-select the 700/0.9 spring glides it to the selected item and the
-    //    1400/0.9 spring relaxes the zoom — both retarget from the current value/velocity.
+    // Lens motion model (single-owner, cannot wedge mid-animation), iOS tab-bar style:
+    //  - Press (no drag yet): pressScaleAnim shrinks the lens to 0.93 on a stiff spring, the
+    //    way a pressed iOS glass capsule compresses under the finger, then springs back.
+    //  - Drag: the centre chases the finger through a stiff spring instead of a rigid 1:1
+    //    lock, so it trails a hair behind the finger and keeps velocity for the throw; past
+    //    the end stops it rubber-bands (resisted overtravel) instead of hitting a hard wall.
+    //    The velocity stretch stays, and relaxes with a spring on release (jelly tail)
+    //    instead of snapping to zero.
+    //  - Release/tap: the 680/0.84 spring settles the centre onto the chosen item with a
+    //    whisper of overshoot, and the 1400/0.9 spring relaxes the zoom — every animatable
+    //    retargets from its current value/velocity. Gesture handlers only publish state.
     //  - `rememberUpdatedState` keeps `pointerInput(Unit)` alive with zero gesture restarts.
     val lensCenterAnim = remember { Animatable(-1f) }
     val lensZoomAnim = remember { Animatable(0f) }
+    val pressScaleAnim = remember { Animatable(1f) }
+    var isPressed by remember { mutableStateOf(false) }
     var dragLensX by remember { mutableFloatStateOf(-1f) }
+    var dragRawX by remember { mutableFloatStateOf(-1f) }
     var isDragging by remember { mutableStateOf(false) }
     var dragHoverKey by remember { mutableStateOf<T?>(null) }
     // Stretch amount (0..0.30 of lens width) derived from drag velocity, smoothed per drag event.
@@ -447,6 +468,22 @@ private fun <T> LiquidGlassNavigationPill(
         val min = insetPx + horizontalPaddingPx + lw / 2f
         val max = maxOf(ww - insetPx - horizontalPaddingPx - lw / 2f, min)
         return x.coerceIn(min, max)
+    }
+
+    // Elastic end stops while dragging: travel past the first/last centre is resisted
+    // (35% follow, capped at 28dp) so the lens leans against the edge with the stretch
+    // still applied, like an iOS scroll boundary, instead of slamming into a hard wall.
+    fun rubberBandCurrentLens(x: Float): Float {
+        val lw = latestLensWidthPx
+        val ww = latestWrapperWidth
+        val min = insetPx + horizontalPaddingPx + lw / 2f
+        val max = maxOf(ww - insetPx - horizontalPaddingPx - lw / 2f, min)
+        val maxOverPx = with(density) { 28.dp.toPx() }
+        return when {
+            x < min -> min - ((min - x) * 0.35f).coerceAtMost(maxOverPx)
+            x > max -> max + ((x - max) * 0.35f).coerceAtMost(maxOverPx)
+            else -> x
+        }
     }
 
     val selectedTargetCentre =
@@ -468,15 +505,45 @@ private fun <T> LiquidGlassNavigationPill(
     LaunchedEffect(selectedTargetCentre, isDragging, dragLensX, wrapperWidth) {
         val target = selectedTargetCentre ?: return@LaunchedEffect
         if (isDragging) {
-            dragLensX.takeIf { it >= 0f }?.let { lensCenterAnim.snapTo(clampLens(it)) }
+            // iOS chase: re-aim a stiff spring at the finger on every move event. Cancelling
+            // and retargeting from the live value/velocity leaves the glass a short elastic
+            // lag behind the finger (and carrying velocity into the release throw) instead
+            // of the old rigid 1:1 snap.
+            val fingerX = dragLensX.takeIf { it >= 0f } ?: return@LaunchedEffect
+            if (lensCenterAnim.value < 0f) {
+                lensCenterAnim.snapTo(fingerX)
+            } else if (abs(lensCenterAnim.value - fingerX) > 0.25f) {
+                lensCenterAnim.animateTo(fingerX, spring(dampingRatio = 0.92f, stiffness = 1700f))
+            }
         } else if (lensCenterAnim.value < 0f) {
             lensCenterAnim.snapTo(target)
         } else if (abs(lensCenterAnim.value - target) > 0.5f) {
-            lensCenterAnim.animateTo(target, spring(dampingRatio = 0.9f, stiffness = 700f))
+            lensCenterAnim.animateTo(target, spring(dampingRatio = 0.84f, stiffness = 680f))
         }
     }
     LaunchedEffect(isDragging) {
         lensZoomAnim.animateTo(if (isDragging) 1f else 0f, spring(dampingRatio = 0.9f, stiffness = 1400f))
+    }
+    // Press compression: shrink the moment the finger lands (before drag slop or tap
+    // resolves), springy return on release. While dragging, the zoom morph owns the size,
+    // so the press scale rests at 1f.
+    LaunchedEffect(isPressed, isDragging) {
+        when {
+            isDragging -> pressScaleAnim.animateTo(1f, spring(dampingRatio = 0.85f, stiffness = 1100f))
+            isPressed -> pressScaleAnim.animateTo(0.93f, spring(dampingRatio = 0.88f, stiffness = 1200f))
+            else -> pressScaleAnim.animateTo(1f, spring(dampingRatio = 0.80f, stiffness = 950f))
+        }
+    }
+    // Stretch relaxation on release: the velocity squash/stretch eases back on a spring
+    // (the jelly tail) instead of the old instant snap to zero, which read as a glitch.
+    LaunchedEffect(isDragging) {
+        if (!isDragging && dragStretch > 0.001f) {
+            val stretchAnim = Animatable(dragStretch)
+            stretchAnim.animateTo(0f, spring(dampingRatio = 0.82f, stiffness = 900f)) {
+                dragStretch = stretchAnim.value
+            }
+            dragStretch = 0f
+        }
     }
 
     Box(
@@ -489,10 +556,34 @@ private fun <T> LiquidGlassNavigationPill(
                     if (wrapperWidth != w) wrapperWidth = w
                 }
                 .pointerInput(Unit) {
+                    // Observe-only press tracking (never consumes): the lens compresses the
+                    // moment the finger lands, before drag slop or a tap resolves.
+                    awaitPointerEventScope {
+                        try {
+                            while (true) {
+                                val event = awaitPointerEvent()
+                                val change = event.changes.firstOrNull() ?: continue
+                                when (event.type) {
+                                    PointerEventType.Press -> isPressed = true
+                                    PointerEventType.Release,
+                                    PointerEventType.Move -> {
+                                        if (!change.pressed && isPressed) isPressed = false
+                                    }
+                                    else -> {}
+                                }
+                            }
+                        } finally {
+                            isPressed = false
+                        }
+                    }
+                }
+                .pointerInput(Unit) {
                     detectHorizontalDragGestures(
                         onDragStart = { startOffset ->
                             if (latestItems.isEmpty() || latestLensWidthPx <= 0f) return@detectHorizontalDragGestures
                             isDragging = true
+                            isPressed = true
+                            dragRawX = startOffset.x
                             val startX = clampCurrentLens(startOffset.x)
                             dragLensX = startX
                             val hover = nearestItemKey(startX)
@@ -502,8 +593,14 @@ private fun <T> LiquidGlassNavigationPill(
                         onHorizontalDrag = { change, dragAmount ->
                             if (!isDragging) return@detectHorizontalDragGestures
                             change.consume()
-                            val base = if (dragLensX >= 0f) dragLensX else (latestSelectedCentre ?: 0f)
-                            val nextX = clampCurrentLens(base + dragAmount)
+                            val base =
+                                when {
+                                    dragRawX >= 0f -> dragRawX + dragAmount
+                                    dragLensX >= 0f -> dragLensX + dragAmount
+                                    else -> (latestSelectedCentre ?: 0f) + dragAmount
+                                }
+                            dragRawX = base
+                            val nextX = rubberBandCurrentLens(base)
                             dragLensX = nextX
                             val lw = latestLensWidthPx
                             if (lw > 0f) {
@@ -518,9 +615,11 @@ private fun <T> LiquidGlassNavigationPill(
                             val finalX = if (dragLensX >= 0f) dragLensX else (latestSelectedCentre ?: 0f)
                             val targetKey = nearestItemKey(finalX)
                             isDragging = false
+                            isPressed = false
                             dragHoverKey = null
-                            dragStretch = 0f
+                            dragRawX = -1f
                             dragLensX = -1f
+                            // dragStretch intentionally kept: the release effect springs it to 0.
                             if (targetKey != null && targetKey != latestSelectedKey) {
                                 latestOnSelect(targetKey)
                             }
@@ -528,16 +627,18 @@ private fun <T> LiquidGlassNavigationPill(
                         onDragCancel = {
                             if (!isDragging) return@detectHorizontalDragGestures
                             isDragging = false
+                            isPressed = false
                             dragHoverKey = null
-                            dragStretch = 0f
+                            dragRawX = -1f
                             dragLensX = -1f
+                            // dragStretch intentionally kept: the release effect springs it to 0.
                         },
                     )
                 },
     ) {
-        // Main pill surface: smoked dark Liquid Glass tray (reference-photo look) — the backdrop
-        // is diffused behind a dark tint so content ghosts through, while the brighter frosted
-        // lens remains the most luminous glass element in the bar.
+        // Main pill surface: clear Liquid Glass tray — the backdrop blur diffuses behind a
+        // faint veil so content ghosts through, while the brighter frosted lens remains the
+        // most luminous glass element in the bar.
         Box(
             modifier =
                 Modifier
@@ -560,24 +661,33 @@ private fun <T> LiquidGlassNavigationPill(
                         Modifier
                             .align(Alignment.CenterStart)
                             .graphicsLayer {
+                                // While dragging, the chase animatable (not the raw finger) is
+                                // the centre, so the spring lag/velocity shows; the finger
+                                // position is only the fallback before the first snap.
                                 val rawX =
                                     when {
+                                        lensCenterAnim.value >= 0f && (isDragging || dragLensX < 0f) -> lensCenterAnim.value
                                         dragLensX >= 0f -> dragLensX
                                         lensCenterAnim.value >= 0f -> lensCenterAnim.value
                                         else -> selectedTargetCentre ?: 0f
                                     }
-                                val targetX = clampLens(rawX)
-                                // Centre comes straight from the finger (drag) or the spring
-                                // animatable (settle) — no draw-phase follower that can lag and
-                                // freeze mid-travel. Stretch is drag-velocity state (above).
-                                val currentX = targetX
+                                // Loose bounds only: rubber-band overtravel and settle-spring
+                                // overshoot must survive the draw phase (resting targets still
+                                // come from clampLens). Stretch/press are draw-phase too.
+                                val minCentre = insetPx + horizontalPaddingPx + lensWidthPx / 2f
+                                val maxCentre =
+                                    maxOf(wrapperWidth - insetPx - horizontalPaddingPx - lensWidthPx / 2f, minCentre)
+                                val loosePx = with(density) { 30.dp.toPx() }
+                                val currentX = rawX.coerceIn(minCentre - loosePx, maxCentre + loosePx)
                                 val stretch = dragStretch
                                 val z = morphEase(lensZoomAnim.value)
                                 val overshoot = (lensZoomAnim.value - 1f).coerceIn(0f, 0.20f)
+                                val press = pressScaleAnim.value
                                 val endFill = endCapFill(currentX)
                                 val endPop = 1f + (EndCapScale - 1f) * endFill
-                                scaleX = endPop * (1f + 0.09f * z + 0.10f * overshoot) * (1f + stretch * 0.85f)
-                                scaleY = (1f + (endPop - 1f) * 0.30f) * (1f + 0.17f * z + 0.22f * overshoot) * (1f - stretch * 0.30f)
+                                scaleX = press * endPop * (1f + 0.09f * z + 0.10f * overshoot) * (1f + stretch * 0.85f)
+                                scaleY =
+                                    press * (1f + (endPop - 1f) * 0.30f) * (1f + 0.17f * z + 0.22f * overshoot) * (1f - stretch * 0.30f)
                                 translationX = currentX - lensWidthPx / 2f
                                 clip = false
                             }.size(width = lensWidth, height = FloatingLensHeight)
