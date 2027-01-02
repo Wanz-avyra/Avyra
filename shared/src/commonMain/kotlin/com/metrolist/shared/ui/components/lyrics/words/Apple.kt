@@ -44,6 +44,7 @@ import com.metrolist.shared.ui.components.lyrics.nextLyricsDeadlineIndex
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.exp
+import com.metrolist.shared.ui.components.IosEasingStandard
 
 private val TransparentWhite = Color.White.copy(alpha = 0f)
 private val TransparentWhiteBrush = SolidColor(TransparentWhite)
