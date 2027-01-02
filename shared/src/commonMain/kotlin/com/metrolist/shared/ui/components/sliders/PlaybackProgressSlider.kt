@@ -6,12 +6,14 @@
 package com.metrolist.shared.ui.components.sliders
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
@@ -83,6 +85,8 @@ fun PlaybackProgressSlider(
     iosPlain: Boolean = false,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
+    val sliderDragging by interactionSource.collectIsDraggedAsState()
+    val sliderPressed by interactionSource.collectIsPressedAsState()
 
     val latestValue by rememberUpdatedState(value)
     val latestValueProvider by rememberUpdatedState(valueProvider)
@@ -97,6 +101,11 @@ fun PlaybackProgressSlider(
     val sliderState = rememberSliderState(value = initialValue)
     LaunchedEffect(sliderState) {
         snapshotFlow { latestValueProvider?.invoke() ?: latestValue }.collect { position ->
+            // iOS scrubber: while the finger owns the thumb, the gesture writes
+            // sliderState directly -- writing the provider value over it here
+            // would fight the drag and make the thumb lag behind the finger.
+            // Sync resumes on release (and lands on the pending seek target).
+            if (iosPlain && (sliderDragging || sliderPressed)) return@collect
             sliderState.value = position.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
         }
     }
@@ -139,10 +148,10 @@ fun PlaybackProgressSlider(
         return
     }
     if (iosPlain) {
-        val dragging by interactionSource.collectIsDraggedAsState()
+        // Responds the instant the finger lands (pressed), not after touch slop.
         val thumbScale by animateFloatAsState(
-            targetValue = if (dragging) 1.45f else 1f,
-            animationSpec = if (animate) ProgressIndicatorDefaults.ProgressAnimationSpec else snap(),
+            targetValue = if (sliderDragging || sliderPressed) 1.45f else 1f,
+            animationSpec = if (animate) spring(dampingRatio = 0.9f, stiffness = 700f) else snap(),
             label = "iosThumbScale",
         )
         val activeColor = if (enabled) colors.activeTrackColor else colors.disabledActiveTrackColor
