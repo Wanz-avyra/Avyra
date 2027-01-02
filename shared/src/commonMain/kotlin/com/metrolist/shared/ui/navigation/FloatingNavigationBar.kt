@@ -185,7 +185,7 @@ private fun Modifier.lensGlassReflection(zoomT: () -> Float): Modifier =
         drawRect(
             brush =
                 Brush.verticalGradient(
-                    0f to Color.White.copy(alpha = 0.16f + 0.07f * t),
+                    0f to Color.White.copy(alpha = 0.07f + 0.05f * t),
                     0.30f to Color.White.copy(alpha = 0.05f),
                     0.66f to Color.White.copy(alpha = 0.02f),
                     1f to Color.White.copy(alpha = 0.07f + 0.04f * t),
@@ -199,7 +199,7 @@ private fun Modifier.lensGlassReflection(zoomT: () -> Float): Modifier =
         drawOval(
             brush =
                 Brush.radialGradient(
-                    0f to Color.White.copy(alpha = 0.34f + 0.12f * t),
+                    0f to Color.White.copy(alpha = 0.18f + 0.08f * t),
                     0.45f to Color.White.copy(alpha = 0.10f),
                     1f to Color.Transparent,
                     center = glossCenter,
@@ -665,18 +665,7 @@ private fun <T> LiquidGlassNavigationPill(
                     .clip(FloatingBarShape)
                     .liquidGlass(shape = FloatingBarShape, tintAlpha = 0.22f)
                     .navigationGlassReflection(),
-        ) {
-            // Resting state (photo 2): a dark frosted veil makes the tray buram --
-            // near-opaque smoked glass. On press/drag it fades out (photo 1), leaving
-            // the clear liquid-glass tray under the lifted lens. Alpha only, draw phase.
-            Box(
-                modifier =
-                    Modifier
-                        .matchParentSize()
-                        .graphicsLayer { alpha = 0.58f * (1f - morphEase(pressMorphAnim.value)) }
-                        .background(Color(0xFF05070B)),
-            )
-        }
+        )
         // Lens layer, deliberately unclipped so the glass capsule can swell smoothly past the pill
         // bounds while the finger drags across it. All motion runs inside graphicsLayer on the GPU.
         Box(
@@ -724,26 +713,6 @@ private fun <T> LiquidGlassNavigationPill(
                             .clip(FloatingLensShape)
                             .liquidGlass(shape = FloatingLensShape, tintAlpha = 0.34f),
                 ) {
-                    // Resting lens fill (photo 2): dark frosted capsule while idle,
-                    // crossfading out as the pressed glass state (below) takes over.
-                    Box(
-                        modifier =
-                            Modifier
-                                .matchParentSize()
-                                .graphicsLayer { alpha = 0.38f * (1f - morphEase(pressMorphAnim.value)) }
-                                .clip(FloatingLensShape)
-                                .background(Color(0xFF05070B)),
-                    )
-                    // Frosted fill that strengthens while pressed/dragging (photo: the
-                    // lens interior turns milky over the tray). Alpha only, no extra blur.
-                    Box(
-                        modifier =
-                            Modifier
-                                .matchParentSize()
-                                .graphicsLayer { alpha = 0.14f * morphEase(pressMorphAnim.value) }
-                                .clip(FloatingLensShape)
-                                .background(Color.White),
-                    )
                     // Live liquid-glass reflection read in the draw phase only.
                     Box(
                         modifier =
