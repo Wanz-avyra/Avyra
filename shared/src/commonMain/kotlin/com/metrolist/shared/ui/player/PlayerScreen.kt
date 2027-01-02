@@ -2973,7 +2973,14 @@ fun PlayerScreen(
                                     enter = lyricsControlsEnter,
                                     exit = lyricsControlsExit,
                                 ) {
-                                    Column {
+                                    // Registered as a Haze source (static controls only, no progress
+                                    // slider) so sheets over the player blur artwork AND the
+                                    // play/pause/menu buttons behind them, per the reference look.
+                                    Column(
+                                        Modifier.then(
+                                            LocalFloatingNavigationHaze.current?.let { Modifier.hazeSource(it) } ?: Modifier,
+                                        ),
+                                    ) {
                                         if (!isListenTogetherGuest) {
                                             Spacer(modifier = Modifier.height(8.dp))
 
