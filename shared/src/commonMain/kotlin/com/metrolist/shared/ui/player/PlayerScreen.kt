@@ -3253,15 +3253,17 @@ fun PlayerScreen(
                                     val artworkUrl = currentSong?.displayThumbnail
                                     if (artworkUrl != null) {
                                         val floatingHazeState = LocalFloatingNavigationHaze.current
-                                        AsyncImage(
+                                        // Pre-blurred 256px cached texture instead of a full-size
+                                        // decode + live full-screen blur(16dp) re-sampled while the
+                                        // sheet drags: same soft artwork behind the queue (the
+                                        // sheet's own Haze stacks on top) at a fraction of the cost.
+                                        BlurredArtworkBackground(
                                             url = artworkUrl,
-                                            contentDescription = null,
-                                            contentScale = ContentScale.Crop,
                                             modifier =
                                                 Modifier
                                                     .fillMaxSize()
-                                                    .blur(16.dp)
                                                     .then(if (floatingHazeState != null) Modifier.hazeSource(floatingHazeState) else Modifier),
+                                            blurRadiusPx = with(LocalDensity.current) { 16.dp.toPx() },
                                         )
                                     }
                                     Box(

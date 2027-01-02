@@ -124,8 +124,6 @@ import com.metrolist.shared.ui.components.sliders.collectPlaybackDisplayState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.navigationPopupSource
-import com.metrolist.shared.ui.utils.nativeBlurCompat
-import com.metrolist.shared.ui.utils.supportsNativeBlur
 import com.metrolist.shared.utils.formatDuration
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import kotlinx.coroutines.delay
@@ -183,25 +181,15 @@ fun FullscreenPlayerContent(
         modifier = Modifier.fillMaxSize(),
     ) {
         if (currentSong?.displayThumbnail != null) {
-            if (!supportsNativeBlur()) {
-                BlurredArtworkBackground(
-                    url = currentSong.displayThumbnail,
-                    modifier = Modifier.fillMaxSize().alpha(0.35f),
-                    blurRadiusPx = 120f,
-                    crossfade = true,
-                )
-            } else {
-                AsyncImage(
-                    url = currentSong.displayThumbnail,
-                    contentDescription = null,
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .alpha(0.35f)
-                            .nativeBlurCompat(120f, enabled = true),
-                    contentScale = ContentScale.Crop,
-                )
-            }
+            // Pre-blurred 256px cached texture on every device instead of a full-size
+            // decode + live 120px full-screen blur: same soft backdrop at 0.35 alpha,
+            // fraction of the GPU/memory cost, and still while the page settles.
+            BlurredArtworkBackground(
+                url = currentSong.displayThumbnail,
+                modifier = Modifier.fillMaxSize().alpha(0.35f),
+                blurRadiusPx = 120f,
+                crossfade = true,
+            )
         }
 
         Row(

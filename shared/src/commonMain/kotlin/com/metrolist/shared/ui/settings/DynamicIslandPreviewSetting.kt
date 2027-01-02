@@ -8,12 +8,6 @@ package com.metrolist.shared.ui.settings
 import com.metrolist.shared.ui.components.GlassSlider
 import com.metrolist.shared.ui.components.rememberDecorativeAnimationPhase
 
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.StartOffset
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -671,7 +665,6 @@ private fun IslandPreviewSliderRow(
 
 @Composable
 private fun DynamicIslandPreviewEqualizer(barColor: Color) {
-    val transition = rememberInfiniteTransition(label = "dynamicIslandPreviewEqualizer")
     Row(
         modifier =
             Modifier
@@ -681,17 +674,11 @@ private fun DynamicIslandPreviewEqualizer(barColor: Color) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         repeat(4) { index ->
-            val level by transition.animateFloat(
-                initialValue = 0.25f,
-                targetValue = 1f,
-                animationSpec =
-                    infiniteRepeatable(
-                        animation = tween(durationMillis = 420 + index * 130),
-                        repeatMode = RepeatMode.Reverse,
-                        initialStartOffset = StartOffset(index * 90),
-                    ),
-                label = "previewEq$index",
-            )
+            // Stepped decorative clock (50ms, gated by visibility + navigation) instead of
+            // a display-rate infinite transition per bar: same bouncing levels, but bars
+            // freeze while the settings page slides and cost ~1/3 the frame updates idle.
+            val phase by rememberDecorativeAnimationPhase(cycleMillis = 420 + index * 130, reverse = true)
+            val level = 0.25f + 0.75f * phase
             Box(
                 modifier =
                     Modifier
