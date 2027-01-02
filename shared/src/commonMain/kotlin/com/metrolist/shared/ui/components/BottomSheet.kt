@@ -241,7 +241,11 @@ fun BottomSheet(
     val outlineCache = remember { PlayerSheetOutlineCache() }
     val motionScheme = MaterialTheme.motionScheme
     val motion = remember(motionScheme) { PlayerSheetMotion(motionScheme) }
-    val expandedColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 1f)
+    // The morph fill must be a truly opaque color: this app's surfaceContainer tokens are
+    // translucent glass (white at alpha 0.06) meant to composite over the page, so forcing
+    // alpha to 1f here painted a solid WHITE card during the mini-player -> player drag.
+    // `surface` is opaque in every scheme (pure black in the liquid-glass theme).
+    val expandedColor = MaterialTheme.colorScheme.surface.copy(alpha = 1f)
     val expandedAlpha = if (morphCollapsedContainer) motion::expandedAlpha else contentAlpha
     val miniPlayerAlpha = if (morphCollapsedContainer) motion::collapsedAlpha else collapsedContentAlpha
 
