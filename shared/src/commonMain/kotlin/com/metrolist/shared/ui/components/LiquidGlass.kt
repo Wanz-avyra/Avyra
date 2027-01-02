@@ -223,36 +223,26 @@ fun Modifier.obsidianGlassCard(
 const val GlassSheetAlpha = 0.88f
 
 /**
- * Frosted sheet backdrop for sheets in their own window (Material3 modal sheets): flat
- * Haze glass (fixed 20dp blur, no refraction depth) sampling the page behind the window
- * via [HazeInput.Sources] under a dark tint, so the panel keeps body over any page (bright
- * or dark) while artwork colors still wash through. The kjmin-dev/xds stack is used only
- * for same-window sheets ([sheetGlassBackdrop]). Fallback without a Haze source is a
- * matching dark smoked gradient.
+ * Frosted sheet surface for sheets in their own window (Material3 modal sheets, custom
+ * menu sheets): the documented Haze dialog pattern — mark the page as a haze source, then
+ * blur it behind the sheet with [HazeInput.Sources] (cross-window alignment handled by
+ * Haze), finished with the kjmin-dev/xds sheet glass stack ([sheetGlassStyle]). Without a
+ * Haze source the sheet falls back to the opaque glass fallback color.
  */
 @Composable
 fun Modifier.frostedSheetBackdrop(shape: Shape): Modifier {
     val hazeState = LocalFloatingNavigationHaze.current
-    if (hazeState != null) {
-        return this.liquidGlass(
-            shape = shape,
-            tintAlpha = 0.55f,
-            useBackdrop = false,
-            dark = true,
-            blurRadiusOverride = 20.dp,
-            depthOverride = 0f,
-        )
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val fallback = if (dark) Color(0xFF222228) else Color(0xFFFFFFFF)
+    val borderColor = if (dark) Color(0x1FFFFFFF) else Color(0x99FFFFFF)
+    if (hazeState == null) {
+        return this.clip(shape).background(fallback, shape).border(1.dp, borderColor, shape)
     }
+    val style = sheetGlassStyle(dark, fallback)
     return this
         .clip(shape)
-        .background(
-            Brush.verticalGradient(
-                0f to Color(0xFF1A1C24).copy(alpha = 0.85f),
-                1f to Color(0xFF101218).copy(alpha = 0.92f),
-            ),
-            shape,
-        )
-        .border(1.dp, Color.White.copy(alpha = 0.22f), shape)
+        .hazeBlur(HazeInput.Sources(hazeState), style, performanceMode = HazePerformanceMode.Performance)
+        .border(1.dp, borderColor, shape)
 }
 
 /**
