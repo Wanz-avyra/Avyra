@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapShader
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
+import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.RectF
 import android.graphics.RuntimeShader
@@ -46,7 +47,6 @@ import android.graphics.Canvas as AndroidCanvas
 import android.graphics.Paint as AndroidPaint
 import androidx.compose.ui.graphics.Canvas as ComposeCanvas
 
-private const val SCRIM_COLOR_1 = 0x80000000.toInt()
 private const val SCRIM_COLOR_2 = 0x0DFFFFFF
 
 internal class FastStackBlurBuffers(
@@ -283,6 +283,7 @@ private class AndroidLiquidBlurCache(
         AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG or AndroidPaint.FILTER_BITMAP_FLAG or AndroidPaint.DITHER_FLAG).apply {
             style = AndroidPaint.Style.FILL
         }
+    private var scrimShader: Shader? = null
     private val colorMatrix = ColorMatrix()
     private var cachedSaturation: Float = -1f
 
@@ -342,8 +343,21 @@ private class AndroidLiquidBlurCache(
         }
         drawLayers(targetCanvas, activeBitmap, crossfadeAlpha, curRotM, curRotN, curRotO)
 
-        scrimPaint.color = SCRIM_COLOR_1
+        // Vertical gradient scrim instead of a flat 50% black wash: darker at
+        // the top (status/title legibility) and bottom (navigation pill), more
+        // vivid through the middle where the glass surfaces refract it.
+        if (scrimShader == null) {
+            scrimShader =
+                LinearGradient(
+                    0f, 0f, 0f, h,
+                    intArrayOf(0x80000000.toInt(), 0x5C000000, 0x70000000),
+                    floatArrayOf(0f, 0.45f, 1f),
+                    Shader.TileMode.CLAMP,
+                )
+        }
+        scrimPaint.shader = scrimShader
         targetCanvas.drawPaint(scrimPaint)
+        scrimPaint.shader = null
         scrimPaint.color = SCRIM_COLOR_2
         targetCanvas.drawPaint(scrimPaint)
 
@@ -418,7 +432,7 @@ private class AndroidLiquidRenderer {
         }
 
         val blurRadius = 20
-        val saturation = 2.5f
+        val saturation = 2.8f
 
         var current = cache
         if (current == null || current.width != scaledW || current.height != scaledH || current.blurRadius != blurRadius) {
@@ -563,7 +577,7 @@ private class ArtworkShaderRenderer {
         val bitmap = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
         val canvas = AndroidCanvas(bitmap)
         val layer = AndroidPaint(AndroidPaint.FILTER_BITMAP_FLAG)
-        if (liquid) layer.colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(2.5f) })
+        if (liquid) layer.colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(2.8f) })
         if (liquid) {
             canvas.drawBitmap(image, null, RectF(pad, pad, pad + size, pad + size), layer)
         } else {

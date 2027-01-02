@@ -2,6 +2,7 @@ package com.metrolist.shared.ui.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,7 +17,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.BitmapPainter
@@ -34,6 +37,8 @@ import coil3.size.Precision
 import com.metrolist.shared.ui.navigation.LocalNavigationBusy
 import com.metrolist.shared.ui.player.LocalPlayerTrackArtwork
 import kotlinx.coroutines.flow.collectLatest
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.time.Duration.Companion.milliseconds
 
 internal data class LayerArt(
@@ -214,7 +219,69 @@ fun LiquidBackground(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .background(if (isLightTheme) Color.White else Color.Black),
+                        .background(
+                            if (isLightTheme) {
+                                Brush.verticalGradient(listOf(Color.White, Color(0xFFE9ECF3)))
+                            } else {
+                                Brush.verticalGradient(listOf(Color(0xFF12151F), Color(0xFF090B10), Color.Black))
+                            },
+                        ),
+            )
+        }
+
+        // Modern "alive" finish over the liquid artwork: slow-drifting light
+        // glows and a faint diagonal sheen give the glass surfaces above
+        // (pill bar, mini player, menus, cards) living colour to refract,
+        // while soft top/bottom shades keep status text and the pill legible.
+        // The phase rides the same rotation clock as the artwork layers, so
+        // the overlay freezes with them during page transitions for free.
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val t = readRotation().toFloat()
+            val w = size.width
+            val h = size.height
+            val maxDim = maxOf(w, h)
+            if (!isLightTheme) {
+                val a1 = t * 0.00013369f // ~47s period
+                drawRect(
+                    Brush.radialGradient(
+                        colors = listOf(Color.White.copy(alpha = 0.17f), Color.Transparent),
+                        center = Offset(w * (0.24f + 0.08f * sin(a1)), h * (0.18f + 0.05f * cos(a1 * 0.83f))),
+                        radius = maxDim * 0.55f,
+                    ),
+                )
+                val a2 = t * 0.00016109f // ~39s period
+                drawRect(
+                    Brush.radialGradient(
+                        colors = listOf(Color.White.copy(alpha = 0.10f), Color.Transparent),
+                        center = Offset(w * (0.82f + 0.07f * cos(a2)), h * (0.62f + 0.06f * sin(a2))),
+                        radius = maxDim * 0.50f,
+                    ),
+                )
+                // Diagonal sheen sweeping slowly across the upper half.
+                val sheenX = w * (0.55f + 0.35f * sin(t * 0.00010301f)) // ~61s period
+                drawRect(
+                    Brush.linearGradient(
+                        colors = listOf(Color.Transparent, Color.White.copy(alpha = 0.07f), Color.Transparent),
+                        start = Offset(sheenX - w * 0.35f, 0f),
+                        end = Offset(sheenX + w * 0.35f, h * 0.55f),
+                    ),
+                )
+            }
+            // Legibility shades: gentle at the very top (status bar) and
+            // pooling at the bottom behind the floating pill/mini player.
+            drawRect(
+                Brush.verticalGradient(
+                    colors = listOf(Color.Black.copy(alpha = if (isLightTheme) 0.10f else 0.22f), Color.Transparent),
+                    startY = 0f,
+                    endY = h * 0.18f,
+                ),
+            )
+            drawRect(
+                Brush.verticalGradient(
+                    colors = listOf(Color.Transparent, Color.Black.copy(alpha = if (isLightTheme) 0.12f else 0.20f)),
+                    startY = h * 0.70f,
+                    endY = h,
+                ),
             )
         }
     }

@@ -274,7 +274,7 @@ private class LiquidRenderer : RememberObserver {
         }
 
         val blurRadius = 14f
-        val saturation = 2.5f
+        val saturation = 2.8f
 
         var current = cache
         if (current == null || current.width != scaledW || current.height != scaledH || current.blurRadius != blurRadius) {
@@ -405,7 +405,7 @@ private class ArtworkShaderRenderer : RememberObserver {
                 surface.canvas.clear(0)
                 Paint().use { layer ->
                     if (liquid) {
-                        val matrix = ComposeColorMatrix().apply { setToSaturation(2.5f) }
+                        val matrix = ComposeColorMatrix().apply { setToSaturation(2.8f) }
                         layer.colorFilter = SkiaColorFilter.makeMatrix(SkiaColorMatrix(matrix.values))
                     }
                     if (!liquid) {

@@ -86,7 +86,9 @@ internal val artworkBackgroundShader =
             p = (p-viewport*0.5)/1.3+viewport*0.5;
             half4 color = layers(p, ratios.x, 0.0, crossfade);
             if (crossfade < 1.0) color = over(color, layers(p, ratios.y, 1.0, 1.0-crossfade));
-            color = over(half4(0.0,0.0,0.0,128.0/255.0), color);
+            float fy = clamp(p.y/max(1.0,viewport.y), 0.0, 1.0);
+            float scrim = mix(mix(0.50,0.36,smoothstep(0.0,0.45,fy)), 0.44, smoothstep(0.55,1.0,fy));
+            color = over(half4(0.0,0.0,0.0,scrim), color);
             return over(half4(13.0/255.0),color);
         }
         // Below the seam the artwork is mirrored. The reflection starts identical to the sharp edge, then blurs more
