@@ -65,7 +65,7 @@ fun Modifier.liquidGlass(
     rim: Boolean = true,
     /** True for surfaces inside the registered hazeSource content; false for overlays above it. */
     useBackdrop: Boolean = true,
-    /** Smoked dark-glass tint (navbar tray / separate button) instead of the white frosted tint. */
+    /** Dark-tinted variant (lockscreen preview chips) instead of the clear white veil. */
     dark: Boolean = false,
     /** Fixed optics overrides for large surfaces (sheets) that must stay cheap to render. */
     blurRadiusOverride: Dp? = null,
@@ -75,9 +75,11 @@ fun Modifier.liquidGlass(
     val accent = MaterialTheme.colorScheme.primary
     val tint =
         if (dark) {
-            Color(0xFF05060A).copy(alpha = (0.32f + tintAlpha * 0.5f).coerceIn(0.44f, 0.64f))
+            Color(0xFF05060A).copy(alpha = (0.06f + tintAlpha * 0.30f).coerceIn(0.08f, 0.42f))
         } else {
-            Color.White.copy(alpha = (0.14f + tintAlpha * 0.5f).coerceIn(0.24f, 0.44f))
+            // Clear liquid glass: only a faint veil -- the blurred backdrop and
+            // specular rim carry the glass look, not a milky/smoked tint.
+            Color.White.copy(alpha = (0.03f + tintAlpha * 0.24f).coerceIn(0.05f, 0.36f))
         }
     val glassStyle =
         remember(shape, tint, rim, blurRadiusOverride, depthOverride) {
@@ -127,8 +129,8 @@ fun Modifier.liquidGlass(
     return this
         .background(
             Brush.verticalGradient(
-                0f to Aureon.GlassSurfaceElevated.copy(alpha = 0.52f),
-                1f to Color(0xFF07080D).copy(alpha = 0.60f),
+                0f to Color.White.copy(alpha = 0.18f),
+                1f to Color(0xFF05070C).copy(alpha = 0.30f),
             ),
             shape,
         )

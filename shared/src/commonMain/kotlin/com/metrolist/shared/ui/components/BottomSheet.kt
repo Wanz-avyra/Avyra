@@ -347,7 +347,10 @@ fun BottomSheet(
                 Modifier.fillMaxSize()
                     .graphicsLayer {
                         translationY = (state.expandedBound - state.value).toPx().coerceAtLeast(0f)
-                        alpha = state.progress.coerceIn(0f, 1f)
+                        // Morph mode: keep the backdrop glass present while settled
+                        // collapsed so the mini player sits on real blurred backdrop;
+                        // non-morph sheets keep the progress fade.
+                        alpha = if (morphCollapsedContainer) 1f else state.progress.coerceIn(0f, 1f)
                         val bounds = container?.bounds
                         val style = container?.style
                         shape =
@@ -367,10 +370,10 @@ fun BottomSheet(
                             }
                         clip = true
                     }
-                    // In morph mode the opaque container fill drawn below covers this glass
-                    // layer at every progress value, so capturing a live blur behind it during
-                    // the drag/expand is pure GPU cost with zero visual contribution.
-                    .sheetGlassBackdrop(blurEnabled = !morphCollapsedContainer),
+                    // Morph mode: live blur only while settled collapsed (frosted
+                    // clear mini player). During drag/expand the container fill
+                    // covers this layer, so capturing then is pure GPU cost.
+                    .sheetGlassBackdrop(blurEnabled = !morphCollapsedContainer || !isOpening),
             )
             background()
         },

@@ -237,7 +237,10 @@ fun MiniPlayer(
         onClick = onExpand,
         cornerRadius = cornerRadius,
         elevation = 10.dp,
-        color = if (useSolidBlack) Color(0xFF0A0C12).copy(alpha = 0.86f) else backgroundColor.copy(alpha = 0.84f),
+        // Clear liquid glass: the real surface colour at 66% over the sheet's
+        // blurred backdrop (collapsed state). surfaceContainer at 84% read as a
+        // flat milky grey -- in pureBlack themes it is a near-white token.
+        color = if (useSolidBlack) Color(0xFF0A0C12).copy(alpha = 0.86f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.66f),
         border = BorderStroke(0.5.dp, contentColor.copy(alpha = 0.15f)),
     ) {
         Box(modifier = Modifier.fillMaxSize()) {

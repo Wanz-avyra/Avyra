@@ -339,13 +339,12 @@ private fun <T> FloatingNavigationBar(
                     Modifier
                         .size(FloatingBarHeight)
                         .then(itemModifier(separateItem.key))
-                        // Smoked dark Liquid Glass circle matching the tray, as in the
-                        // reference photo; brightens slightly when it is the selected tab.
+                        // Clear liquid-glass circle matching the tray; brightens
+                        // slightly when it is the selected tab.
                         .clip(FloatingBarShape)
                         .liquidGlass(
                             shape = FloatingBarShape,
-                            tintAlpha = if (selected) 0.7f else 0.5f,
-                            dark = true,
+                            tintAlpha = if (selected) 0.4f else 0.24f,
                         )
                         .clickable(
                             interactionSource = separateInteraction,
@@ -375,7 +374,7 @@ private fun <T> FloatingNavigationBar(
     }
 }
 
-// The pill keeps three layers: the smoked dark-glass tray surface, the glass selection lens and the
+// The pill keeps three layers: the clear liquid-glass tray surface, the glass selection lens and the
 // labelled items. The lens is itself liquid glass with a thin rim: at rest it keeps one fixed size,
 // while a touch or drag swells it past the pill's own bounds, then it settles back without overshoot.
 // The lens layer is deliberately unclipped so the glass capsule can pop out of the bar.
@@ -392,7 +391,7 @@ private fun <T> LiquidGlassNavigationPill(
     val itemBounds = remember { mutableStateMapOf<T, Pair<Float, Float>>() }
     val density = LocalDensity.current
     // The lens is the only glass element in the navbar: real Liquid Glass (Haze regular —
-    // backdrop blur, frosted tint and specular rim) over the smoked dark-glass tray, with the live
+    // backdrop blur, clear veil and specular rim) over the clear tray, with the live
     // reflection layer on top for the drag sheen. The style is remembered/static, so pressing
     // and dragging only update the draw-phase graphicsLayer — no per-frame recomposition, and
     // the reflections still brighten while sliding.
@@ -544,7 +543,7 @@ private fun <T> LiquidGlassNavigationPill(
                 Modifier
                     .matchParentSize()
                     .clip(FloatingBarShape)
-                    .liquidGlass(shape = FloatingBarShape, tintAlpha = 0.55f, dark = true)
+                    .liquidGlass(shape = FloatingBarShape, tintAlpha = 0.22f)
                     .navigationGlassReflection(),
         )
         // Lens layer, deliberately unclipped so the glass capsule can swell smoothly past the pill
@@ -583,7 +582,7 @@ private fun <T> LiquidGlassNavigationPill(
                                 clip = false
                             }.size(width = lensWidth, height = FloatingLensHeight)
                             .clip(FloatingLensShape)
-                            .liquidGlass(shape = FloatingLensShape, tintAlpha = 0.5f),
+                            .liquidGlass(shape = FloatingLensShape, tintAlpha = 0.34f),
                 ) {
                     // Live liquid-glass reflection read in the draw phase only.
                     Box(
