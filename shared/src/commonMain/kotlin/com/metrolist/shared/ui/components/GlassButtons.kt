@@ -28,6 +28,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -187,6 +188,10 @@ fun GlassToggleButton(
     accent: Color = MaterialTheme.colorScheme.primary,
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     interactionSource: MutableInteractionSource? = null,
+    // Optional Material toggle shapes. Callers that need a fixed outline (e.g. round
+    // 40dp icon buttons) pass the same shape for every state so the button does not
+    // morph into a squarer rect when checked/pressed and look clipped.
+    toggleShapes: ToggleButtonShapes? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
     val ownInteractionSource = remember { MutableInteractionSource() }
@@ -194,6 +199,7 @@ fun GlassToggleButton(
     ToggleButton(
         checked = checked,
         onCheckedChange = onCheckedChange,
+        shapes = toggleShapes ?: ToggleButtonDefaults.shapesFor(ToggleButtonDefaults.size),
         modifier =
             modifier
                 .glassPress(interactionSource)

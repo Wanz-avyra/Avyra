@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ButtonColors
@@ -827,6 +828,9 @@ fun PlayerLikeShareButtons(
     onAltShareClick: ((onCopied: () -> Unit) -> Unit)? = null,
 ) {
     val isTv = LocalIsTv.current
+    // Square buttons (width == height) stand alone as full circles; wider buttons
+    // keep the connected segmented-group shape used by the other player groups.
+    val standaloneCircles = buttonWidth == groupHeight
 
     var isCopied by remember { mutableStateOf(false) }
     var copyAttempt by remember { mutableStateOf(0L) }
@@ -882,7 +886,12 @@ fun PlayerLikeShareButtons(
         ButtonGroup(
             overflowIndicator = { menuState -> ButtonGroupDefaults.OverflowIndicator(menuState) },
             expandedRatio = 1f,
-            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+            horizontalArrangement =
+                if (standaloneCircles) {
+                    Arrangement.spacedBy(8.dp)
+                } else {
+                    Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
+                },
             verticalAlignment = Alignment.CenterVertically,
             modifier =
                 Modifier
@@ -892,7 +901,8 @@ fun PlayerLikeShareButtons(
             if (!isTv) {
                 customItem(
                     buttonGroupContent = {
-                        val shareShape = ButtonGroupDefaults.connectedLeadingButtonShape
+                        val shareShape =
+                            if (standaloneCircles) CircleShape else ButtonGroupDefaults.connectedLeadingButtonShape
                         Surface(
                             shape = shareShape,
                             color = Color.Transparent,
@@ -964,14 +974,14 @@ fun PlayerLikeShareButtons(
                     PlayerGroupToggleButton(
                         checked = isLiked,
                         onCheckedChange = { onLikeClick() },
-                        leading = isTv,
+                        leading = isTv || standaloneCircles,
                         trailing = true,
                         height = groupHeight,
                         modifier =
                             Modifier
                                 .width(buttonWidth)
                                 .tvFocusHighlight(
-                                    if (isTv) RoundedCornerShape(50) else ButtonGroupDefaults.connectedTrailingButtonShape,
+                                    if (isTv || standaloneCircles) CircleShape else ButtonGroupDefaults.connectedTrailingButtonShape,
                                     scale = 1f,
                                     color = if (isLiked) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.primary,
                                 ).semantics { contentDescription = likeDesc },

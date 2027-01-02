@@ -62,6 +62,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -2037,29 +2038,28 @@ internal fun PlayerActionRow(
     onAltShareClick: ((onCopied: () -> Unit) -> Unit)? = null,
 ) {
     if (isLyricsVisible) {
-        val colors =
-            if (LocalIsTv.current) {
-                FilledTonalToggleButtonDefaults.colors()
-            } else {
-                // Match the share button these replace while lyrics are visible.
-                FilledTonalToggleButtonDefaults.colors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    checkedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                )
-            }
         val expandDescription = stringResource(Res.string.expand)
         val collapseDescription = stringResource(Res.string.collapse)
         val moreLyricsOptionsDescription = stringResource(Res.string.more_lyrics_options)
         val expandInteractionSource = remember { MutableInteractionSource() }
         val studioInteractionSource = remember { MutableInteractionSource() }
         val menuInteractionSource = remember { MutableInteractionSource() }
+        // Round 40dp buttons with the shape locked in every state: the previous 48x40dp
+        // capsules inherited Material's toggle morph (full -> medium when checked), so
+        // their tops/bottoms rendered as flattened, clipped-off edges.
+        val circleToggleShapes =
+            remember {
+                ToggleButtonShapes(
+                    shape = CircleShape,
+                    pressedShape = CircleShape,
+                    checkedShape = CircleShape,
+                )
+            }
 
         ButtonGroup(
             overflowIndicator = { menuState -> ButtonGroupDefaults.OverflowIndicator(menuState) },
             expandedRatio = 1f,
-            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
             modifier = modifier.height(40.dp).playerControlBlend(),
         ) {
@@ -2068,12 +2068,13 @@ internal fun PlayerActionRow(
                     GlassToggleButton(
                         checked = isLyricsExpanded,
                         onCheckedChange = { onToggleLyricsExpanded() },
+                        shape = CircleShape,
+                        toggleShapes = circleToggleShapes,
                         contentPadding = PaddingValues(0.dp),
                         interactionSource = expandInteractionSource,
                         modifier =
                             Modifier
-                                .animateWidth(expandInteractionSource, 12.dp)
-                                .size(width = 48.dp, height = 40.dp)
+                                .size(40.dp)
                                 .semantics {
                                     contentDescription = if (isLyricsExpanded) collapseDescription else expandDescription
                                 }) {
@@ -2107,12 +2108,13 @@ internal fun PlayerActionRow(
                         onCheckedChange = {
                             com.metrolist.shared.ui.components.lyrics.LyricVideoStudioController.open()
                         },
+                        shape = CircleShape,
+                        toggleShapes = circleToggleShapes,
                         contentPadding = PaddingValues(0.dp),
                         interactionSource = studioInteractionSource,
                         modifier =
                             Modifier
-                                .animateWidth(studioInteractionSource, 12.dp)
-                                .size(width = 48.dp, height = 40.dp)
+                                .size(40.dp)
                                 .semantics { contentDescription = "Studio Video Lirik" }) {
                         Icon(
                             IosTabIcons.Sparkles,
@@ -2138,12 +2140,13 @@ internal fun PlayerActionRow(
                     GlassToggleButton(
                         checked = false,
                         onCheckedChange = { onShowLyricsMenu() },
+                        shape = CircleShape,
+                        toggleShapes = circleToggleShapes,
                         contentPadding = PaddingValues(0.dp),
                         interactionSource = menuInteractionSource,
                         modifier =
                             Modifier
-                                .animateWidth(menuInteractionSource, 12.dp)
-                                .size(width = 48.dp, height = 40.dp)
+                                .size(40.dp)
                                 .semantics { contentDescription = moreLyricsOptionsDescription }
                                 .navigationPopupSource()) {
                         Icon(
@@ -2173,7 +2176,7 @@ internal fun PlayerActionRow(
             onShareClick = onShareClick,
             onAltShareClick = onAltShareClick,
             groupHeight = 40.dp,
-            buttonWidth = 48.dp,
+            buttonWidth = 40.dp,
             iconSize = 20.dp,
             modifier = modifier,
         )
