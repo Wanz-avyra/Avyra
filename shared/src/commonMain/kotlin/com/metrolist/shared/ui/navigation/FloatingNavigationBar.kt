@@ -38,7 +38,6 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -63,7 +62,6 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.components.liquidGlass
 import dev.chrisbanes.haze.HazeState
-import kotlinx.coroutines.launch
 import kotlin.math.abs
 
 val LocalFloatingNavBar = compositionLocalOf { false }
@@ -181,10 +179,10 @@ private fun Modifier.lensGlassReflection(zoomT: () -> Float): Modifier =
         drawRect(
             brush =
                 Brush.verticalGradient(
-                    0f to Color.White.copy(alpha = 0.11f + 0.05f * t),
-                    0.30f to Color.White.copy(alpha = 0.035f),
-                    0.66f to Color.White.copy(alpha = 0.015f),
-                    1f to Color.White.copy(alpha = 0.045f + 0.03f * t),
+                    0f to Color.White.copy(alpha = 0.16f + 0.07f * t),
+                    0.30f to Color.White.copy(alpha = 0.05f),
+                    0.66f to Color.White.copy(alpha = 0.02f),
+                    1f to Color.White.copy(alpha = 0.07f + 0.04f * t),
                 ),
         )
 
@@ -195,8 +193,8 @@ private fun Modifier.lensGlassReflection(zoomT: () -> Float): Modifier =
         drawOval(
             brush =
                 Brush.radialGradient(
-                    0f to Color.White.copy(alpha = 0.24f + 0.10f * t),
-                    0.45f to Color.White.copy(alpha = 0.07f),
+                    0f to Color.White.copy(alpha = 0.34f + 0.12f * t),
+                    0.45f to Color.White.copy(alpha = 0.10f),
                     1f to Color.Transparent,
                     center = glossCenter,
                     radius = maxOf(glossW, glossH) * 0.5f,
@@ -222,8 +220,8 @@ private fun Modifier.lensGlassReflection(zoomT: () -> Float): Modifier =
             )
         }
         // Same slant for both, so they read as one reflection split by the surface.
-        streak(w * 0.02f, 0.20f, 0.13f + 0.08f * t)
-        streak(w * 0.16f, 0.07f, 0.22f + 0.12f * t)
+        streak(w * 0.02f, 0.20f, 0.18f + 0.10f * t)
+        streak(w * 0.16f, 0.07f, 0.32f + 0.16f * t)
 
         // 3. Top rim highlight, fading out at both ends + faint bottom bounce.
         val stroke = 1.dp.toPx()
@@ -231,9 +229,9 @@ private fun Modifier.lensGlassReflection(zoomT: () -> Float): Modifier =
             brush =
                 Brush.horizontalGradient(
                     0f to Color.Transparent,
-                    0.14f to Color.White.copy(alpha = 0.30f + 0.20f * t),
-                    0.50f to Color.White.copy(alpha = 0.44f + 0.22f * t),
-                    0.86f to Color.White.copy(alpha = 0.30f + 0.20f * t),
+                    0.14f to Color.White.copy(alpha = 0.40f + 0.22f * t),
+                    0.50f to Color.White.copy(alpha = 0.58f + 0.24f * t),
+                    0.86f to Color.White.copy(alpha = 0.40f + 0.22f * t),
                     1f to Color.Transparent,
                 ),
             start = Offset(0f, stroke * 0.6f),
@@ -244,9 +242,9 @@ private fun Modifier.lensGlassReflection(zoomT: () -> Float): Modifier =
             brush =
                 Brush.horizontalGradient(
                     0f to Color.Transparent,
-                    0.18f to Color.White.copy(alpha = 0.10f + 0.06f * t),
-                    0.50f to Color.White.copy(alpha = 0.14f + 0.08f * t),
-                    0.82f to Color.White.copy(alpha = 0.10f + 0.06f * t),
+                    0.18f to Color.White.copy(alpha = 0.16f + 0.08f * t),
+                    0.50f to Color.White.copy(alpha = 0.22f + 0.10f * t),
+                    0.82f to Color.White.copy(alpha = 0.16f + 0.08f * t),
                     1f to Color.Transparent,
                 ),
             start = Offset(0f, h - stroke * 0.6f),
@@ -419,24 +417,21 @@ private fun <T> LiquidGlassNavigationPill(
         return maxOf(atRight, atLeft)
     }
 
-    // 120Hz liquid-glass lens with elastic morph:
-    //  - During active drag, `dragLensX` is updated synchronously on the UI thread (ZERO coroutine
-    //    allocations per touch frame) and read strictly inside `graphicsLayer` (pure GPU transform).
-    //  - The visible lens chases that target through `lensFollow`, a draw-phase follower: the lag
-    //    stretches the pill along the direction of travel and relaxes on release (plain holder, so
-    //    still zero recomposition). Springs are under-damped for the bouncy Liquid Glass settle.
-    //  - `lensCenterAnim` is used ONLY for release snap and tap-to-slide spring transitions.
+    // Lens motion model (single-owner, cannot wedge mid-animation):
+    //  - Gesture handlers publish state only (dragLensX while dragging, dragStretch from drag
+    //    velocity); ONE LaunchedEffect below owns every Animatable. Competing launches used to
+    //    cancel each other and leave the pill stuck stretched or off-target.
+    //  - While dragging the lens centre is the finger position (1:1, read in graphicsLayer);
+    //    on release or tap-to-select the 700/0.9 spring glides it to the selected item and the
+    //    1400/0.9 spring relaxes the zoom — both retarget from the current value/velocity.
     //  - `rememberUpdatedState` keeps `pointerInput(Unit)` alive with zero gesture restarts.
-    val scope = rememberCoroutineScope()
     val lensCenterAnim = remember { Animatable(-1f) }
     val lensZoomAnim = remember { Animatable(0f) }
     var dragLensX by remember { mutableFloatStateOf(-1f) }
     var isDragging by remember { mutableStateOf(false) }
     var dragHoverKey by remember { mutableStateOf<T?>(null) }
-    // Draw-phase elastic follower state: [0] = lagging lens centre (px, -1 = unset),
-    // [1] = current stretch amount (0..0.30 of lens width). Plain array on purpose:
-    // mutated/read only inside graphicsLayer + reflection draw, never snapshot state.
-    val lensFollow = remember { floatArrayOf(-1f, 0f) }
+    // Stretch amount (0..0.30 of lens width) derived from drag velocity, smoothed per drag event.
+    var dragStretch by remember { mutableFloatStateOf(0f) }
 
     val latestItems by rememberUpdatedState(items)
     val latestSelectedKey by rememberUpdatedState(selectedKey)
@@ -464,29 +459,22 @@ private fun <T> LiquidGlassNavigationPill(
         }?.key
     }
 
-    // Lens motion (kjmin-dev/xds MotionTokens): center glides on the default spatial spring
-    // (700/0.9), zoom/stretch on the fast spring (1400/0.9) — near-critically damped, no bounce.
-    LaunchedEffect(selectedTargetCentre, isDragging) {
+    // Single owner for lens motion (kjmin-dev/xds MotionTokens: center 700/0.9, zoom 1400/0.9).
+    // Keyed on every input that can move the target — selection, drag state, drag position and
+    // bar width — so a restarted effect always re-drives both animatables to their targets
+    // instead of leaving the pill frozen mid-travel.
+    LaunchedEffect(selectedTargetCentre, isDragging, dragLensX, wrapperWidth) {
         val target = selectedTargetCentre ?: return@LaunchedEffect
-        if (isDragging) return@LaunchedEffect
-        if (lensCenterAnim.value < 0f) {
+        if (isDragging) {
+            dragLensX.takeIf { it >= 0f }?.let { lensCenterAnim.snapTo(clampLens(it)) }
+        } else if (lensCenterAnim.value < 0f) {
             lensCenterAnim.snapTo(target)
         } else if (abs(lensCenterAnim.value - target) > 0.5f) {
-            launch {
-                lensZoomAnim.animateTo(
-                    targetValue = 0.55f,
-                    animationSpec = spring(dampingRatio = 0.9f, stiffness = 1400f),
-                )
-                lensZoomAnim.animateTo(
-                    targetValue = 0f,
-                    animationSpec = spring(dampingRatio = 0.9f, stiffness = 1400f),
-                )
-            }
-            lensCenterAnim.animateTo(
-                targetValue = target,
-                animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
-            )
+            lensCenterAnim.animateTo(target, spring(dampingRatio = 0.9f, stiffness = 700f))
         }
+    }
+    LaunchedEffect(isDragging) {
+        lensZoomAnim.animateTo(if (isDragging) 1f else 0f, spring(dampingRatio = 0.9f, stiffness = 1400f))
     }
 
     Box(
@@ -507,15 +495,7 @@ private fun <T> LiquidGlassNavigationPill(
                             dragLensX = startX
                             val hover = nearestItemKey(startX)
                             if (hover != dragHoverKey) dragHoverKey = hover
-                            scope.launch {
-                                lensCenterAnim.snapTo(startX)
-                            }
-                            scope.launch {
-                                lensZoomAnim.animateTo(
-                                    targetValue = 1f,
-                                    animationSpec = spring(dampingRatio = 0.9f, stiffness = 1400f),
-                                )
-                            }
+                            dragStretch = 0f
                         },
                         onHorizontalDrag = { change, dragAmount ->
                             if (!isDragging) return@detectHorizontalDragGestures
@@ -523,6 +503,11 @@ private fun <T> LiquidGlassNavigationPill(
                             val base = if (dragLensX >= 0f) dragLensX else (latestSelectedCentre ?: 0f)
                             val nextX = clampCurrentLens(base + dragAmount)
                             dragLensX = nextX
+                            val lw = latestLensWidthPx
+                            if (lw > 0f) {
+                                val instant = (abs(dragAmount) / lw).coerceIn(0f, 0.30f)
+                                dragStretch = dragStretch * 0.55f + instant * 0.45f
+                            }
                             val hover = nearestItemKey(nextX)
                             if (hover != dragHoverKey) dragHoverKey = hover
                         },
@@ -530,53 +515,20 @@ private fun <T> LiquidGlassNavigationPill(
                             if (!isDragging) return@detectHorizontalDragGestures
                             val finalX = if (dragLensX >= 0f) dragLensX else (latestSelectedCentre ?: 0f)
                             val targetKey = nearestItemKey(finalX)
-                            val snapCentre =
-                                targetKey?.let { itemBounds[it]?.first }?.let { clampCurrentLens(it) }
-                                    ?: latestSelectedCentre
                             isDragging = false
                             dragHoverKey = null
+                            dragStretch = 0f
+                            dragLensX = -1f
                             if (targetKey != null && targetKey != latestSelectedKey) {
                                 latestOnSelect(targetKey)
-                            }
-                            scope.launch {
-                                lensCenterAnim.snapTo(finalX)
-                                dragLensX = -1f
-                                if (snapCentre != null) {
-                                    lensCenterAnim.animateTo(
-                                        targetValue = snapCentre,
-                                        animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
-                                    )
-                                }
-                            }
-                            scope.launch {
-                                lensZoomAnim.animateTo(
-                                    targetValue = 0f,
-                                    animationSpec = spring(dampingRatio = 0.9f, stiffness = 1400f),
-                                )
                             }
                         },
                         onDragCancel = {
                             if (!isDragging) return@detectHorizontalDragGestures
-                            val finalX = if (dragLensX >= 0f) dragLensX else (latestSelectedCentre ?: 0f)
-                            val snapCentre = latestSelectedCentre
                             isDragging = false
                             dragHoverKey = null
-                            scope.launch {
-                                lensCenterAnim.snapTo(finalX)
-                                dragLensX = -1f
-                                if (snapCentre != null) {
-                                    lensCenterAnim.animateTo(
-                                        targetValue = snapCentre,
-                                        animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
-                                    )
-                                }
-                            }
-                            scope.launch {
-                                lensZoomAnim.animateTo(
-                                    targetValue = 0f,
-                                    animationSpec = spring(dampingRatio = 0.9f, stiffness = 1400f),
-                                )
-                            }
+                            dragStretch = 0f
+                            dragLensX = -1f
                         },
                     )
                 },
@@ -612,20 +564,11 @@ private fun <T> LiquidGlassNavigationPill(
                                         else -> selectedTargetCentre ?: 0f
                                     }
                                 val targetX = clampLens(rawX)
-                                // Elastic follower: the visible lens chases the target with a
-                                // lag, and the lag stretches the pill along the direction of
-                                // travel (iOS Liquid Glass morph), relaxing as it catches up.
-                                if (lensFollow[0] < 0f) lensFollow[0] = targetX
-                                val followX = lensFollow[0] + (targetX - lensFollow[0]) * 0.42f
-                                lensFollow[0] = followX
-                                val currentX = clampLens(followX)
-                                val stretch =
-                                    if (lensWidthPx > 0f) {
-                                        (abs(targetX - followX) / lensWidthPx).coerceIn(0f, 0.30f)
-                                    } else {
-                                        0f
-                                    }
-                                lensFollow[1] = stretch
+                                // Centre comes straight from the finger (drag) or the spring
+                                // animatable (settle) — no draw-phase follower that can lag and
+                                // freeze mid-travel. Stretch is drag-velocity state (above).
+                                val currentX = targetX
+                                val stretch = dragStretch
                                 val z = morphEase(lensZoomAnim.value)
                                 val overshoot = (lensZoomAnim.value - 1f).coerceIn(0f, 0.20f)
                                 val endFill = endCapFill(currentX)
@@ -643,7 +586,7 @@ private fun <T> LiquidGlassNavigationPill(
                         modifier =
                             Modifier
                                 .matchParentSize()
-                                .lensGlassReflection { lensZoomAnim.value + lensFollow[1] * 1.6f },
+                                .lensGlassReflection { lensZoomAnim.value + dragStretch * 1.6f },
                     )
                 }
             }
