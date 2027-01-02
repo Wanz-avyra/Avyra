@@ -7,7 +7,6 @@ package com.metrolist.shared.ui.assistant
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateDpAsState
@@ -174,6 +173,7 @@ import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.ui.components.GlassButton
 import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.IosEasingStandard
 
 /** What Avy is doing right now; drives his expression, mouth, gaze and gestures. */
 enum class AiAssistantPersonaState {
@@ -398,7 +398,7 @@ fun AiAssistantHost(
     val animatedExtraBottom by
         animateDpAsState(
             targetValue = extraBottomOffset,
-            animationSpec = spring(dampingRatio = 0.82f, stiffness = 360f),
+            animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
             label = "aiBubbleOffset",
         )
 
@@ -406,8 +406,8 @@ fun AiAssistantHost(
         // --- Floating Obsidian Liquid Glass × Gold AI Orb -------------------------
         AnimatedVisibility(
             visible = bubbleVisible && !open,
-            enter = fadeIn(tween(220)) + scaleIn(animationSpec = spring(dampingRatio = 0.72f, stiffness = 420f), initialScale = 0.6f),
-            exit = fadeOut(tween(160)) + scaleOut(tween(180), targetScale = 0.6f),
+            enter = fadeIn(tween(200, easing = IosEasingStandard)) + scaleIn(animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f), initialScale = 0.6f),
+            exit = fadeOut(tween(120, easing = IosEasingExit)) + scaleOut(tween(160, easing = IosEasingExit), targetScale = 0.6f),
             modifier =
                 Modifier
                     .align(Alignment.BottomEnd)
@@ -432,17 +432,17 @@ fun AiAssistantHost(
         AnimatedVisibility(
             visible = open,
             enter =
-                fadeIn(tween(240)) +
-                    slideInVertically(tween(380), initialOffsetY = { it / 4 }) +
+                fadeIn(tween(200, easing = IosEasingStandard)) +
+                    slideInVertically(tween(320, easing = IosEasingEnter), initialOffsetY = { it / 4 }) +
                     scaleIn(
-                        animationSpec = spring(dampingRatio = 0.84f, stiffness = 330f),
+                        animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
                         initialScale = 0.94f,
                         transformOrigin = TransformOrigin(1f, 1f),
                     ),
             exit =
-                fadeOut(tween(180)) +
-                    slideOutVertically(tween(240), targetOffsetY = { it / 4 }) +
-                    scaleOut(tween(220), targetScale = 0.95f, transformOrigin = TransformOrigin(1f, 1f)),
+                fadeOut(tween(120, easing = IosEasingExit)) +
+                    slideOutVertically(tween(240, easing = IosEasingExit), targetOffsetY = { it / 4 }) +
+                    scaleOut(tween(200, easing = IosEasingExit), targetScale = 0.95f, transformOrigin = TransformOrigin(1f, 1f)),
             modifier = Modifier.fillMaxSize(),
         ) {
             AiAssistantChatPage(
@@ -555,7 +555,7 @@ private fun AiAssistantBubble(
         orbTransition?.animateFloat(
             initialValue = -floatPx,
             targetValue = floatPx,
-            animationSpec = infiniteRepeatable(tween(2200, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+            animationSpec = infiniteRepeatable(tween(2200, easing = IosEasingStandard), RepeatMode.Reverse),
             label = "aiOrbFloatY",
         )
     val ringDegState =
@@ -569,7 +569,7 @@ private fun AiAssistantBubble(
         orbTransition?.animateFloat(
             initialValue = 1f,
             targetValue = 1.28f,
-            animationSpec = infiniteRepeatable(tween(1900, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+            animationSpec = infiniteRepeatable(tween(1900, easing = IosEasingStandard), RepeatMode.Reverse),
             label = "aiOrbHalo",
         )
     val interactionSource = remember { MutableInteractionSource() }
@@ -577,7 +577,7 @@ private fun AiAssistantBubble(
     val pressScale by
         animateFloatAsState(
             targetValue = if (pressed) 0.9f else 1f,
-            animationSpec = spring(dampingRatio = 0.55f, stiffness = 520f),
+            animationSpec = spring(dampingRatio = 0.9f, stiffness = 1400f),
             label = "aiOrbPress",
         )
     val floatY = floatYState?.value ?: 0f
@@ -1149,7 +1149,7 @@ private fun AiAssistantChatPage(
                         val sendScale by
                             animateFloatAsState(
                                 targetValue = if (canSend) 1f else 0.9f,
-                                animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f),
+                                animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
                                 label = "sendScale",
                             )
                         Box(
@@ -1220,7 +1220,7 @@ private fun AiStatusDot(personaState: AiAssistantPersonaState) {
         transition.animateFloat(
             initialValue = 0.45f,
             targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(750, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+            animationSpec = infiniteRepeatable(tween(750, easing = IosEasingStandard), RepeatMode.Reverse),
             label = "statusDotPulse",
         )
     val color =
@@ -1294,7 +1294,7 @@ private fun AiAssistantHeroEmptyState(
         ringTransition.animateFloat(
             initialValue = 0.95f,
             targetValue = 1.07f,
-            animationSpec = infiniteRepeatable(tween(2_200, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+            animationSpec = infiniteRepeatable(tween(2_200, easing = IosEasingStandard), RepeatMode.Reverse),
             label = "heroGlowPulse",
         )
     Column(
@@ -1456,7 +1456,7 @@ private fun AiAssistantBubbleMessage(
     val enter = remember(index, message.role) { Animatable(0f) }
     LaunchedEffect(Unit) {
         if (index > 0) delay(min(index, 10) * 30L)
-        enter.animateTo(1f, spring(dampingRatio = 0.84f, stiffness = 540f, visibilityThreshold = 0.001f))
+        enter.animateTo(1f, spring(dampingRatio = 0.9f, stiffness = 700f, visibilityThreshold = 0.001f))
     }
     val entryModifier =
         Modifier.graphicsLayer {
@@ -1850,7 +1850,7 @@ private fun AiAssistantQuickPrompts(
             val enter = remember(prompt) { Animatable(0f) }
             LaunchedEffect(prompt) {
                 delay(chipIndex * 50L)
-                enter.animateTo(1f, spring(dampingRatio = 0.82f, stiffness = 480f, visibilityThreshold = 0.001f))
+                enter.animateTo(1f, spring(dampingRatio = 0.9f, stiffness = 700f, visibilityThreshold = 0.001f))
             }
             Box(
                 modifier =
@@ -2844,7 +2844,7 @@ private fun AiRecommendedSongsCardList(
             val pressed by interaction.collectIsPressedAsState()
             val scale by animateFloatAsState(
                 targetValue = if (pressed) 0.975f else 1f,
-                animationSpec = spring(dampingRatio = 0.72f, stiffness = 520f),
+                animationSpec = spring(dampingRatio = 0.9f, stiffness = 1400f),
                 label = "song_card_press",
             )
             val rowShape = RoundedCornerShape(13.dp)

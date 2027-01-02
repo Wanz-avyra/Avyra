@@ -13,7 +13,6 @@ import androidx.compose.ui.graphics.Shape
 import android.os.SystemClock
 import android.widget.Toast
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
@@ -327,7 +326,7 @@ fun MiniPlayer(
     val layoutDirection = LocalLayoutDirection.current
     val dragOffset = remember { mutableStateOf(Offset.Zero) }
     var offsetResetJob by remember { mutableStateOf<Job?>(null) }
-    val animationSpec = remember { spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessLow) }
+    val animationSpec = remember { spring<Float>(dampingRatio = 0.85f, stiffness = 450f) }
 
     fun resetDragOffset() {
         offsetResetJob?.cancel()

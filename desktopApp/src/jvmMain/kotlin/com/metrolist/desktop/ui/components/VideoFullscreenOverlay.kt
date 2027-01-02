@@ -175,7 +175,7 @@ fun VideoFullscreenOverlay(
 
             val animatedQueueWidth by animateDpAsState(
                 targetValue = drawerWidth,
-                animationSpec = spring(dampingRatio = 0.82f, stiffness = 380f),
+                animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
                 label = "queueWidth",
             )
 
@@ -234,20 +234,20 @@ fun VideoFullscreenOverlay(
                         enter =
                             expandHorizontally(
                                 expandFrom = Alignment.End,
-                                animationSpec = spring(dampingRatio = 0.82f, stiffness = 380f),
+                                animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
                             ) +
                                 slideInHorizontally(
                                     initialOffsetX = { it },
-                                    animationSpec = spring(dampingRatio = 0.82f, stiffness = 380f),
+                                    animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
                                 ) + fadeIn(),
                         exit =
                             shrinkHorizontally(
                                 shrinkTowards = Alignment.End,
-                                animationSpec = spring(dampingRatio = 0.88f, stiffness = 450f),
+                                animationSpec = spring(dampingRatio = 0.9f, stiffness = 450f),
                             ) +
                                 slideOutHorizontally(
                                     targetOffsetX = { it },
-                                    animationSpec = spring(dampingRatio = 0.88f, stiffness = 450f),
+                                    animationSpec = spring(dampingRatio = 0.9f, stiffness = 450f),
                                 ) + fadeOut(),
                     ) {
                         DesktopQueueContent(
@@ -438,7 +438,7 @@ private fun VideoPlayerArea(
                         } else {
                             120.dp
                         },
-                    animationSpec = spring(dampingRatio = 0.82f, stiffness = 380f),
+                    animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
                     label = "subtitleBottomPadding",
                 )
                 SubtitleOverlay(

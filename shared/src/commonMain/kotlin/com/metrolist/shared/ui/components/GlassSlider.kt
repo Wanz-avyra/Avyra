@@ -128,16 +128,16 @@ fun GlassSlider(
     fun press() {
         animationScope.launch {
             launch { pressAnim.animateTo(1f, spring(1f, 1000f, 0.001f)) }
-            launch { scaleXAnim.animateTo(1.5f, spring(0.6f, 250f, 0.001f)) }
-            launch { scaleYAnim.animateTo(1.5f, spring(0.7f, 250f, 0.001f)) }
+            launch { scaleXAnim.animateTo(1.5f, spring(0.9f, 700f, 0.001f)) }
+            launch { scaleYAnim.animateTo(1.5f, spring(0.9f, 700f, 0.001f)) }
         }
     }
 
     fun release() {
         animationScope.launch {
             launch { pressAnim.animateTo(0f, spring(1f, 1000f, 0.001f)) }
-            launch { scaleXAnim.animateTo(1f, spring(0.6f, 250f, 0.001f)) }
-            launch { scaleYAnim.animateTo(1f, spring(0.7f, 250f, 0.001f)) }
+            launch { scaleXAnim.animateTo(1f, spring(0.9f, 700f, 0.001f)) }
+            launch { scaleYAnim.animateTo(1f, spring(0.9f, 700f, 0.001f)) }
         }
     }
 

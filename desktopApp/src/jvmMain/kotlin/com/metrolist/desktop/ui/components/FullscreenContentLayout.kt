@@ -157,12 +157,12 @@ fun FullscreenContentLayout(
                 visible = UiState.showLyricsDrawer,
                 enter =
                     expandVertically(
-                        animationSpec = spring(dampingRatio = 0.8f, stiffness = 380f),
-                    ) + fadeIn(spring(dampingRatio = 0.8f, stiffness = 380f)),
+                        animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
+                    ) + fadeIn(spring(dampingRatio = 0.9f, stiffness = 700f)),
                 exit =
                     shrinkVertically(
-                        animationSpec = spring(dampingRatio = 0.88f, stiffness = 450f),
-                    ) + fadeOut(spring(dampingRatio = 0.88f, stiffness = 450f)),
+                        animationSpec = spring(dampingRatio = 0.9f, stiffness = 450f),
+                    ) + fadeOut(spring(dampingRatio = 0.9f, stiffness = 450f)),
             ) {
                 Box(
                     modifier =

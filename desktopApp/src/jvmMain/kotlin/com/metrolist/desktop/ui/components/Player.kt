@@ -258,7 +258,7 @@ fun MetrolistPlayPauseButton(
                 isHovered -> 1.08f
                 else -> 1f
             },
-        animationSpec = spring(dampingRatio = 0.75f),
+        animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
     )
 
     val width by animateDpAsState(if (isWide) 120.dp else 56.dp)
@@ -744,15 +744,15 @@ fun StandardBottomPlayer(
                         Box {
                             val arrowRotation by animateFloatAsState(
                                 targetValue = if (playerMenu.expanded) 180f else 0f,
-                                animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f),
+                                animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
                             )
                             val containerColor by animateColorAsState(
                                 targetValue = if (playerMenu.expanded) colorScheme.primaryContainer else colorScheme.secondaryContainer,
-                                animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f),
+                                animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
                             )
                             val iconColor by animateColorAsState(
                                 targetValue = if (playerMenu.expanded) colorScheme.onPrimaryContainer else colorScheme.onSecondaryContainer,
-                                animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f),
+                                animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
                             )
 
                             Surface(

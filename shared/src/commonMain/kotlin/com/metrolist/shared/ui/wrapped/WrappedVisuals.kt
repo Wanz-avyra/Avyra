@@ -769,13 +769,13 @@ internal fun WrappedShapedArtwork(
                         detectTapGestures(
                             onPress = {
                                 haptics.perform(HapticEvent.PRESS)
-                                scope.launch { squish.animateTo(0.86f, spring(0.6f, Spring.StiffnessHigh)) }
+                                scope.launch { squish.animateTo(0.86f, spring(0.8f, Spring.StiffnessHigh)) }
                                 val released = tryAwaitRelease()
-                                scope.launch { squish.animateTo(1f, spring(0.3f, Spring.StiffnessMedium)) }
+                                scope.launch { squish.animateTo(1f, spring(0.8f, Spring.StiffnessMedium)) }
                                 // A press that turned into a scroll or swipe only springs back.
                                 if (released) {
                                     haptics.perform(HapticEvent.CONFIRM)
-                                    scope.launch { poke.animateTo(poke.targetValue + 120f, spring(0.55f, Spring.StiffnessLow)) }
+                                    scope.launch { poke.animateTo(poke.targetValue + 120f, spring(0.8f, Spring.StiffnessLow)) }
                                 }
                             },
                         )

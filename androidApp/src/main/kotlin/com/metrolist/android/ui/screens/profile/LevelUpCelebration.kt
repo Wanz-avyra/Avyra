@@ -6,10 +6,8 @@
 package com.metrolist.android.ui.screens.profile
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.keyframes
@@ -78,6 +76,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 import com.metrolist.shared.ui.components.GlassButton
 import com.metrolist.shared.ui.icons.IosTabIcons
+import com.metrolist.shared.ui.components.IosEasingStandard
 
 private data class CelebrationParticle(
     val angleRad: Float,
@@ -110,10 +109,10 @@ internal fun LevelUpCelebration(
     val burst = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-        launch { enter.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessLow)) }
+        launch { enter.animateTo(1f, spring(dampingRatio = 0.9f, stiffness = 700f)) }
         // The emblem flips in with a springy overshoot, like a medallion being struck.
-        launch { emblemEnter.animateTo(1f, spring(dampingRatio = 0.42f, stiffness = Spring.StiffnessLow)) }
-        launch { burst.animateTo(1f, tween(durationMillis = 1800, easing = FastOutSlowInEasing)) }
+        launch { emblemEnter.animateTo(1f, spring(dampingRatio = 0.8f, stiffness = 450f)) }
+        launch { burst.animateTo(1f, tween(durationMillis = 1800, easing = IosEasingStandard)) }
         delay(6000)
         onDismiss()
     }
@@ -140,7 +139,7 @@ internal fun LevelUpCelebration(
                 keyframes {
                     durationMillis = 3400
                     -1.3f at 0
-                    2.3f at 1500 with FastOutSlowInEasing
+                    2.3f at 1500 with IosEasingStandard
                     2.3f at 3400
                 },
                 RepeatMode.Restart,
@@ -150,7 +149,7 @@ internal fun LevelUpCelebration(
     val sway by transition.animateFloat(
         initialValue = -2.2f,
         targetValue = 2.2f,
-        animationSpec = infiniteRepeatable(tween(durationMillis = 2600, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        animationSpec = infiniteRepeatable(tween(durationMillis = 2600, easing = IosEasingStandard), RepeatMode.Reverse),
         label = "sway",
     )
     val particles =

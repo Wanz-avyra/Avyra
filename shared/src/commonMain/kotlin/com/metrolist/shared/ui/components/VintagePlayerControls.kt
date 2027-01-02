@@ -8,10 +8,7 @@
 package com.metrolist.shared.ui.components
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -100,24 +97,11 @@ fun VintagePlayerControls(
     val scale = remember { Animatable(1f) }
 
     LaunchedEffect(isPressed) {
-        if (!isPressed) {
-            if (scale.value != 1f) {
-                scale.animateTo(
-                    targetValue = 1.2f,
-                    animationSpec = tween(durationMillis = 100, easing = FastOutSlowInEasing),
-                )
-                scale.animateTo(
-                    targetValue = 1f,
-                    animationSpec =
-                        spring(
-                            dampingRatio = Spring.DampingRatioMediumBouncy,
-                            stiffness = Spring.StiffnessLow,
-                        ),
-                )
-            }
-        } else {
-            scale.animateTo(0.95f)
-        }
+        // iOS press: quick critically-damped scale both ways, no overshoot pop.
+        scale.animateTo(
+            targetValue = if (isPressed) 0.95f else 1f,
+            animationSpec = spring(dampingRatio = 0.9f, stiffness = 1400f),
+        )
     }
 
     val hapticType =

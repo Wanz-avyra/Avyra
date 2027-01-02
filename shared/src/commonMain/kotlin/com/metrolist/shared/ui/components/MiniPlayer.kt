@@ -11,7 +11,6 @@ import com.metrolist.shared.ui.player.artworkMorphMini
 import com.metrolist.shared.ui.player.LocalPlayerArtworkMorph
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -227,8 +226,8 @@ fun MiniPlayer(
                                         targetValue = 0f,
                                         animationSpec =
                                             spring(
-                                                dampingRatio = Spring.DampingRatioMediumBouncy,
-                                                stiffness = Spring.StiffnessLow,
+                                                dampingRatio = 0.85f,
+                                                stiffness = 450f,
                                             ),
                                     ) {
                                         dragOffsetX = value

@@ -10,7 +10,6 @@ package com.metrolist.shared.ui.player
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
@@ -207,6 +206,11 @@ import kotlin.math.max
 import com.metrolist.shared.ui.components.GlassIconButton
 import com.metrolist.shared.ui.icons.IosTabIcons
 import com.metrolist.shared.ui.components.GlassToggleButton
+import com.metrolist.shared.ui.components.IosEasingStandard
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import com.metrolist.shared.ui.components.IosEasingEnter
+import com.metrolist.shared.ui.components.IosEasingExit
 
 // Header, metadata, actions, playback controls, fixed bottom row and outer padding.
 private val TabletPlayerChromeHeight = 574.dp
@@ -303,7 +307,7 @@ internal fun TabletPlayerContent(
             animationSpec =
                 tween(
                     durationMillis = 300,
-                    easing = FastOutSlowInEasing,
+                    easing = IosEasingStandard,
                 ),
             label = "tabletLyricsDrawer",
         )
@@ -728,7 +732,15 @@ internal fun TabletPlayerContent(
                             modifier = Modifier.weight(1f),
                         )
                     }
-                    AnimatedVisibility(visible = showLyricsOffsetEditor) {
+                    AnimatedVisibility(
+                        visible = showLyricsOffsetEditor,
+                        enter =
+                            fadeIn(tween(200, easing = IosEasingStandard)) +
+                                slideInVertically(tween(320, easing = IosEasingEnter)) { it / 4 },
+                        exit =
+                            fadeOut(tween(120, easing = IosEasingExit)) +
+                                slideOutVertically(tween(240, easing = IosEasingExit)) { it / 4 },
+                    ) {
                         LyricsOffsetEditor(
                             offsetMs = uiState.lyricsOffsetMs,
                             onOffsetChange = onLyricsOffsetChange,
@@ -1481,7 +1493,15 @@ internal fun LandscapePlayerContent(
                             }
                         }
                     }
-                    AnimatedVisibility(visible = uiState.isLyricsVisible && showLyricsOffsetEditor) {
+                    AnimatedVisibility(
+                        visible = uiState.isLyricsVisible && showLyricsOffsetEditor,
+                        enter =
+                            fadeIn(tween(200, easing = IosEasingStandard)) +
+                                slideInVertically(tween(320, easing = IosEasingEnter)) { it / 4 },
+                        exit =
+                            fadeOut(tween(120, easing = IosEasingExit)) +
+                                slideOutVertically(tween(240, easing = IosEasingExit)) { it / 4 },
+                    ) {
                         LyricsOffsetEditor(
                             offsetMs = uiState.lyricsOffsetMs,
                             onOffsetChange = onLyricsOffsetChange,

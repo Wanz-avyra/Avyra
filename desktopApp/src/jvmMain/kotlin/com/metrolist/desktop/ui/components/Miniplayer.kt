@@ -933,7 +933,7 @@ private fun PlaybackControls(colorScheme: ColorScheme) {
             } else {
                 1.3f
             },
-        animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f),
+        animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
     )
     val backButtonWeight by animateFloatAsState(
         targetValue =
@@ -944,7 +944,7 @@ private fun PlaybackControls(colorScheme: ColorScheme) {
             } else {
                 0.45f
             },
-        animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f),
+        animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
     )
     val nextButtonWeight by animateFloatAsState(
         targetValue =
@@ -955,7 +955,7 @@ private fun PlaybackControls(colorScheme: ColorScheme) {
             } else {
                 0.45f
             },
-        animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f),
+        animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
     )
 
     Row(

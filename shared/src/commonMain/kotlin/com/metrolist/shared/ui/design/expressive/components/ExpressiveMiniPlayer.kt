@@ -11,7 +11,6 @@ import com.metrolist.shared.ui.player.artworkMorphMini
 import com.metrolist.shared.ui.player.LocalPlayerArtworkMorph
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -200,8 +199,8 @@ fun ExpressiveMiniPlayer(
                                             targetValue = 0f,
                                             animationSpec =
                                                 spring(
-                                                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                                                    stiffness = Spring.StiffnessLow,
+                                                    dampingRatio = 0.85f,
+                                                    stiffness = 450f,
                                                 ),
                                         ) { dragOffsetX = value }
                                     }

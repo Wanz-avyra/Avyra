@@ -15,7 +15,6 @@ import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
@@ -298,6 +297,7 @@ import kotlin.time.TimeSource
 import com.metrolist.shared.ui.components.GlassIconButton
 import com.metrolist.shared.ui.icons.IosTabIcons
 import com.metrolist.shared.ui.components.GlassToggleButton
+import com.metrolist.shared.ui.components.IosEasingStandard
 
 private const val ARTWORK_TRACK_CHANGE_TIMEOUT_MS = 5_000L
 private const val ARTWORK_RESTART_POSITION_DELTA_MS = 1_000L
@@ -2476,7 +2476,7 @@ fun PlayerScreen(
                                                         tween(
                                                             durationMillis = 450,
                                                             delayMillis = if (activeLyricsVisible) 0 else 200,
-                                                            easing = FastOutSlowInEasing,
+                                                            easing = IosEasingStandard,
                                                         ),
                                                     label = "activeLyricsSpace",
                                                 )

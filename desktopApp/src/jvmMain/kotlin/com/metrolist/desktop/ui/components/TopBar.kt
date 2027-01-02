@@ -199,6 +199,9 @@ import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.OsUtil
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.animation.core.tween
+import com.metrolist.shared.ui.components.IosEasingStandard
+import com.metrolist.shared.ui.components.IosEasingExit
 
 val LocalCaptionBarInsets = staticCompositionLocalOf { WindowInsets(0) }
 internal val DesktopTitleBarHeight = 48.dp
@@ -1016,7 +1019,7 @@ fun M3ExpressiveSearchBar(
 
     val animatedWidth by animateDpAsState(
         targetValue = if (isSearchFocused) searchWidth + 36.dp else searchWidth,
-        animationSpec = spring(dampingRatio = 0.75f, stiffness = 350f),
+        animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
     )
 
     val shortcutBadgeText = if (OsUtil.isMac) "⌘K" else "Ctrl+K"
@@ -1307,32 +1310,24 @@ fun ExpressiveDownloadIndicatorPill(
     AnimatedVisibility(
         visible = isVisible,
         enter =
-            fadeIn(animationSpec = spring(stiffness = Spring.StiffnessMediumLow)) +
+            fadeIn(animationSpec = tween(200, easing = IosEasingStandard)) +
                 expandHorizontally(
                     expandFrom = Alignment.End,
-                    animationSpec =
-                        spring(
-                            dampingRatio = Spring.DampingRatioLowBouncy,
-                            stiffness = Spring.StiffnessMediumLow,
-                        ),
+                    animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
                 ) +
                 scaleIn(
                     initialScale = 0.8f,
-                    animationSpec =
-                        spring(
-                            dampingRatio = Spring.DampingRatioMediumBouncy,
-                            stiffness = Spring.StiffnessMediumLow,
-                        ),
+                    animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
                 ),
         exit =
-            fadeOut(animationSpec = spring(stiffness = Spring.StiffnessMediumLow)) +
+            fadeOut(animationSpec = tween(120, easing = IosEasingExit)) +
                 shrinkHorizontally(
                     shrinkTowards = Alignment.End,
-                    animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                    animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
                 ) +
                 scaleOut(
                     targetScale = 0.8f,
-                    animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                    animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
                 ),
     ) {
         Box(modifier = modifier) {

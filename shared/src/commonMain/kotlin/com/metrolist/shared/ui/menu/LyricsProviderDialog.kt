@@ -82,6 +82,14 @@ import com.metrolist.shared.utils.formatDuration
 import org.jetbrains.compose.resources.stringResource
 import com.metrolist.shared.ui.components.GlassIconButton
 import com.metrolist.shared.ui.icons.IosTabIcons
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.core.tween
+import com.metrolist.shared.ui.components.IosEasingStandard
+import com.metrolist.shared.ui.components.IosEasingEnter
+import com.metrolist.shared.ui.components.IosEasingExit
 
 @Composable
 fun LyricsProviderDialog(
@@ -149,7 +157,15 @@ fun LyricsProviderDialog(
                                         }
                                         ExpandButton(group.expanded) { search.toggle(group.provider) }
                                     }
-                                    AnimatedVisibility(group.expanded) {
+                                    AnimatedVisibility(
+                                        visible = group.expanded,
+                                        enter =
+                                            expandVertically(tween(320, easing = IosEasingEnter)) +
+                                                fadeIn(tween(200, easing = IosEasingStandard)),
+                                        exit =
+                                            shrinkVertically(tween(240, easing = IosEasingExit)) +
+                                                fadeOut(tween(140, easing = IosEasingExit)),
+                                    ) {
                                         Column(Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp)) {
                                             val results = group.results.orEmpty()
                                             results.forEachIndexed { resultIndex, result ->

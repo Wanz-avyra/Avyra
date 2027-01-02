@@ -7,7 +7,6 @@ import com.metrolist.shared.ui.components.GlassTextButton
 import com.metrolist.shared.ui.components.GlassIconButton
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.repeatable
@@ -112,6 +111,7 @@ import org.jetbrains.compose.resources.stringResource
 import com.metrolist.shared.ui.components.GlassButton
 import com.metrolist.shared.ui.icons.IosTabIcons
 import com.metrolist.shared.ui.components.obsidianGlassCard
+import com.metrolist.shared.ui.components.IosEasingStandard
 
 enum class OnboardingPage {
     WELCOME,
@@ -429,7 +429,7 @@ private fun OnboardingBottomActions(
                     val active = index == content.step - 1
                     val dotWidth by animateDpAsState(
                         targetValue = if (active) 20.dp else 6.dp,
-                        animationSpec = spring(dampingRatio = 0.7f, stiffness = 500f),
+                        animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
                         label = "onboardingStepDot",
                     )
                     Box(
@@ -495,8 +495,8 @@ private fun WelcomeBackdrop(
     val surface = MaterialTheme.colorScheme.surface
     LaunchedEffect(motionEnabled, paused) {
         if (motionEnabled) {
-            motion.animateTo(0f, tween((9000 * motion.value).toInt(), easing = FastOutSlowInEasing))
-            motion.animateTo(1f, repeatable(2, tween(9000, easing = FastOutSlowInEasing), RepeatMode.Reverse))
+            motion.animateTo(0f, tween((9000 * motion.value).toInt(), easing = IosEasingStandard))
+            motion.animateTo(1f, repeatable(2, tween(9000, easing = IosEasingStandard), RepeatMode.Reverse))
             onFinished()
         }
     }

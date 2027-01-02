@@ -58,6 +58,11 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.mp.KoinPlatform
 import com.metrolist.shared.ui.components.GlassButton
 import com.metrolist.shared.ui.components.GlassTextButton
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
+import com.metrolist.shared.ui.components.IosEasingStandard
+import com.metrolist.shared.ui.components.IosEasingExit
 
 internal fun lyricsSetupLanguage(
     configured: String,
@@ -172,7 +177,11 @@ internal fun AiTranslationSetup(
                         }
                         SetupLanguagePicker(language, languageChoices, enabled = !verifying) { language = it }
                         Text(stringResource(Res.string.ai_setup_verify_description))
-                        AnimatedVisibility(verifying) {
+                        AnimatedVisibility(
+                            visible = verifying,
+                            enter = fadeIn(tween(200, easing = IosEasingStandard)),
+                            exit = fadeOut(tween(120, easing = IosEasingExit)),
+                        ) {
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                 LoadingIndicator()
                                 Text(stringResource(Res.string.ai_setup_verifying))

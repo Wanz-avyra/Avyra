@@ -205,6 +205,13 @@ import com.metrolist.shared.ui.components.GlassButton
 import com.metrolist.shared.ui.components.GlassIconButton
 import com.metrolist.shared.ui.icons.IosTabIcons
 import com.metrolist.shared.ui.components.GlassToggleButton
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.core.spring
+import com.metrolist.shared.ui.components.IosEasingStandard
+import com.metrolist.shared.ui.components.IosEasingExit
 
 enum class StatisticsPeriod {
     WEEK,
@@ -487,6 +494,12 @@ fun StatisticsScreen(
                         val shareLabel = stringResource(Res.string.share)
                         AnimatedVisibility(
                             visible = state.canExportStatistics(),
+                            enter =
+                                scaleIn(spring(dampingRatio = 0.9f, stiffness = 700f), initialScale = 0.7f) +
+                                    fadeIn(tween(200, easing = IosEasingStandard)),
+                            exit =
+                                scaleOut(spring(dampingRatio = 0.9f, stiffness = 700f), targetScale = 0.7f) +
+                                    fadeOut(tween(120, easing = IosEasingExit)),
                             modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = bottomContentPadding + 16.dp),
                         ) {
                             ExtendedFloatingActionButton(

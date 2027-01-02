@@ -10,7 +10,6 @@ package com.metrolist.shared.ui.components.lyrics
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.Easing
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -254,12 +253,12 @@ private fun LyricsBgReveal(
                 launch {
                     alpha.animateTo(
                         targetValue = 0f,
-                        animationSpec = tween(durationMillis = outMs, delayMillis = waitMs, easing = FastOutSlowInEasing),
+                        animationSpec = tween(durationMillis = outMs, delayMillis = waitMs, easing = IosEasingStandard),
                     )
                 }
                 progress.animateTo(
                     targetValue = 0f,
-                    animationSpec = tween(durationMillis = outMs, delayMillis = waitMs, easing = FastOutSlowInEasing),
+                    animationSpec = tween(durationMillis = outMs, delayMillis = waitMs, easing = IosEasingStandard),
                 )
             }
         }
@@ -740,7 +739,7 @@ internal class LineLookState(
     private fun fraction(
         clockMs: Float,
         durationMs: Int,
-    ): Float = FastOutSlowInEasing.transform((clockMs / durationMs.coerceAtLeast(1)).coerceIn(0f, 1f))
+    ): Float = IosEasingStandard.transform((clockMs / durationMs.coerceAtLeast(1)).coerceIn(0f, 1f))
 
     // Reads the clock only while this value moves, so draw blocks that use a settled value do not re-record every frame.
     private fun Segment.mix(

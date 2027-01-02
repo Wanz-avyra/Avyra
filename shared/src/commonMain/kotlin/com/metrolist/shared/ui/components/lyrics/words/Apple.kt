@@ -8,7 +8,6 @@
 package com.metrolist.shared.ui.components.lyrics.words
 
 import androidx.compose.animation.core.Easing
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -478,7 +477,7 @@ internal fun AppleWordAnimation(
                                     tween(
                                         durationMillis = 1000,
                                         delayMillis = (wordRemaining.coerceAtLeast(0f) / playbackSpeed).toInt(),
-                                        easing = FastOutSlowInEasing,
+                                        easing = IosEasingStandard,
                                     ),
                                 )
                             }
@@ -514,7 +513,7 @@ internal fun AppleWordAnimation(
             LaunchedEffect(targetElev) {
                 if (elevAnim.targetValue != targetElev || elevAnim.isRunning) {
                     withLyricsMotion {
-                        elevAnim.animateTo(targetElev, tween(durationMillis = 1000, easing = FastOutSlowInEasing))
+                        elevAnim.animateTo(targetElev, tween(durationMillis = 1000, easing = IosEasingStandard))
                     }
                 }
             }

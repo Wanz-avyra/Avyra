@@ -14,7 +14,6 @@
 package com.metrolist.desktop.ui.layouts
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
@@ -124,6 +123,8 @@ import com.metrolist.shared.ui.navigation.screenForNavigationId
 import org.jetbrains.compose.resources.stringResource
 import java.awt.Cursor
 import kotlin.reflect.KMutableProperty0
+import com.metrolist.shared.ui.components.IosEasingStandard
+import com.metrolist.shared.ui.components.IosEasingExit
 
 data class LayoutState(
     val searchText: String,
@@ -602,21 +603,13 @@ private fun ColumnScope.MainLayoutContent(
                         enter =
                             expandHorizontally(
                                 expandFrom = Alignment.End,
-                                animationSpec =
-                                    spring(
-                                        dampingRatio = Spring.DampingRatioNoBouncy,
-                                        stiffness = Spring.StiffnessMediumLow,
-                                    ),
-                            ) + fadeIn(animationSpec = tween(200)),
+                                animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
+                            ) + fadeIn(animationSpec = tween(200, easing = IosEasingStandard)),
                         exit =
                             shrinkHorizontally(
                                 shrinkTowards = Alignment.End,
-                                animationSpec =
-                                    spring(
-                                        dampingRatio = Spring.DampingRatioNoBouncy,
-                                        stiffness = Spring.StiffnessMedium,
-                                    ),
-                            ) + fadeOut(animationSpec = tween(150)),
+                                animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
+                            ) + fadeOut(animationSpec = tween(120, easing = IosEasingExit)),
                     ) {
                         Row(modifier = Modifier.fillMaxHeight()) {
                             PaneResizeHandle(
@@ -636,21 +629,13 @@ private fun ColumnScope.MainLayoutContent(
                         enter =
                             expandHorizontally(
                                 expandFrom = Alignment.End,
-                                animationSpec =
-                                    spring(
-                                        dampingRatio = Spring.DampingRatioNoBouncy,
-                                        stiffness = Spring.StiffnessMediumLow,
-                                    ),
-                            ) + fadeIn(animationSpec = tween(200)),
+                                animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
+                            ) + fadeIn(animationSpec = tween(200, easing = IosEasingStandard)),
                         exit =
                             shrinkHorizontally(
                                 shrinkTowards = Alignment.End,
-                                animationSpec =
-                                    spring(
-                                        dampingRatio = Spring.DampingRatioNoBouncy,
-                                        stiffness = Spring.StiffnessMedium,
-                                    ),
-                            ) + fadeOut(animationSpec = tween(150)),
+                                animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
+                            ) + fadeOut(animationSpec = tween(120, easing = IosEasingExit)),
                     ) {
                         Row(modifier = Modifier.fillMaxHeight()) {
                             PaneResizeHandle(

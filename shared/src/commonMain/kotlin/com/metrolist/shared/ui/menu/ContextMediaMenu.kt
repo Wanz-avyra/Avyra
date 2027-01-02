@@ -345,13 +345,13 @@ fun CursorDropdownMenu(
         transition.AnimatedVisibility(
             visible = { it },
             enter =
-                fadeIn(animationSpec = spring(dampingRatio = 0.7f, stiffness = 500f)) +
-                    scaleIn(initialScale = 0.85f, animationSpec = spring(dampingRatio = 0.7f, stiffness = 500f)) +
-                    expandVertically(expandFrom = Alignment.Top, animationSpec = spring(dampingRatio = 0.7f, stiffness = 500f)),
+                fadeIn(animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f)) +
+                    scaleIn(initialScale = 0.85f, animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f)) +
+                    expandVertically(expandFrom = Alignment.Top, animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f)),
             exit =
-                fadeOut(animationSpec = spring(dampingRatio = 0.8f, stiffness = 600f)) +
-                    scaleOut(targetScale = 0.85f, animationSpec = spring(dampingRatio = 0.8f, stiffness = 600f)) +
-                    shrinkVertically(shrinkTowards = Alignment.Top, animationSpec = spring(dampingRatio = 0.8f, stiffness = 600f)),
+                fadeOut(animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f)) +
+                    scaleOut(targetScale = 0.85f, animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f)) +
+                    shrinkVertically(shrinkTowards = Alignment.Top, animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f)),
         ) {
             Surface(
                 shape = ComponentShapes.MenuExteriorShape,

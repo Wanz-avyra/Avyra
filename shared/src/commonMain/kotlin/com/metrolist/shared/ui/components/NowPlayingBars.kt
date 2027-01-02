@@ -1,7 +1,6 @@
 package com.metrolist.shared.ui.components
 
 import androidx.compose.animation.core.Easing
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.infiniteRepeatable
@@ -78,8 +77,8 @@ fun NowPlayingBars(
         val gap = (totalW - barW * 3f) / 4f
         val radius = CornerRadius(barW / 2f, barW / 2f)
 
-        val h1 = height(0.45f, 1f, 400f, FastOutSlowInEasing) * totalH
-        val h2 = height(1f, 0.3f, 500f, FastOutSlowInEasing) * totalH
+        val h1 = height(0.45f, 1f, 400f, IosEasingStandard) * totalH
+        val h2 = height(1f, 0.3f, 500f, IosEasingStandard) * totalH
         val h3 = height(0.7f, 1f, 350f, LinearEasing) * totalH
 
         drawRoundRect(
