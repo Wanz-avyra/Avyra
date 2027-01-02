@@ -11,9 +11,10 @@ import android.graphics.Bitmap
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
-import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -39,6 +40,8 @@ import com.metrolist.android.extensions.findActivity
 import com.metrolist.android.utils.isAndroidTv
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
+import com.metrolist.shared.ui.components.IosFadeIndication
+import com.metrolist.shared.ui.components.IosMotionScheme
 import com.metrolist.shared.ui.components.FocusOutlineProvider
 import com.metrolist.shared.ui.haptics.MetrolistHapticsProvider
 import com.metrolist.shared.ui.theme.DefaultThemeColor
@@ -160,7 +163,7 @@ fun MetrolistTheme(
             }
         }
 
-    val motionScheme = remember { MotionScheme.expressive() }
+    val motionScheme = remember { IosMotionScheme }
     val animatedColorScheme = animateColorScheme(colorScheme, motionScheme)
     val background = colorScheme.surface.toArgb()
     DisposableEffect(context, background) {
@@ -179,7 +182,13 @@ fun MetrolistTheme(
             shapes = MetrolistShapes,
             motionScheme = motionScheme,
         ) {
-            CompositionLocalProvider(LocalIsTv provides isTv) {
+            CompositionLocalProvider(
+                LocalIsTv provides isTv,
+                // iOS-style feedback everywhere: soft press fade instead of the Material ripple,
+                // and no Android overscroll glow (stretch overscroll re-renders lists per frame).
+                LocalIndication provides IosFadeIndication,
+                LocalOverscrollFactory provides null,
+            ) {
                 MetrolistHapticsProvider {
                     FocusOutlineProvider(enabled = isTv, content = content)
                 }
