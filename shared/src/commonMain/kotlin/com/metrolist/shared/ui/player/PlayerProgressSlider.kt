@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -154,11 +155,15 @@ internal fun PlayerProgressSlider(
         renderedPosition = { displayedPositionState.value },
     )
     val hapticManager = rememberMetrolistHaptics()
-    val displayedSecond =
-        when {
-            isDraggingSlider -> (sliderValue.toDouble() * duration).toLong() / 1_000L
-            pendingSeek != null -> pendingSeek!!.targetMs / 1_000L
-            else -> currentSecond
+    val displayedSecond by
+        remember(duration, songId, isLive) {
+            derivedStateOf {
+                when {
+                    isDraggingSlider -> (sliderValue.toDouble() * duration).toLong() / 1_000L
+                    pendingSeek != null -> pendingSeek!!.targetMs / 1_000L
+                    else -> currentSecond
+                }
+            }
         }
     val elapsedText = remember(displayedSecond) { formatDuration(displayedSecond * 1_000L) }
     val durationText = remember(duration) { formatDuration(duration) }

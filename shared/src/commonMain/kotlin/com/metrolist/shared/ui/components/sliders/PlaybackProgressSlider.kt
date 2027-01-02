@@ -35,6 +35,8 @@ import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -42,9 +44,12 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
@@ -56,6 +61,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.settings.Settings
@@ -100,13 +106,20 @@ fun PlaybackProgressSlider(
             }
         }
     val sliderState = rememberSliderState(value = initialValue)
+    // Zero-slop overlay gesture (iosPlain below) owns the thumb while touching; the
+    // provider sync must stay out of its way exactly like it does for Material drags.
+    var gestureActive by remember { mutableStateOf(false) }
+    val latestEnabled by rememberUpdatedState(enabled)
+    val latestOnValueChange by rememberUpdatedState(onValueChange)
+    val latestOnValueChangeFinished by rememberUpdatedState(onValueChangeFinished)
+    val latestRtl by rememberUpdatedState(LocalLayoutDirection.current == LayoutDirection.Rtl)
     LaunchedEffect(sliderState) {
         snapshotFlow { latestValueProvider?.invoke() ?: latestValue }.collect { position ->
             // iOS scrubber: while the finger owns the thumb, the gesture writes
             // sliderState directly -- writing the provider value over it here
             // would fight the drag and make the thumb lag behind the finger.
             // Sync resumes on release (and lands on the pending seek target).
-            if (iosPlain && (sliderDragging || sliderPressed)) return@collect
+            if (iosPlain && (sliderDragging || sliderPressed || gestureActive)) return@collect
             sliderState.value = position.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
         }
     }
@@ -151,8 +164,8 @@ fun PlaybackProgressSlider(
     if (iosPlain) {
         // Responds the instant the finger lands (pressed), not after touch slop.
         val thumbScale by animateFloatAsState(
-            targetValue = if (sliderDragging || sliderPressed) 1.45f else 1f,
-            animationSpec = if (animate) spring(dampingRatio = 0.9f, stiffness = 700f) else snap(),
+            targetValue = if (sliderDragging || sliderPressed || gestureActive) 1.45f else 1f,
+            animationSpec = if (animate) spring(dampingRatio = 0.9f, stiffness = 1200f, visibilityThreshold = 0.01f) else snap(),
             label = "iosThumbScale",
         )
         val activeColor = if (enabled) colors.activeTrackColor else colors.disabledActiveTrackColor
@@ -164,6 +177,48 @@ fun PlaybackProgressSlider(
                     .retainPlaybackKeyFocus()
                     .fillMaxWidth()
                     .height(48.dp)
+                    .pointerInput(Unit) {
+                        awaitPointerEventScope {
+                            while (true) {
+                                val downEvent = awaitPointerEvent(PointerEventPass.Initial)
+                                val downChange = downEvent.changes.firstOrNull() ?: continue
+                                if (downEvent.type != PointerEventType.Press || !downChange.pressed) continue
+                                if (!latestEnabled) continue
+                                val widthPx = size.width.toFloat()
+                                if (widthPx <= 0f) continue
+                                fun fraction(x: Float): Float =
+                                    (if (latestRtl) 1f - x / widthPx else x / widthPx).coerceIn(0f, 1f)
+                                val pointerId = downChange.id
+                                gestureActive = true
+                                var finished = false
+                                try {
+                                    val initial = fraction(downChange.position.x)
+                                    downChange.consume()
+                                    sliderState.value = initial
+                                    latestOnValueChange(initial)
+                                    while (true) {
+                                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                                        val change = event.changes.firstOrNull { it.id == pointerId } ?: continue
+                                        if (!change.pressed) {
+                                            change.consume()
+                                            break
+                                        }
+                                        val next = fraction(change.position.x)
+                                        change.consume()
+                                        if (next != sliderState.value) {
+                                            sliderState.value = next
+                                            latestOnValueChange(next)
+                                        }
+                                    }
+                                    finished = true
+                                    latestOnValueChangeFinished()
+                                } finally {
+                                    gestureActive = false
+                                    if (!finished) latestOnValueChangeFinished()
+                                }
+                            }
+                        }
+                    }
                     .then(if (isTv && focused) Modifier.border(3.dp, focusColor, RoundedCornerShape(8.dp)) else Modifier),
             enabled = enabled,
             onValueChange = onValueChange,
@@ -174,9 +229,12 @@ fun PlaybackProgressSlider(
                 if (showThumb) {
                     Box(
                         Modifier
-                            .size(12.dp * thumbScale)
-                            .shadow(3.dp, CircleShape)
-                            .clip(CircleShape)
+                            .size(12.dp)
+                            .graphicsLayer {
+                                val s = thumbScale
+                                scaleX = s
+                                scaleY = s
+                            }.clip(CircleShape)
                             .background(if (enabled) colors.thumbColor else colors.disabledThumbColor),
                     )
                 } else {
