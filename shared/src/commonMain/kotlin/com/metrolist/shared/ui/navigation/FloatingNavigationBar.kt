@@ -686,40 +686,6 @@ private fun <T> LiquidGlassNavigationPill(
             // it returns as soon as a pill tab is tapped or the pill is dragged again.
             val selectedInPill = isDragging || selectedKey == null || items.any { it.key == selectedKey }
             if (lensWidth > 0.dp && selectedInPill && (dragLensX >= 0f || lensCenterAnim.value >= 0f || selectedTargetCentre != null)) {
-                // Outer glass shell (photo): a larger capsule outline offset down-right
-                // behind the lens, fading in while pressed/dragging — its dark fill reads
-                // as the lifted lens's soft shadow and its rim as the glass thickness.
-                Box(
-                    modifier =
-                        Modifier
-                            .align(Alignment.CenterStart)
-                            .graphicsLayer {
-                                val rawX =
-                                    when {
-                                        lensCenterAnim.value >= 0f && (isDragging || dragLensX < 0f) -> lensCenterAnim.value
-                                        dragLensX >= 0f -> dragLensX
-                                        lensCenterAnim.value >= 0f -> lensCenterAnim.value
-                                        else -> selectedTargetCentre ?: 0f
-                                    }
-                                val minCentre = insetPx + horizontalPaddingPx + lensWidthPx / 2f
-                                val maxCentre =
-                                    maxOf(wrapperWidth - insetPx - horizontalPaddingPx - lensWidthPx / 2f, minCentre)
-                                val loosePx = with(density) { 30.dp.toPx() }
-                                val currentX = rawX.coerceIn(minCentre - loosePx, maxCentre + loosePx)
-                                val echoT = morphEase(pressMorphAnim.value)
-                                val endPop = 1f + (EndCapScale - 1f) * endCapFill(currentX)
-                                val echoScale = (pressScaleAnim.value * endPop * 1.12f).coerceAtMost(1.55f)
-                                alpha = echoT
-                                scaleX = echoScale
-                                scaleY = echoScale
-                                translationX = currentX - lensWidthPx / 2f + with(density) { 3.dp.toPx() }
-                                translationY = with(density) { 4.dp.toPx() }
-                                clip = false
-                            }.size(width = lensWidth, height = FloatingLensHeight)
-                            .clip(FloatingLensShape)
-                            .background(Color.Black.copy(alpha = 0.18f))
-                            .border(1.dp, Color.White.copy(alpha = 0.38f), FloatingLensShape),
-                )
                 Box(
                     modifier =
                         Modifier
@@ -774,7 +740,7 @@ private fun <T> LiquidGlassNavigationPill(
                         modifier =
                             Modifier
                                 .matchParentSize()
-                                .graphicsLayer { alpha = 0.20f * morphEase(pressMorphAnim.value) }
+                                .graphicsLayer { alpha = 0.14f * morphEase(pressMorphAnim.value) }
                                 .clip(FloatingLensShape)
                                 .background(Color.White),
                     )
