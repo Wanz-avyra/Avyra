@@ -211,6 +211,7 @@ fun GlassToggleButton(
 ) {
     val ownInteractionSource = remember { MutableInteractionSource() }
     val interactionSource = interactionSource ?: ownInteractionSource
+    val toggleGlassShape = if (shape == CircleShape) RoundedCornerShape(50) else shape
     // See GlassButton: no invisible 48dp touch-target inset around the visual surface.
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
         ToggleButton(
@@ -220,8 +221,8 @@ fun GlassToggleButton(
         modifier =
             modifier
                 .glassPress(interactionSource)
-                .liquidGlassButton(shape = shape, surface = Color.White.copy(alpha = if (checked) 0.16f else 0.10f), tintAlpha = if (checked) 0.55f else 0.3f)
-                .border(BorderStroke(1.dp, if (checked) accent.copy(alpha = 0.58f) else Color.White.copy(alpha = 0.22f)), shape),
+                .liquidGlassButton(shape = toggleGlassShape, surface = Color.White.copy(alpha = if (checked) 0.16f else 0.10f), tintAlpha = if (checked) 0.55f else 0.3f)
+                .border(BorderStroke(1.dp, if (checked) accent.copy(alpha = 0.58f) else Color.White.copy(alpha = 0.22f)), toggleGlassShape),
         enabled = enabled,
         colors =
             ToggleButtonDefaults.colors(
@@ -248,13 +249,14 @@ fun GlassChip(
     label: @Composable () -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
+    val chipShape = if (shape == CircleShape) RoundedCornerShape(50) else shape
     Row(
         modifier =
             modifier
                 .heightIn(min = 44.dp)
                 .glassPress(interactionSource)
-                .liquidGlassButton(shape = shape, surface = Color.White.copy(alpha = if (selected) 0.16f else 0.10f), tintAlpha = if (selected) 0.55f else 0.3f)
-                .border(BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.58f) else Color.White.copy(alpha = 0.22f)), shape)
+                .liquidGlassButton(shape = chipShape, surface = Color.White.copy(alpha = if (selected) 0.16f else 0.10f), tintAlpha = if (selected) 0.55f else 0.3f)
+                .border(BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.58f) else Color.White.copy(alpha = 0.22f)), chipShape)
                 .clickable(interactionSource = interactionSource, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
                 .semantics { this.selected = selected }
                 .padding(horizontal = 16.dp, vertical = 10.dp),

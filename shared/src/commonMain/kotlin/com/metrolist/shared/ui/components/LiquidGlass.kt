@@ -436,8 +436,11 @@ fun Modifier.liquidGlassButton(
     useLens: Boolean = false,
 ): Modifier {
     val backdrop = LocalLiquidBackdrop.current
+    // One normalized shape for every layer: CircleShape on a wide pill is an ellipse,
+    // while the glass layers use the stadium — mixing them draws a second offset
+    // outline. Normalizing here fixes the backdrop path and the fallback alike.
+    val glassShape = (shape as? CornerBasedShape) ?: RoundedCornerShape(50)
     if (backdrop != null && !LocalNavigationBusy.current) {
-        val glassShape = (shape as? CornerBasedShape) ?: RoundedCornerShape(50)
         return this.drawBackdrop(
             backdrop = backdrop,
             shape = { glassShape },
@@ -447,8 +450,11 @@ fun Modifier.liquidGlassButton(
                 blur(10f.dp.toPx())
                 if (useLens) lens(12f.dp.toPx(), 24f.dp.toPx())
             },
+            // No default drop shadow: Kyant's draws a second pill offset 4dp behind
+            // every control — the "doubled button" ghost. The rim highlight stays.
+            shadow = null,
             onDrawSurface = { drawRect(surface) },
         )
     }
-    return this.liquidGlass(shape = shape, tintAlpha = tintAlpha, rim = false, depthOverride = 0f)
+    return this.liquidGlass(shape = glassShape, tintAlpha = tintAlpha, rim = false, depthOverride = 0f)
 }
