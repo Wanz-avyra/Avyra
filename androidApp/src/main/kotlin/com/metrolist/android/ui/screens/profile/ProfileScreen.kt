@@ -39,7 +39,6 @@ import com.metrolist.shared.ui.components.liquidGlass
 import com.metrolist.shared.ui.components.liquidGlassButton
 import com.metrolist.shared.ui.components.GlassButton
 import com.metrolist.shared.ui.components.GlassTextButton
-import com.metrolist.shared.ui.icons.MetrolistIconsBrand
 import java.io.File
 import java.io.FileOutputStream
 import androidx.compose.foundation.clickable
@@ -93,6 +92,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
@@ -595,28 +595,72 @@ fun ProfileScreen(
             }
             item(key = "donate") {
                 ScrollReveal {
+                    // Donate CTA rebuilt in the profile's iOS grouped language:
+                    // liquid-glass card with a pink accent hairline, a filled
+                    // squircle heart tile, title + supporting subtitle, and the
+                    // same circled chevron as every other profile row. (Was a
+                    // peach-gradient banner with a coffee icon -- off-system.)
                     val shape = RoundedCornerShape(14.dp)
-                    val donateText = Color(0xFF3D2018)
-                    Row(
-                        modifier = Modifier.fillMaxWidth().clip(shape)
-                            .background(Brush.linearGradient(listOf(Color(0xFFFFE3B4), Color(0xFFF9AD86))), shape)
-                            .border(1.dp, Color.White.copy(alpha = 0.40f), shape)
-                            .clickable {
-                                context.startActivitySafely(Intent(Intent.ACTION_VIEW, Uri.parse("https://trakteer.id/avyra")))
-                            }
-                            .padding(horizontal = 18.dp, vertical = 17.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                    val donateLabel = stringResource(Res.string.profile_donate)
+                    val heartAccent = Color(0xFFFF375F)
+                    Surface(
+                        modifier = Modifier.fillMaxWidth().liquidGlassButton(shape = shape, surface = Color.White.copy(alpha = 0.13f), tintAlpha = 0.5f, useLens = false),
+                        shape = shape,
+                        color = Color.Transparent,
                     ) {
-                        Box(
-                            modifier = Modifier.size(44.dp).background(Color.White.copy(alpha = 0.32f), RoundedCornerShape(15.dp))
-                                .border(1.dp, Color.White.copy(alpha = 0.50f), RoundedCornerShape(15.dp)),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(MetrolistIconsBrand.BuyMeACoffee, null, tint = donateText, modifier = Modifier.size(25.dp))
+                        Box {
+                            Box(
+                                Modifier.fillMaxWidth().height(2.dp).background(
+                                    Brush.horizontalGradient(listOf(heartAccent.copy(alpha = 0.65f), heartAccent.copy(alpha = 0.25f), Color.Transparent)),
+                                ),
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth()
+                                    .clickable(onClickLabel = donateLabel, role = Role.Button) {
+                                        context.startActivitySafely(Intent(Intent.ACTION_VIEW, Uri.parse("https://trakteer.id/avyra")))
+                                    }
+                                    .padding(horizontal = 18.dp, vertical = 15.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Box(
+                                    modifier = Modifier.size(42.dp).clip(RoundedCornerShape(14.dp))
+                                        .background(Brush.verticalGradient(listOf(Color(0xFFFF6482), heartAccent))),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(IosTabIcons.HeartFill, null, tint = Color.White, modifier = Modifier.size(23.dp))
+                                }
+                                Spacer(Modifier.width(16.dp))
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                                ) {
+                                    Text(
+                                        text = donateLabel,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                    Text(
+                                        text = stringResource(Res.string.profile_donate_subtitle),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                Box(
+                                    modifier = Modifier.size(30.dp).clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.30f), CircleShape),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        imageVector = IosTabIcons.ChevronRight,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(17.dp),
+                                    )
+                                }
+                            }
                         }
-                        Spacer(Modifier.width(14.dp))
-                        Text(stringResource(Res.string.profile_donate), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = donateText, modifier = Modifier.weight(1f))
-                        Icon(IosTabIcons.ChevronRight, null, tint = donateText, modifier = Modifier.size(22.dp))
                     }
                 }
             }

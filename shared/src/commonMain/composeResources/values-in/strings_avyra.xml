@@ -71,6 +71,7 @@
     <string name="sound_sheet_space_of_style">%1$d%% dari gaya</string>
     <string name="sound_sheet_shape">Bentuk suara</string>
     <string name="profile_donate">Dukung Developer</string>
+    <string name="profile_donate_subtitle">Bantu Avyra tetap gratis — via Trakteer</string>
     <string name="lock_screen_solid_card">Kartu lagu hitam solid</string>
     <string name="lock_screen_solid_card_description">Tampilkan kartu pemutar di layar kunci dengan warna hitam solid, bukan kartu kaca artwork</string>
     <string name="lock_screen_style_title">Gaya layar kunci</string>

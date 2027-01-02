@@ -71,6 +71,7 @@
     <string name="sound_sheet_space_of_style">%1$d%% of style</string>
     <string name="sound_sheet_shape">Sound shape</string>
     <string name="profile_donate">Support the Developer</string>
+    <string name="profile_donate_subtitle">Help keep Avyra free — via Trakteer</string>
     <string name="lock_screen_solid_card">Solid black song card</string>
     <string name="lock_screen_solid_card_description">Show the lock screen player card in solid black instead of the glass artwork card</string>
     <string name="lock_screen_style_title">Lock screen style</string>
