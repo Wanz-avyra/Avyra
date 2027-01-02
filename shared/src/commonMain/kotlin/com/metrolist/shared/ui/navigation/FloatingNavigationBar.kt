@@ -249,7 +249,7 @@ private fun Modifier.lensGlassReflection(zoomT: () -> Float): Modifier =
                 Brush.horizontalGradient(
                     0f to Color.Transparent,
                     0.18f to Color.White.copy(alpha = 0.16f + 0.08f * t),
-                    0.50f to Color.White.copy(alpha = 0.22f + 0.10f * t),
+                    0.50f to Color.White.copy(alpha = 0.22f + 0.22f * t),
                     0.82f to Color.White.copy(alpha = 0.16f + 0.08f * t),
                     1f to Color.Transparent,
                 ),
@@ -576,10 +576,15 @@ private fun <T> LiquidGlassNavigationPill(
                                     PointerEventType.Press -> {
                                         isPressed = true
                                         pressX = change.position.x
+                                        val hover = nearestItemKey(change.position.x)
+                                        if (hover != dragHoverKey) dragHoverKey = hover
                                     }
                                     PointerEventType.Release,
                                     PointerEventType.Move -> {
-                                        if (!change.pressed && isPressed) isPressed = false
+                                        if (!change.pressed && isPressed) {
+                                            isPressed = false
+                                            if (!isDragging) dragHoverKey = null
+                                        }
                                     }
                                     else -> {}
                                 }
@@ -670,6 +675,40 @@ private fun <T> LiquidGlassNavigationPill(
             // it returns as soon as a pill tab is tapped or the pill is dragged again.
             val selectedInPill = isDragging || selectedKey == null || items.any { it.key == selectedKey }
             if (lensWidth > 0.dp && selectedInPill && (dragLensX >= 0f || lensCenterAnim.value >= 0f || selectedTargetCentre != null)) {
+                // Outer glass shell (photo): a larger capsule outline offset down-right
+                // behind the lens, fading in while pressed/dragging — its dark fill reads
+                // as the lifted lens's soft shadow and its rim as the glass thickness.
+                Box(
+                    modifier =
+                        Modifier
+                            .align(Alignment.CenterStart)
+                            .graphicsLayer {
+                                val rawX =
+                                    when {
+                                        lensCenterAnim.value >= 0f && (isDragging || dragLensX < 0f) -> lensCenterAnim.value
+                                        dragLensX >= 0f -> dragLensX
+                                        lensCenterAnim.value >= 0f -> lensCenterAnim.value
+                                        else -> selectedTargetCentre ?: 0f
+                                    }
+                                val minCentre = insetPx + horizontalPaddingPx + lensWidthPx / 2f
+                                val maxCentre =
+                                    maxOf(wrapperWidth - insetPx - horizontalPaddingPx - lensWidthPx / 2f, minCentre)
+                                val loosePx = with(density) { 30.dp.toPx() }
+                                val currentX = rawX.coerceIn(minCentre - loosePx, maxCentre + loosePx)
+                                val echoT = morphEase(pressMorphAnim.value)
+                                val endPop = 1f + (EndCapScale - 1f) * endCapFill(currentX)
+                                val echoScale = (pressScaleAnim.value * endPop * 1.12f).coerceAtMost(1.55f)
+                                alpha = echoT
+                                scaleX = echoScale
+                                scaleY = echoScale
+                                translationX = currentX - lensWidthPx / 2f + with(density) { 3.dp.toPx() }
+                                translationY = with(density) { 4.dp.toPx() }
+                                clip = false
+                            }.size(width = lensWidth, height = FloatingLensHeight)
+                            .clip(FloatingLensShape)
+                            .background(Color.Black.copy(alpha = 0.18f))
+                            .border(1.dp, Color.White.copy(alpha = 0.38f), FloatingLensShape),
+                )
                 Box(
                     modifier =
                         Modifier
@@ -708,6 +747,16 @@ private fun <T> LiquidGlassNavigationPill(
                             .clip(FloatingLensShape)
                             .liquidGlass(shape = FloatingLensShape, tintAlpha = 0.34f),
                 ) {
+                    // Frosted fill that strengthens while pressed/dragging (photo: the
+                    // lens interior turns milky over the tray). Alpha only, no extra blur.
+                    Box(
+                        modifier =
+                            Modifier
+                                .matchParentSize()
+                                .graphicsLayer { alpha = 0.20f * morphEase(pressMorphAnim.value) }
+                                .clip(FloatingLensShape)
+                                .background(Color.White),
+                    )
                     // Live liquid-glass reflection read in the draw phase only.
                     Box(
                         modifier =
@@ -735,7 +784,7 @@ private fun <T> LiquidGlassNavigationPill(
                     onClick = { onSelect(item.key) },
                     magnify = {
                         if (isItemHighlighted) {
-                            1f + 0.08f * morphEase(lensZoomAnim.value)
+                            1f + 0.10f * morphEase(maxOf(lensZoomAnim.value, pressMorphAnim.value))
                         } else {
                             1f
                         }
