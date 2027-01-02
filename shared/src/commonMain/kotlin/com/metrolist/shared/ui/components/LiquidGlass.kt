@@ -250,7 +250,9 @@ fun Modifier.frostedSheetBackdrop(shape: Shape): Modifier {
 /**
  * Same-window variant of [frostedSheetBackdrop] for the morphing player/queue sheet: the
  * shared BottomSheet draws this behind its content, clipped by the morph container outline
- * and faded in with expansion progress. The scrim stays a separate full-screen layer.
+ * and faded in with expansion progress. The scrim stays a separate full-screen layer. Uses
+ * the same clear ("bening") style as separate-window sheets: no black scrim tint, light veil
+ * only, so the blurred artwork behind the queue dominates the panel.
  */
 @Composable
 fun Modifier.sheetGlassBackdrop(): Modifier {
@@ -260,7 +262,7 @@ fun Modifier.sheetGlassBackdrop(): Modifier {
     if (hazeState == null) {
         return this.background(fallback)
     }
-    val style = sheetGlassStyle(dark, fallback)
+    val style = sheetGlassStyle(dark, fallback, bening = true)
     return this.hazeBlur(HazeInput.Backdrop(hazeState), style, performanceMode = HazePerformanceMode.Performance)
 }
 
