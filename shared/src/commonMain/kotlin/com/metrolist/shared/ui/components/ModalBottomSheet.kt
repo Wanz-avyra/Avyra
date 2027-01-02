@@ -1,6 +1,8 @@
 package com.metrolist.shared.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
@@ -146,7 +148,8 @@ fun ModalBottomSheet(
     val sheetLabel = stringResource(Res.string.bottom_sheet_pane_title)
     val expandLabel = stringResource(Res.string.expand)
     val visible = requestedVisible && sheetState.anchorsState.targetValue != SheetValue.Hidden
-    val scrimAlpha by animateFloatAsState(if (visible) 1f else 0f, MaterialTheme.motionScheme.fastEffectsSpec())
+    // Scrim fade (kjmin-dev/xds MotionTokens: durationFast 120ms, easingStandard Cubic(0.2, 0, 0, 1)).
+    val scrimAlpha by animateFloatAsState(if (visible) 1f else 0f, tween(120, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)))
     val containers = LocalNavigationContainerState.current
     remember { containers?.takePopupSource() }
     ModalSheetDialog(onDismissRequest = dismissSheet, properties = properties, contentColor = contentColor) { backProgress ->

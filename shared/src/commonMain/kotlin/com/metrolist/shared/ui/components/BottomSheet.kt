@@ -924,7 +924,8 @@ fun rememberBottomSheetState(
             }
         }
     val currentDensity by rememberUpdatedState(density)
-    val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Dp>()
+    // iOS-like sheet spring (kjmin-dev/xds MotionTokens springDefault: stiffness 700, damping 0.9).
+    val spatialSpec = spring<Dp>(dampingRatio = 0.9f, stiffness = 700f)
     val state =
         remember(coroutineScope, spatialSpec, isDismissible) {
             BottomSheetState(

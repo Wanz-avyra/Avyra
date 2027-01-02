@@ -2,6 +2,7 @@ package com.metrolist.shared.ui.components
 
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.exponentialDecay
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.gestures.AnchoredDraggableState
 import androidx.compose.foundation.gestures.DragScope
@@ -9,7 +10,6 @@ import androidx.compose.foundation.gestures.DraggableAnchors
 import androidx.compose.foundation.gestures.DraggableState
 import androidx.compose.foundation.gestures.animateTo
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -251,7 +251,9 @@ fun rememberModalSheetState(
     enabledValues: Set<SheetValue> = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
     confirmValueChange: (SheetValue) -> Boolean = { true },
 ): ModalSheetState {
-    val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    // iOS-like sheet spring (kjmin-dev/xds MotionTokens springDefault: stiffness 700, damping 0.9):
+    // velocity-continuous settle with no visible bounce.
+    val spatialSpec = spring<Float>(dampingRatio = 0.9f, stiffness = 700f)
     val density = LocalDensity.current.density
     val confirm = rememberUpdatedState(confirmValueChange)
     return rememberSaveable(
