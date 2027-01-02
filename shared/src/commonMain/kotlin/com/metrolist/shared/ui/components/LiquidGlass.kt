@@ -224,11 +224,11 @@ const val GlassSheetAlpha = 0.88f
 
 /**
  * Frosted sheet backdrop for sheets in their own window (Material3 modal sheets): flat
- * Haze glass (fixed 20dp blur, no refraction depth, thin light tint) sampling the page
- * behind the window via [HazeInput.Sources], so it diffuses into a soft wash. This is the
- * exact recipe behind the verified SoundSheet look; the kjmin-dev/xds stack is used only
+ * Haze glass (fixed 20dp blur, no refraction depth) sampling the page behind the window
+ * via [HazeInput.Sources] under a dark tint, so the panel keeps body over any page (bright
+ * or dark) while artwork colors still wash through. The kjmin-dev/xds stack is used only
  * for same-window sheets ([sheetGlassBackdrop]). Fallback without a Haze source is a
- * translucent light gradient with the same intent.
+ * matching dark smoked gradient.
  */
 @Composable
 fun Modifier.frostedSheetBackdrop(shape: Shape): Modifier {
@@ -236,9 +236,9 @@ fun Modifier.frostedSheetBackdrop(shape: Shape): Modifier {
     if (hazeState != null) {
         return this.liquidGlass(
             shape = shape,
-            tintAlpha = 0.24f,
+            tintAlpha = 0.55f,
             useBackdrop = false,
-            dark = false,
+            dark = true,
             blurRadiusOverride = 20.dp,
             depthOverride = 0f,
         )
@@ -247,8 +247,8 @@ fun Modifier.frostedSheetBackdrop(shape: Shape): Modifier {
         .clip(shape)
         .background(
             Brush.verticalGradient(
-                0f to Color.White.copy(alpha = 0.34f),
-                1f to Color(0xFF3A3F4C).copy(alpha = 0.62f),
+                0f to Color(0xFF1A1C24).copy(alpha = 0.85f),
+                1f to Color(0xFF101218).copy(alpha = 0.92f),
             ),
             shape,
         )
