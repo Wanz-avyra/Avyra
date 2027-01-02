@@ -2,7 +2,6 @@
 
 package com.metrolist.shared.ui.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
@@ -11,7 +10,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedIconButton
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -83,13 +82,14 @@ private fun MiniPlayerActionButton(
     borderColor: Color,
     contentColor: Color,
 ) {
-    OutlinedIconButton(
+    // Plain glyph button matching the navigation pill's icon language — no glass
+    // disc, no outline ring. borderColor is kept in the signature for callers but
+    // no longer drawn.
+    IconButton(
         onClick = onClick,
-        modifier = Modifier.size(42.dp).liquidGlass(CircleShape, tintAlpha = 0.35f).tvFocusHighlight(CircleShape, scale = 1.08f, borderWidth = 4.dp),
-        shapes = IconButtonDefaults.shapes(shape = CircleShape),
-        border = BorderStroke(1.dp, borderColor),
-        colors = IconButtonDefaults.outlinedIconButtonColors(contentColor = contentColor),
+        modifier = Modifier.size(40.dp).tvFocusHighlight(CircleShape, scale = 1.08f, borderWidth = 4.dp),
+        colors = IconButtonDefaults.iconButtonColors(contentColor = contentColor),
     ) {
-        Icon(icon, contentDescription = label, modifier = Modifier.size(20.dp))
+        Icon(icon, contentDescription = label, modifier = Modifier.size(24.dp))
     }
 }

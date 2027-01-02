@@ -17,14 +17,17 @@ import com.metrolist.shared.settings.GridItemSize
 import com.metrolist.shared.settings.Settings
 
 val MiniPlayerHeight = 64.dp
-val ModernMiniPlayerHeight = 60.dp
+// Matches the floating navigation pill tray height so mini player and pill read as one system.
+val ModernMiniPlayerHeight = 52.dp
 
 fun modernMiniPlayerHeight(density: Density): Dp =
     with(density) {
         maxOf(ModernMiniPlayerHeight, 16.sp.toDp() + 14.sp.toDp() + 2.dp + 16.dp)
     }
 
-val ModernMiniPlayerHorizontalPadding = 12.dp
+// Matches the floating pill's outer margin (FloatingBarOuterPadding) so the mini
+// player edges align exactly with the pill container edges.
+val ModernMiniPlayerHorizontalPadding = 24.dp
 // Extra space between the mini player and whatever sits below it. With the floating
 // navigation bar visible the total gap to the pill is this plus the pill's top padding
 // (4.dp), i.e. 8.dp — docked, not floating.

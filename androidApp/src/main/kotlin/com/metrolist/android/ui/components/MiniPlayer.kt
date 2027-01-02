@@ -75,7 +75,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
@@ -710,7 +709,8 @@ internal fun MiniPlayerCard(
         if (useDesktopLayout) {
             0.dp
         } else if (isModern) {
-            22.dp
+            // Full capsule like the navigation pill tray.
+            modernMiniPlayerHeight(LocalDensity.current) / 2
         } else {
             16.dp
         }
@@ -771,18 +771,38 @@ internal fun MiniPlayerCard(
                 },
         cornerRadius = cornerRadius,
         elevation = 10.dp,
-        color = if (useSolidBlackMiniPlayer) Color.White.copy(alpha = 0.10f) else Color.White.copy(alpha = 0.16f),
+        color =
+            if (useSolidBlackMiniPlayer) {
+                Color.White.copy(alpha = 0.10f)
+            } else if (isModern) {
+                // Same dark glass tint as the Kyant pill panel (#121212 @ 0.4).
+                Color(0xFF121212).copy(alpha = 0.4f)
+            } else {
+                Color.White.copy(alpha = 0.16f)
+            },
         border =
-            BorderStroke(
-                1.dp,
-                Brush.linearGradient(
-                    listOf(
-                        Color.White.copy(alpha = 0.28f),
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.42f),
-                        Color.White.copy(alpha = 0.10f),
+            if (isModern) {
+                BorderStroke(
+                    1.dp,
+                    Brush.linearGradient(
+                        listOf(
+                            Color.White.copy(alpha = 0.38f),
+                            Color.White.copy(alpha = 0.14f),
+                        ),
                     ),
-                ),
-            ),
+                )
+            } else {
+                BorderStroke(
+                    1.dp,
+                    Brush.linearGradient(
+                        listOf(
+                            Color.White.copy(alpha = 0.28f),
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.42f),
+                            Color.White.copy(alpha = 0.10f),
+                        ),
+                    ),
+                )
+            },
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             if (useBlurMiniPlayer) {
@@ -1034,7 +1054,6 @@ private fun MiniPlayerContent(
             isPlaying = isPlaying,
             isPlaybackLoading = isPlaybackLoading,
             progress = progress,
-            arcAlpha = arcAlpha,
             contentColor = contentColor,
             secondaryContentColor = secondaryContentColor,
             buttonBorderColor = buttonBorderColor,
@@ -1087,7 +1106,6 @@ private fun ModernMiniPlayerContent(
     isPlaying: Boolean,
     isPlaybackLoading: Boolean,
     progress: () -> Float,
-    arcAlpha: State<Float>,
     contentColor: Color,
     secondaryContentColor: Color,
     buttonBorderColor: Color,
@@ -1106,31 +1124,83 @@ private fun ModernMiniPlayerContent(
 
     val isLiked = SongLikeState.isLikedAsState(currentSong.id)
 
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
+    val actionLabel =
+        stringResource(
+            when {
+                isListenTogetherGuest && isMuted -> Res.string.unmute
+                isListenTogetherGuest -> Res.string.mute
+                isPlaying -> Res.string.pause
+                else -> Res.string.play
+            },
+        )
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+
+    Box(
         modifier =
             modifier
                 .fillMaxSize()
-                .padding(horizontal = 10.dp, vertical = 8.dp),
+                .drawWithContent {
+                    drawContent()
+                    // iOS-style progress hairline along the container's bottom edge;
+                    // drawn in the draw phase so progress ticks never recompose the row.
+                    val p = progress().coerceIn(0f, 1f)
+                    if (p > 0f) {
+                        val barHeight = 2.dp.toPx()
+                        val barWidth = size.width * p
+                        drawRect(
+                            color = primaryColor.copy(alpha = 0.9f),
+                            topLeft = Offset(if (isRtl) size.width - barWidth else 0f, size.height - barHeight),
+                            size = Size(barWidth, barHeight),
+                        )
+                    }
+                },
     ) {
-        PlayButtonWithProgress(
-            isPlaying = isPlaying,
-            isLoading = isPlaybackLoading,
-            progress = progress,
-            thumbnailUrl = artworkUrl,
-            nextThumbnailUrl = nextArtworkUrl,
-            artworkCrossfadeProgress = artworkCrossfadeProgress,
-            videoPlayer = videoPlayer,
-            showVideo = showVideo,
-            isListenTogetherGuest = isListenTogetherGuest,
-            isMuted = isMuted,
-            primaryColor = primaryColor,
-            outlineColor = buttonBorderColor,
-            onClick = onTogglePlayPause,
-            arcAlpha = arcAlpha,
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+        ) {
+            // Plain squircle artwork like the iOS mini player: tap toggles playback.
+            // No progress ring — progress is the hairline at the bottom edge above.
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier =
+                    Modifier
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .testTag("mini_player_play")
+                        .semantics { contentDescription = actionLabel }
+                        .clickable(role = Role.Button, onClick = onTogglePlayPause),
+            ) {
+                if (showVideo) {
+                    MusicVideoSurface(
+                        player = videoPlayer,
+                        artworkUrl = artworkUrl,
+                        modifier = Modifier.fillMaxSize(),
+                        cornerRadius = 10.dp,
+                        fillContainer = true,
+                    )
+                } else {
+                    CrossfadeArtwork(
+                        currentUrl = artworkUrl,
+                        nextUrl = nextArtworkUrl,
+                        progress = artworkCrossfadeProgress,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize().then(Modifier.miniArtworkMorph(RoundedCornerShape(10.dp))),
+                    )
+                }
+                if (isPlaybackLoading) {
+                    Box(
+                        modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.4f), RoundedCornerShape(10.dp)),
+                    )
+                    ContainedLoadingIndicator(Modifier.size(24.dp))
+                }
+            }
 
-        Spacer(modifier = Modifier.width(14.dp))
+            Spacer(modifier = Modifier.width(12.dp))
 
         Column(
             modifier = Modifier.weight(1f).then(metadataModifier),
@@ -1146,9 +1216,9 @@ private fun ModernMiniPlayerContent(
                 Text(
                     text = currentSong.title,
                     color = contentColor,
-                    fontSize = 13.sp,
-                    lineHeight = 16.sp,
-                    fontWeight = FontWeight.Medium,
+                    fontSize = 14.sp,
+                    lineHeight = 17.sp,
+                    fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = marqueeModifier,
@@ -1158,8 +1228,8 @@ private fun ModernMiniPlayerContent(
             Text(
                 text = currentSong.artists.displayNames().ifBlank { stringResource(Res.string.unknown_artist) },
                 color = secondaryContentColor,
-                fontSize = 11.sp,
-                lineHeight = 14.sp,
+                fontSize = 12.sp,
+                lineHeight = 15.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = marqueeModifier,
@@ -1168,15 +1238,16 @@ private fun ModernMiniPlayerContent(
 
         Spacer(modifier = Modifier.width(12.dp))
 
-        MiniPlayerActions(
-            isLiked = isLiked,
-            isArtistSubscribed = isArtistSubscribed,
-            onAddToPlaylist = onAddToPlaylist,
-            onLike = { onLike(currentSong.id) },
-            onSubscribeToggle = onSubscribeToggle.takeIf { artistId != null },
-            borderColor = buttonBorderColor,
-            contentColor = secondaryContentColor,
-        )
+            MiniPlayerActions(
+                isLiked = isLiked,
+                isArtistSubscribed = isArtistSubscribed,
+                onAddToPlaylist = onAddToPlaylist,
+                onLike = { onLike(currentSong.id) },
+                onSubscribeToggle = onSubscribeToggle.takeIf { artistId != null },
+                borderColor = buttonBorderColor,
+                contentColor = secondaryContentColor,
+            )
+        }
     }
 }
 
@@ -1318,125 +1389,3 @@ private fun VintageMiniPlayerContent(
     }
 }
 
-@Composable
-private fun PlayButtonWithProgress(
-    isPlaying: Boolean,
-    isListenTogetherGuest: Boolean,
-    isMuted: Boolean,
-    isLoading: Boolean,
-    progress: () -> Float,
-    thumbnailUrl: String?,
-    nextThumbnailUrl: String?,
-    artworkCrossfadeProgress: () -> Float,
-    primaryColor: Color,
-    outlineColor: Color,
-    onClick: () -> Unit,
-    arcAlpha: State<Float>,
-    videoPlayer: androidx.media3.common.Player?,
-    showVideo: Boolean,
-) {
-    val actionLabel =
-        stringResource(
-            when {
-                isListenTogetherGuest && isMuted -> Res.string.unmute
-                isListenTogetherGuest -> Res.string.mute
-                isPlaying -> Res.string.pause
-                else -> Res.string.play
-            },
-        )
-    val trackColor = outlineColor.copy(alpha = 0.2f)
-    val strokeWidth = 3.dp
-
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier =
-            Modifier
-                .size(MiniPlayerProgressDiameter)
-                .graphicsLayer()
-                .drawWithContent {
-                    drawContent()
-                    val stroke = Stroke(width = strokeWidth.toPx(), cap = StrokeCap.Round)
-                    val diameter = size.minDimension
-                    val topLeft = Offset((size.width - diameter) / 2, (size.height - diameter) / 2)
-
-                    drawArc(
-                        color = trackColor.copy(alpha = trackColor.alpha * arcAlpha.value),
-                        startAngle = 0f,
-                        sweepAngle = 360f,
-                        useCenter = false,
-                        topLeft = topLeft,
-                        size = Size(diameter, diameter),
-                        style = stroke,
-                    )
-                    drawArc(
-                        color = primaryColor.copy(alpha = primaryColor.alpha * arcAlpha.value),
-                        startAngle = -90f,
-                        sweepAngle = 360f * progress().coerceIn(0f, 1f),
-                        useCenter = false,
-                        topLeft = topLeft,
-                        size = Size(diameter, diameter),
-                        style = stroke,
-                    )
-                },
-    ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier =
-                Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .testTag("mini_player_play")
-                    .tvFocusHighlight(CircleShape, scale = 1.08f, borderWidth = 4.dp)
-                    .semantics { contentDescription = actionLabel }
-                    .clickable(role = Role.Button, onClick = onClick),
-        ) {
-            if (showVideo) {
-                MusicVideoSurface(
-                    player = videoPlayer,
-                    artworkUrl = thumbnailUrl,
-                    modifier = Modifier.fillMaxSize(),
-                    cornerRadius = 18.dp,
-                    fillContainer = true,
-                )
-            } else {
-                CrossfadeArtwork(
-                    currentUrl = thumbnailUrl,
-                    nextUrl = nextThumbnailUrl,
-                    progress = artworkCrossfadeProgress,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize().then(Modifier.miniArtworkMorph(CircleShape)),
-                )
-            }
-
-            if (isLoading) {
-                Box(
-                    modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.4f), CircleShape),
-                )
-                ContainedLoadingIndicator(Modifier.size(32.dp))
-            } else if (isListenTogetherGuest || !isPlaying) {
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .background(Color.Black.copy(alpha = 0.4f), CircleShape),
-                )
-                Icon(
-                    imageVector =
-                        if (isListenTogetherGuest) {
-                            if (isMuted) {
-                                IosTabIcons.VolumeOff
-                            } else {
-                                IosTabIcons.VolumeUp
-                            }
-                        } else {
-                            IosTabIcons.PlayFill
-                        },
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-        }
-    }
-}
