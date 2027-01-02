@@ -193,7 +193,11 @@ fun Modifier.obsidianGlassCard(
                 }
         }
     if (hazeState != null) {
-        return this.hazeGlass(input = HazeInput.Backdrop(hazeState), style = glassStyle)
+        return this.hazeGlass(
+            input = HazeInput.Backdrop(hazeState),
+            style = glassStyle,
+            performanceMode = HazePerformanceMode.Performance,
+        )
             .border(width = borderWidth, color = Color.White.copy(alpha = 0.24f), shape = shape)
     }
     val base = if (elevated) Aureon.GlassSurfaceElevated else Aureon.GlassSurface

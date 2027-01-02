@@ -3241,7 +3241,9 @@ fun PlayerScreen(
                                             ),
                                 ) {
                                     // Reference look: blurred player artwork behind the queue
-                                    // sheet, never the page underneath it.
+                                    // sheet, never the page underneath it. Pre-blur stays modest
+                                    // (16dp): the sheet's own Haze blur stacks on top of this
+                                    // source, and a 24dp kernel over full screen costs ~2x more.
                                     val artworkUrl = currentSong?.displayThumbnail
                                     if (artworkUrl != null) {
                                         val floatingHazeState = LocalFloatingNavigationHaze.current
@@ -3252,7 +3254,7 @@ fun PlayerScreen(
                                             modifier =
                                                 Modifier
                                                     .fillMaxSize()
-                                                    .blur(24.dp)
+                                                    .blur(16.dp)
                                                     .then(if (floatingHazeState != null) Modifier.hazeSource(floatingHazeState) else Modifier),
                                         )
                                     }
