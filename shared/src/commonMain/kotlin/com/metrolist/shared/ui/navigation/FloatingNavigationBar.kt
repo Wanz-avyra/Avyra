@@ -35,6 +35,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,6 +55,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -96,6 +98,16 @@ val LocalFloatingNavBar = compositionLocalOf { false }
  * Null in previews/tests falls back to an empty backdrop (flat tinted capsule).
  */
 internal val LocalFloatingNavBackdrop = compositionLocalOf<LayerBackdrop?> { null }
+
+/**
+ * Screen-space origin of the box recorded into [LocalFloatingNavBackdrop], published by
+ * the scaffold. Surfaces living in a Popup (dropdown menus) sit outside the recorded
+ * node's layout tree, so the stock LayerBackdrop offset math cannot place the recorded
+ * layer under them; popup glass remaps the layer through screen coordinates instead
+ * (Compose HIG `rememberCupertinoDialogBackdrop` pattern). Null outside the scaffold.
+ */
+internal val LocalFloatingNavBackdropOrigin =
+    compositionLocalOf<MutableState<LayoutCoordinates?>?> { null }
 
 // The scaffold still provides the Haze source for glass surfaces in content and for the
 // separate search circle; only the pill tray/lens moved to the Backdrop library.

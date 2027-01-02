@@ -72,6 +72,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -80,6 +81,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
@@ -375,6 +378,10 @@ fun <T> AdaptiveNavigationScaffold(
     // above because that one intentionally records only the static ambient glow that
     // in-content glass buttons sample.
     val floatingNavBackdrop = rememberLayerBackdrop()
+    // Screen-space origin of the recorded content box below, for popup glass (dropdown
+    // menus): menus live in a Popup outside the recorded tree, so their glass remaps the
+    // recorded layer through screen coordinates using this origin.
+    val floatingNavBackdropOrigin: MutableState<LayoutCoordinates?> = remember { mutableStateOf(null) }
 
     // Keep the screen under one lookahead parent when navigation preferences or window size change.
     NavigationSuiteScaffold(
@@ -417,6 +424,7 @@ fun <T> AdaptiveNavigationScaffold(
                             // Always record the content so glass cards can refract it in every navigation layout.
                             .hazeSource(floatingHazeState)
                             .layerBackdrop(floatingNavBackdrop)
+                            .onGloballyPositioned { floatingNavBackdropOrigin.value = it }
                             .clipToBounds(),
                     ) {
                         // Ambient Liquid Glass backdrop: a deep emerald/rose glow behind the content
@@ -468,6 +476,8 @@ fun <T> AdaptiveNavigationScaffold(
                         CompositionLocalProvider(
                             LocalContentColor provides MaterialTheme.colorScheme.onSurface,
                             LocalFloatingNavigationHaze provides floatingHazeState,
+                            LocalFloatingNavBackdrop provides floatingNavBackdrop,
+                            LocalFloatingNavBackdropOrigin provides floatingNavBackdropOrigin,
                             LocalLiquidBackdrop provides liquidBackdrop,
                             content = content,
                         )
