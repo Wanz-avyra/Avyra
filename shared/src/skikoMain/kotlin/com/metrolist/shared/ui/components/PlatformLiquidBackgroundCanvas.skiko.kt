@@ -196,29 +196,13 @@ private class LiquidBlurCache(
 
         layerPaint.alpha = (alpha * 255f).roundToInt().coerceIn(0, 255)
 
-        val scale = maxDim / srcH
-
-        val count1 = canvas.save()
-        canvas.translate(offsetX, offsetY)
-        canvas.rotate(curRotM, pivot, pivot)
+        // iOS-style single static cover layer (no rotation collage, no blobs).
+        val scale = max(w / srcImage.width.toFloat(), h / srcH)
+        val count = canvas.save()
+        canvas.translate((w - srcImage.width * scale) / 2f, (h - srcH * scale) / 2f)
         canvas.scale(scale, scale)
         canvas.drawImage(srcImage, 0f, 0f, layerPaint)
-        canvas.restoreToCount(count1)
-
-        val count2 = canvas.save()
-        canvas.translate(offsetX - 0.95f * w, offsetY - 0.7f * h)
-        canvas.rotate(curRotN, pivot, pivot)
-        canvas.scale(scale, scale)
-        canvas.drawImage(srcImage, 0f, 0f, layerPaint)
-        canvas.restoreToCount(count2)
-
-        val count3 = canvas.save()
-        canvas.rotate(curRotO, w / 2f, h / 2f)
-        canvas.translate(offsetX - 0.5f * w, offsetY + 0.7f * h)
-        canvas.rotate(curRotO, pivot, pivot)
-        canvas.scale(scale, scale)
-        canvas.drawImage(srcImage, 0f, 0f, layerPaint)
-        canvas.restoreToCount(count3)
+        canvas.restoreToCount(count)
     }
 
     override fun close() {
@@ -274,7 +258,7 @@ private class LiquidRenderer : RememberObserver {
         }
 
         val blurRadius = 14f
-        val saturation = 2.8f
+        val saturation = 1.15f
 
         var current = cache
         if (current == null || current.width != scaledW || current.height != scaledH || current.blurRadius != blurRadius) {
@@ -405,7 +389,7 @@ private class ArtworkShaderRenderer : RememberObserver {
                 surface.canvas.clear(0)
                 Paint().use { layer ->
                     if (liquid) {
-                        val matrix = ComposeColorMatrix().apply { setToSaturation(2.8f) }
+                        val matrix = ComposeColorMatrix().apply { setToSaturation(1.15f) }
                         layer.colorFilter = SkiaColorFilter.makeMatrix(SkiaColorMatrix(matrix.values))
                     }
                     if (!liquid) {

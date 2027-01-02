@@ -2,7 +2,6 @@ package com.metrolist.shared.ui.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,21 +11,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.currentStateAsState
 import coil3.BitmapImage
 import coil3.Image
 import coil3.compose.AsyncImagePainter
@@ -34,12 +28,7 @@ import coil3.compose.LocalPlatformContext
 import coil3.compose.rememberAsyncImagePainter
 import coil3.request.ImageRequest
 import coil3.size.Precision
-import com.metrolist.shared.ui.navigation.LocalNavigationBusy
 import com.metrolist.shared.ui.player.LocalPlayerTrackArtwork
-import kotlinx.coroutines.flow.collectLatest
-import kotlin.math.cos
-import kotlin.math.sin
-import kotlin.time.Duration.Companion.milliseconds
 
 internal data class LayerArt(
     val painter: Painter,
@@ -60,7 +49,6 @@ internal expect fun PlatformLiquidBackgroundCanvas(
 
 private val liquidArtCache = mutableMapOf<String, LayerArt>()
 private var lastRenderedArt: LayerArt? = null
-private var globalLiquidRotationTimeMs = 0L
 
 private fun cacheLiquidArt(
     key: String,
@@ -148,7 +136,7 @@ fun LiquidBackground(
                 previousArt = prev
                 activeArt = newArt
                 crossfadeAlpha.snapTo(0f)
-                crossfadeAlpha.animateTo(1f, tween(1000))
+                crossfadeAlpha.animateTo(1f, tween(600))
                 previousArt = null
             } else {
                 previousArt = null
@@ -158,35 +146,10 @@ fun LiquidBackground(
         }
     }
 
-    val rotationTimeMs = remember { mutableLongStateOf(globalLiquidRotationTimeMs) }
-    val visibility = LocalVisualWorkActive.current
-    val frameInterval = maxOf(50.milliseconds, LocalDecorativeAnimationInterval.current)
-    // Steps no longer wait on the frame clock, which was what paused them on Android once stopped.
-    val started =
-        LocalLifecycleOwner.current.lifecycle
-            .currentStateAsState()
-            .value
-            .isAtLeast(Lifecycle.State.STARTED)
-    // A page change moves the whole backdrop, so the rotating liquid render (which re-runs its blurred
-    // layers every frame) would be drawn twice over while both pages are on screen. Freeze the rotation for
-    // the length of the move: nothing is invalidated per frame, and it resumes from the same phase.
-    val navigating = LocalNavigationBusy.current
-    val rotationEnabled = animate && isPlaying && visible && started && !navigating
-    LaunchedEffect(rotationEnabled, visibility, frameInterval) {
-        if (!rotationEnabled) return@LaunchedEffect
-        visibility.collectLatest { shown ->
-            if (!shown) return@collectLatest
-            val origin = playbackAnimationOrigin.elapsedNow().inWholeMilliseconds - rotationTimeMs.longValue
-            while (true) {
-                withPlaybackAnimationFrame(frameInterval) {
-                    val cur = it - origin
-                    rotationTimeMs.longValue = cur
-                    globalLiquidRotationTimeMs = cur
-                }
-            }
-        }
-    }
-    val readRotation = remember { { rotationTimeMs.longValue } }
+    // iOS-style static backdrop: no rotation clock at all. The platform renderer
+    // draws one still cover sample per artwork (cached), so an idle page costs
+    // zero per-frame work; only the 600ms crossfade on track change animates.
+    // (`animate`/`isPlaying`/`visible` kept for call-site compatibility.)
 
     Box(
         modifier =
@@ -211,7 +174,7 @@ fun LiquidBackground(
                 activeArt = currentActive,
                 previousArt = currentPrev,
                 crossfadeAlpha = { if (hasActive) crossfadeAlpha.value else 1f },
-                rotationTimeMs = readRotation,
+                rotationTimeMs = { 0L },
                 isLightTheme = isLightTheme,
             )
         } else {
@@ -229,60 +192,24 @@ fun LiquidBackground(
             )
         }
 
-        // Modern "alive" finish over the liquid artwork: slow-drifting light
-        // glows and a faint diagonal sheen give the glass surfaces above
-        // (pill bar, mini player, menus, cards) living colour to refract,
-        // while soft top/bottom shades keep status text and the pill legible.
-        // The phase rides the same rotation clock as the artwork layers, so
-        // the overlay freezes with them during page transitions for free.
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val t = readRotation().toFloat()
-            val w = size.width
-            val h = size.height
-            val maxDim = maxOf(w, h)
-            if (!isLightTheme) {
-                val a1 = t * 0.00013369f // ~47s period
-                drawRect(
-                    Brush.radialGradient(
-                        colors = listOf(Color.White.copy(alpha = 0.17f), Color.Transparent),
-                        center = Offset(w * (0.24f + 0.08f * sin(a1)), h * (0.18f + 0.05f * cos(a1 * 0.83f))),
-                        radius = maxDim * 0.55f,
+        // Static iOS-style legibility shades: a whisper at the top (status bar)
+        // pooling darker at the bottom behind the floating pill/mini player.
+        // A plain gradient brush — no Canvas, no clock, no per-frame draws.
+        // The artwork's own scrim gradient (platform renderer) does the rest.
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                Color.Black.copy(alpha = if (isLightTheme) 0.08f else 0.18f),
+                                Color.Transparent,
+                                Color.Transparent,
+                                Color.Black.copy(alpha = if (isLightTheme) 0.10f else 0.24f),
+                            ),
+                        ),
                     ),
-                )
-                val a2 = t * 0.00016109f // ~39s period
-                drawRect(
-                    Brush.radialGradient(
-                        colors = listOf(Color.White.copy(alpha = 0.10f), Color.Transparent),
-                        center = Offset(w * (0.82f + 0.07f * cos(a2)), h * (0.62f + 0.06f * sin(a2))),
-                        radius = maxDim * 0.50f,
-                    ),
-                )
-                // Diagonal sheen sweeping slowly across the upper half.
-                val sheenX = w * (0.55f + 0.35f * sin(t * 0.00010301f)) // ~61s period
-                drawRect(
-                    Brush.linearGradient(
-                        colors = listOf(Color.Transparent, Color.White.copy(alpha = 0.07f), Color.Transparent),
-                        start = Offset(sheenX - w * 0.35f, 0f),
-                        end = Offset(sheenX + w * 0.35f, h * 0.55f),
-                    ),
-                )
-            }
-            // Legibility shades: gentle at the very top (status bar) and
-            // pooling at the bottom behind the floating pill/mini player.
-            drawRect(
-                Brush.verticalGradient(
-                    colors = listOf(Color.Black.copy(alpha = if (isLightTheme) 0.10f else 0.22f), Color.Transparent),
-                    startY = 0f,
-                    endY = h * 0.18f,
-                ),
-            )
-            drawRect(
-                Brush.verticalGradient(
-                    colors = listOf(Color.Transparent, Color.Black.copy(alpha = if (isLightTheme) 0.12f else 0.20f)),
-                    startY = h * 0.70f,
-                    endY = h,
-                ),
-            )
-        }
+        )
     }
 }

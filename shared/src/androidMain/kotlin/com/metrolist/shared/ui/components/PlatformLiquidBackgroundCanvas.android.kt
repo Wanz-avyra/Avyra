@@ -382,22 +382,10 @@ private class AndroidLiquidBlurCache(
 
         layerPaint.alpha = (alpha * 255f).roundToInt().coerceIn(0, 255)
 
-        val scale = maxDim / srcH
-
+        // iOS-style single static cover layer (no rotation collage, no blobs).
+        val scale = max(w / srcBitmap.width.toFloat(), h / srcH)
         workMatrix.setScale(scale, scale)
-        workMatrix.postRotate(curRotM, pivot, pivot)
-        workMatrix.postTranslate(offsetX, offsetY)
-        targetCanvas.drawBitmap(srcBitmap, workMatrix, layerPaint)
-
-        workMatrix.setScale(scale, scale)
-        workMatrix.postRotate(curRotN, pivot, pivot)
-        workMatrix.postTranslate(offsetX - 0.95f * w, offsetY - 0.7f * h)
-        targetCanvas.drawBitmap(srcBitmap, workMatrix, layerPaint)
-
-        workMatrix.setScale(scale, scale)
-        workMatrix.postRotate(curRotO, pivot, pivot)
-        workMatrix.postTranslate(offsetX - 0.5f * w, offsetY + 0.7f * h)
-        workMatrix.postRotate(curRotO, w / 2f, h / 2f)
+        workMatrix.postTranslate((w - srcBitmap.width * scale) / 2f, (h - srcH * scale) / 2f)
         targetCanvas.drawBitmap(srcBitmap, workMatrix, layerPaint)
     }
 }
@@ -432,7 +420,7 @@ private class AndroidLiquidRenderer {
         }
 
         val blurRadius = 20
-        val saturation = 2.8f
+        val saturation = 1.15f
 
         var current = cache
         if (current == null || current.width != scaledW || current.height != scaledH || current.blurRadius != blurRadius) {
@@ -577,7 +565,7 @@ private class ArtworkShaderRenderer {
         val bitmap = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
         val canvas = AndroidCanvas(bitmap)
         val layer = AndroidPaint(AndroidPaint.FILTER_BITMAP_FLAG)
-        if (liquid) layer.colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(2.8f) })
+        if (liquid) layer.colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(1.15f) })
         if (liquid) {
             canvas.drawBitmap(image, null, RectF(pad, pad, pad + size, pad + size), layer)
         } else {
@@ -622,7 +610,7 @@ private class ArtworkShaderRenderer {
             val h = scope.size.height
             val ratio = active.width.toFloat() / active.height
             val crop = artworkCrop(w, h, ratio, style ?: ArtworkBackdropStyle(0f))
-            val radius = if (style == null) 7 else artworkBlurBucket(style.blurRadiusPx, crop[3])
+            val radius = if (style == null) 11 else artworkBlurBucket(style.blurRadiusPx, crop[3])
             val activeTexture = texture(active, radius, style == null)
             val previousTexture =
                 previous?.let { texture(it, radius, style == null) } ?: activeTexture
