@@ -389,8 +389,8 @@ private fun <T> FloatingNavigationBar(
 
 // The pill keeps three layers: the clear liquid-glass tray surface, the glass selection lens and the
 // labelled items. The lens is itself liquid glass with a thin rim: at rest it keeps one fixed size,
-// while a touch compresses it under the finger and a drag swells/stretches it past the pill's
-// own bounds; on release it springs home with a whisper of overshoot.
+// while a touch or drag simply enlarges the whole capsule (fixed shape, uniform scale) past
+// the pill's own bounds; on release it springs back to resting size.
 // The lens layer is deliberately unclipped so the glass capsule can pop out of the bar.
 @Composable
 private fun <T> LiquidGlassNavigationPill(
@@ -434,18 +434,15 @@ private fun <T> LiquidGlassNavigationPill(
     }
 
     // Lens motion model (single-owner, cannot wedge mid-animation), iOS tab-bar style:
-    //  - Press (no drag yet): the lens SWELLS (pressScale 1.06) and starts stretching from
-    //    the selected tab toward the pressed point (pressMorph bridge, see graphicsLayer) —
-    //    the long glossy capsule in the reference photo, swelling past the tray bounds.
-    //  - Drag: the capsule bridges the drag-start tab (anchor) to the finger: its centre is
-    //    the midpoint and its width grows by the anchor->finger distance, so it reads as one
-    //    liquid pill spanning the tabs being crossed. The finger end still chases through a
-    //    stiff spring (slight elastic lag + velocity for the throw); past the end stops it
-    //    rubber-bands instead of hitting a hard wall. Velocity stretch stays on top.
-    //  - Release/tap: the bridge collapses (pressMorph springs to 0) while the 680/0.84
-    //    spring settles the centre onto the chosen item with a whisper of overshoot and the
-    //    1400/0.9 spring relaxes the zoom/stretch — the morph-snap home. Every animatable
-    //    retargets from its current value/velocity. Gesture handlers only publish state.
+    //  - Press/drag: the lens keeps its FIXED capsule shape and is simply enlarged
+    //    uniformly (pressScaleAnim 1.28 on both axes) while pressed or dragging, like the
+    //    reference photo — it never elongates or bridges between tabs. The centre chases
+    //    the finger through a stiff spring (slight elastic lag + velocity for the throw);
+    //    past the end stops it rubber-bands instead of hitting a hard wall.
+    //  - Release/tap: the enlargement springs back to 1f while the settle spring lands the
+    //    centre onto the chosen item with a whisper of overshoot; zoom/stretch springs now
+    //    only drive the reflection sheen. Every animatable retargets from its current
+    //    value/velocity. Gesture handlers only publish state.
     //  - `rememberUpdatedState` keeps `pointerInput(Unit)` alive with zero gesture restarts.
     val lensCenterAnim = remember { Animatable(-1f) }
     val lensZoomAnim = remember { Animatable(0f) }
@@ -529,19 +526,17 @@ private fun <T> LiquidGlassNavigationPill(
     LaunchedEffect(isDragging) {
         lensZoomAnim.animateTo(if (isDragging) 1f else 0f, spring(dampingRatio = 0.9f, stiffness = 1400f, visibilityThreshold = 0.01f))
     }
-    // Press swell: the lens grows the moment the finger lands (before drag slop or tap
-    // resolves) and springs back on release. While dragging, the zoom/bridge morph owns
-    // the size, so the press scale rests at 1f.
+    // Fixed-shape enlarge: pressed OR dragging -> uniform 1.28x (both axes, shape kept);
+    // release -> spring back to 1f. Driven from touch-down, before drag slop resolves.
     LaunchedEffect(isPressed, isDragging) {
-        when {
-            isDragging -> pressScaleAnim.animateTo(1f, spring(dampingRatio = 0.85f, stiffness = 1100f))
-            isPressed -> pressScaleAnim.animateTo(1.06f, spring(dampingRatio = 0.88f, stiffness = 1200f))
-            else -> pressScaleAnim.animateTo(1f, spring(dampingRatio = 0.80f, stiffness = 950f))
+        if (isPressed || isDragging) {
+            pressScaleAnim.animateTo(1.28f, spring(dampingRatio = 0.88f, stiffness = 1200f, visibilityThreshold = 0.01f))
+        } else {
+            pressScaleAnim.animateTo(1f, spring(dampingRatio = 0.80f, stiffness = 950f, visibilityThreshold = 0.01f))
         }
     }
-    // Bridge driver: 1 while pressed/dragging (capsule stretched anchor<->finger), springs
-    // to 0 on release so the long capsule collapses into the chosen tab as the centre
-    // settles. The drag anchor is cleared only once the bridge has fully relaxed.
+    // Press/drag state for the reflection sheen: 1 while pressed/dragging, springs to 0 on
+    // release. The drag anchor (no longer used for geometry) is cleared once this settles.
     LaunchedEffect(isPressed, isDragging) {
         val target = if (isPressed || isDragging) 1f else 0f
         pressMorphAnim.animateTo(target, spring(dampingRatio = 0.88f, stiffness = 1500f, visibilityThreshold = 0.01f))
@@ -697,38 +692,16 @@ private fun <T> LiquidGlassNavigationPill(
                                 val maxCentre =
                                     maxOf(wrapperWidth - insetPx - horizontalPaddingPx - lensWidthPx / 2f, minCentre)
                                 val loosePx = with(density) { 30.dp.toPx() }
-                                // Bridge morph (reference photo): while pressed/dragging the
-                                // capsule stretches between the anchor tab (selected at drag
-                                // start, or the live selected tab for a plain press) and the
-                                // finger — centre at the midpoint, width grown by the span —
-                                // and swells taller than the tray. bridgeT springs to 0 on
-                                // release, collapsing the long capsule into the chosen tab.
-                                val fingerX = if (!isDragging && isPressed && pressX >= 0f) pressX else rawX
-                                val anchorX = if (dragAnchorX >= 0f) dragAnchorX else (selectedTargetCentre ?: fingerX)
-                                val bridgeT = morphEase(pressMorphAnim.value)
-                                val bridgeDist = abs(fingerX - anchorX)
-                                val midX = (anchorX + fingerX) * 0.5f
-                                val bridgedX = fingerX + (midX - fingerX) * bridgeT
-                                val currentX = bridgedX.coerceIn(minCentre - loosePx, maxCentre + loosePx)
-                                val stretch = dragStretch
-                                val z = morphEase(lensZoomAnim.value)
-                                val overshoot = (lensZoomAnim.value - 1f).coerceIn(0f, 0.20f)
-                                val press = pressScaleAnim.value
-                                val bridgeScaleX =
-                                    if (lensWidthPx > 0f) 1f + (bridgeDist / lensWidthPx) * bridgeT else 1f
+                                // Fixed-shape enlarge (reference photo): the capsule keeps
+                                // its resting proportions — centre follows the chase anim as a
+                                // whole and the only size change is one uniform scale while
+                                // pressed/dragging. No bridging/stretch between tabs.
+                                val currentX = rawX.coerceIn(minCentre - loosePx, maxCentre + loosePx)
                                 val endFill = endCapFill(currentX)
                                 val endPop = 1f + (EndCapScale - 1f) * endFill
-                                val rawScaleX =
-                                    press * endPop * (1f + 0.09f * z + 0.10f * overshoot) * (1f + stretch * 0.85f) *
-                                        bridgeScaleX * (1f + 0.04f * bridgeT)
-                                val rawScaleY =
-                                    press * (1f + (endPop - 1f) * 0.30f) * (1f + 0.17f * z + 0.22f * overshoot) *
-                                        (1f - stretch * 0.30f) * (1f + 0.15f * bridgeT)
-                                // Bound the raster: the capsule layer carries Haze blur +
-                                // reflection gradients, so an uncapped bridge x stretch x press
-                                // product on a long drag made the release frames expensive.
-                                scaleX = rawScaleX.coerceAtMost(3.5f)
-                                scaleY = rawScaleY.coerceAtMost(1.45f)
+                                val uniformScale = (pressScaleAnim.value * endPop).coerceAtMost(1.4f)
+                                scaleX = uniformScale
+                                scaleY = uniformScale
                                 translationX = currentX - lensWidthPx / 2f
                                 clip = false
                             }.size(width = lensWidth, height = FloatingLensHeight)
