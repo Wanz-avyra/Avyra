@@ -32,6 +32,10 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.RequiresApi
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ProcessLifecycleOwner
 import coil3.load
 import coil3.imageLoader
 import coil3.request.ImageRequest
@@ -71,6 +75,20 @@ object DynamicIsland {
     private var view: IslandView? = null
     private var windowManager: WindowManager? = null
     private var lastPermissionRequestMs = 0L
+    // The island only lives over OTHER apps: hidden while Avyra is foregrounded,
+    // shown again when the app goes to background (process lifecycle below).
+    private var lifecycleObserved = false
+    private var appInForeground = true
+    private var lastContext: Context? = null
+    private var lastTitle: String? = null
+    private var lastArtist: String? = null
+    private var lastArtworkUri: Uri? = null
+    private var lastIsPlaying = false
+    private var lastHasSong = false
+    private var lastLyricLine: String? = null
+    private var lastLyricWords: List<IslandLyricWord>? = null
+    private var lastLyricPositionMs = -1L
+    private var lastLyricPlaybackSpeed = 1f
 
     /** One word of the pill's live lyric line with its sung progress (0f..1f) and timing. */
     data class IslandLyricWord(
@@ -101,7 +119,7 @@ object DynamicIsland {
     private fun canDrawOverlays(context: Context): Boolean =
         runCatching { android.provider.Settings.canDrawOverlays(context) }.getOrDefault(false)
 
-    /** Called whenever the song, artwork or play state changes, and when the app comes back to the foreground. */
+    /** Called whenever the song, artwork or play state changes. The pill itself only shows while the app is in the background (see [ensureLifecycleObserver]). */
     fun sync(
         context: Context,
         title: String?,
@@ -115,9 +133,26 @@ object DynamicIsland {
         lyricPlaybackSpeed: Float = 1f,
     ) {
         val app = context.applicationContext
+        ensureLifecycleObserver()
+        lastContext = app
+        lastTitle = title
+        lastArtist = artist
+        lastArtworkUri = artworkUri
+        lastIsPlaying = isPlaying
+        lastHasSong = hasSong
+        lastLyricLine = lyricLine
+        lastLyricWords = lyricWords
+        lastLyricPositionMs = lyricPositionMs
+        lastLyricPlaybackSpeed = lyricPlaybackSpeed
         val wantsShow = Settings.shared.dynamicIsland && hasSong && !title.isNullOrBlank()
         if (!wantsShow) {
             dismissedSongKey = null
+            dismiss()
+            return
+        }
+        if (appInForeground) {
+            // Inside Avyra the mini player / now-playing already show the song:
+            // keep the floating pill hidden until the user leaves the app.
             dismiss()
             return
         }
@@ -164,6 +199,45 @@ object DynamicIsland {
         view = null
         island.release()
         runCatching { windowManager?.removeView(island) }
+    }
+
+    /**
+     * Watches process foreground state: coming to the foreground hides the pill
+     * immediately; going to the background re-syncs it from the last state so it
+     * appears over the launcher/other apps without waiting for the next tick.
+     */
+    private fun ensureLifecycleObserver() {
+        if (lifecycleObserved) return
+        runCatching {
+            val lifecycle = ProcessLifecycleOwner.get().lifecycle
+            appInForeground = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+            lifecycle.addObserver(
+                object : DefaultLifecycleObserver {
+                    override fun onStart(owner: LifecycleOwner) {
+                        appInForeground = true
+                        dismiss()
+                    }
+
+                    override fun onStop(owner: LifecycleOwner) {
+                        appInForeground = false
+                        val context = lastContext ?: return
+                        sync(
+                            context = context,
+                            title = lastTitle,
+                            artist = lastArtist,
+                            artworkUri = lastArtworkUri,
+                            isPlaying = lastIsPlaying,
+                            hasSong = lastHasSong,
+                            lyricLine = lastLyricLine,
+                            lyricWords = lastLyricWords,
+                            lyricPositionMs = lastLyricPositionMs,
+                            lyricPlaybackSpeed = lastLyricPlaybackSpeed,
+                        )
+                    }
+                },
+            )
+            lifecycleObserved = true
+        }
     }
 
     /** Remembers that the user flicked the pill away for [key] so sync() stays quiet. */
