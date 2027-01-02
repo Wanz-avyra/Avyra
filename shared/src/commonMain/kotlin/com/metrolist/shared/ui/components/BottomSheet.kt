@@ -17,6 +17,7 @@ import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.DraggableState
@@ -659,8 +660,11 @@ class BottomSheetState(
         dismissedBound = lowerBound.coerceAtMost(expanded)
         expandedBound = expanded
         animatable.updateBounds(dismissedBound, expanded)
-        animatable.snapTo(resizedValue)
-        if (wasAnimating) {
+        if (!wasAnimating) {
+            animatable.snapTo(resizedValue)
+        } else {
+            // Keep the in-flight value: snapTo(resizedValue) would cancel the running animation
+            // (sheet jumps/freezes when bounds change mid-flight, e.g. inset or rotation changes).
             coroutineScope.launch {
                 animatable.animateTo(target, spatialSpec, initialVelocity = velocity)
                 if (targetAnchor == DISMISSED_ANCHOR) completeDismissal()
@@ -718,11 +722,16 @@ class BottomSheetState(
     }
 
     fun collapseSoft() {
-        collapse(spatialSpec)
+        // Programmatic close (tap/back/navigate): fixed-duration tween with the iOS exit easing,
+        // like xds sheets. A 700/0.9 spring settled a full-screen morph in ~0.2s, so the
+        // mini-player <-> player transition effectively disappeared.
+        collapse(tween<Dp>(320, easing = IosEasingExit))
     }
 
     fun expandSoft() {
-        expand(spatialSpec)
+        // Programmatic open (tap mini-player/queue): 360ms tween with the iOS enter easing so
+        // the artwork morph reads as a morph, not a cut.
+        expand(tween<Dp>(360, easing = IosEasingEnter))
     }
 
     fun dismiss(onComplete: (() -> Unit)? = null) {
@@ -924,8 +933,9 @@ fun rememberBottomSheetState(
             }
         }
     val currentDensity by rememberUpdatedState(density)
-    // iOS-like sheet spring (kjmin-dev/xds MotionTokens springDefault: stiffness 700, damping 0.9).
-    val spatialSpec = spring<Dp>(dampingRatio = 0.9f, stiffness = 700f)
+    // Drag/fling settle only (Apple drawer-like: response ~0.3s, damping 0.85). Programmatic
+    // open/close goes through the tweens in expandSoft/collapseSoft for a guaranteed duration.
+    val spatialSpec = spring<Dp>(dampingRatio = 0.85f, stiffness = 450f)
     val state =
         remember(coroutineScope, spatialSpec, isDismissible) {
             BottomSheetState(
