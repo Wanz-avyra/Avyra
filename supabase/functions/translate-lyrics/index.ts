@@ -67,7 +67,9 @@ async function callViaGroq(
       body: JSON.stringify({ ...modelBody, model: groqModel() }),
     });
     const text = await upstream.text();
-    if (upstream.status === 401 || upstream.status === 429 || upstream.status >= 500) {
+    // Fall back to the free tier on ANY upstream failure so a Groq-side
+    // rejection (auth, rate-limit, bad model, 5xx) never surfaces to the app.
+    if (upstream.status < 200 || upstream.status >= 300) {
       return null;
     }
     return { status: upstream.status, text };

@@ -81,8 +81,9 @@ async function callViaGroq(
       }),
     });
     const text = await upstream.text();
-    // Fall back to the free tier on rate-limit/server/auth failures.
-    if (upstream.status === 401 || upstream.status === 429 || upstream.status >= 500) {
+    // Fall back to the free tier on ANY upstream failure (auth, rate-limit,
+    // rejected request/model, 5xx) so a Groq-side error never surfaces to the app.
+    if (upstream.status < 200 || upstream.status >= 300) {
       return null;
     }
     return { status: upstream.status, text };
