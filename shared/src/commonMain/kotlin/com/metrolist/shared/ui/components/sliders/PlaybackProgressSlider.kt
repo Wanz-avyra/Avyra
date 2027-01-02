@@ -225,10 +225,7 @@ fun PlaybackProgressSlider(
                     .semantics {
                         if (!enabled) disabled()
                         progressBarRangeInfo =
-                            ProgressBarRangeInfo(
-                                currentValue = sliderState.value.coerceIn(0f, 1f) * 100f,
-                                range = 0f..100f,
-                            )
+                            ProgressBarRangeInfo(sliderState.value.coerceIn(0f, 1f) * 100f, 0f..100f)
                         setProgress { target ->
                             if (!latestEnabled) {
                                 false
