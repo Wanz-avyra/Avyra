@@ -1392,11 +1392,13 @@ fun MetrolistApp(
                         Settings.shared.appMode = target.key
                         coroutineScope.launch { modeDrawerState.close() }
                     }
+                    // Swipe gestures stay off: right-swipes starting near the left edge on
+                    // Home kept pulling this mode sidebar in by accident. The drawer is
+                    // still opened by its explicit buttons (home listener card in Music
+                    // mode, the open-drawer buttons in Anime/Comic mode).
                     ModalNavigationDrawer(
                         drawerState = modeDrawerState,
-                        gesturesEnabled =
-                            (appMode != AvyraAppMode.MUSIC) ||
-                                (currentRoute == Screen.Home && !isPlayerExpandedOrExpanding && !usesDirectionalNavigation),
+                        gesturesEnabled = false,
                         scrimColor = Color.Black.copy(alpha = 0.62f),
                         drawerContent = {
                             HomeModeDrawerContent(
