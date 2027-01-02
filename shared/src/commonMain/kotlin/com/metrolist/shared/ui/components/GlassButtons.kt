@@ -26,6 +26,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconToggleButton
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
@@ -89,23 +90,29 @@ fun GlassButton(
     // CircleShape on a wide pill is an ellipse, while the glass layer normalizes
     // non-corner shapes to a stadium — mixing them leaves a doubled outline.
     val buttonShape = if (shape == CircleShape) RoundedCornerShape(50) else shape
-    Button(
-        onClick = onClick,
-        modifier = modifier.glassPress(interactionSource).liquidGlassButton(shape = buttonShape, surface = Color.White.copy(alpha = 0.10f), tintAlpha = 0.55f),
-        enabled = enabled,
-        shape = buttonShape,
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.58f)),
-        colors =
-            ButtonDefaults.buttonColors(
-                containerColor = accent.copy(alpha = 0.18f),
-                contentColor = Color.White,
-                disabledContainerColor = Color.White.copy(alpha = 0.05f),
-                disabledContentColor = Color.White.copy(alpha = 0.38f),
-            ),
-        contentPadding = contentPadding,
-        interactionSource = interactionSource,
-        content = content,
-    )
+    // Material pads the visual surface inside a 48dp minimum touch target; the glass
+    // layer draws at the outer layout bounds, leaving a second shell peeking around
+    // the real button. Disable the invisible padding so both layers share bounds
+    // (the button content itself still enforces its 40dp minimum height).
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
+        Button(
+            onClick = onClick,
+            modifier = modifier.glassPress(interactionSource).liquidGlassButton(shape = buttonShape, surface = Color.White.copy(alpha = 0.10f), tintAlpha = 0.55f),
+            enabled = enabled,
+            shape = buttonShape,
+            border = BorderStroke(1.dp, accent.copy(alpha = 0.58f)),
+            colors =
+                ButtonDefaults.buttonColors(
+                    containerColor = accent.copy(alpha = 0.18f),
+                    contentColor = Color.White,
+                    disabledContainerColor = Color.White.copy(alpha = 0.05f),
+                    disabledContentColor = Color.White.copy(alpha = 0.38f),
+                ),
+            contentPadding = contentPadding,
+            interactionSource = interactionSource,
+            content = content,
+        )
+    }
 }
 
 /** Secondary glass text button: smoked obsidian fill, crisp frosted rim and white label. */
@@ -123,22 +130,25 @@ fun GlassTextButton(
     val interactionSource = interactionSource ?: ownInteractionSource
     // See GlassButton: keep the Material shape in sync with the glass-layer stadium.
     val buttonShape = if (shape == CircleShape) RoundedCornerShape(50) else shape
-    TextButton(
-        onClick = onClick,
-        modifier = modifier.glassPress(interactionSource).liquidGlassButton(shape = buttonShape, surface = Color.White.copy(alpha = 0.08f), tintAlpha = 0.35f),
-        enabled = enabled,
-        shape = buttonShape,
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
-        colors =
-            ButtonDefaults.textButtonColors(
-                containerColor = Color.Transparent,
-                contentColor = Color.White,
-                disabledContentColor = Color.White.copy(alpha = 0.4f),
-            ),
-        contentPadding = contentPadding,
-        interactionSource = interactionSource,
-        content = content,
-    )
+    // See GlassButton: share the layout bounds with the glass layer (no 48dp inset shell).
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
+        TextButton(
+            onClick = onClick,
+            modifier = modifier.glassPress(interactionSource).liquidGlassButton(shape = buttonShape, surface = Color.White.copy(alpha = 0.08f), tintAlpha = 0.35f),
+            enabled = enabled,
+            shape = buttonShape,
+            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
+            colors =
+                ButtonDefaults.textButtonColors(
+                    containerColor = Color.Transparent,
+                    contentColor = Color.White,
+                    disabledContentColor = Color.White.copy(alpha = 0.4f),
+                ),
+            contentPadding = contentPadding,
+            interactionSource = interactionSource,
+            content = content,
+        )
+    }
 }
 
 /** Round glass icon button for back arrows, visibility toggles and similar small actions. */
@@ -201,10 +211,12 @@ fun GlassToggleButton(
 ) {
     val ownInteractionSource = remember { MutableInteractionSource() }
     val interactionSource = interactionSource ?: ownInteractionSource
-    ToggleButton(
-        checked = checked,
-        onCheckedChange = onCheckedChange,
-        shapes = toggleShapes ?: ToggleButtonDefaults.shapesFor(ToggleButtonDefaults.size),
+    // See GlassButton: no invisible 48dp touch-target inset around the visual surface.
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
+        ToggleButton(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            shapes = toggleShapes ?: ToggleButtonDefaults.shapesFor(ToggleButtonDefaults.size),
         modifier =
             modifier
                 .glassPress(interactionSource)
@@ -218,10 +230,11 @@ fun GlassToggleButton(
                 checkedContainerColor = accent.copy(alpha = 0.18f),
                 checkedContentColor = Color.White,
             ),
-        contentPadding = contentPadding,
-        interactionSource = interactionSource,
-        content = content,
-    )
+            contentPadding = contentPadding,
+            interactionSource = interactionSource,
+            content = content,
+        )
+    }
 }
 
 /** Glass filter chip: luminous pill when selected, smoked glass at rest. Minimum 44dp touch target. */
